@@ -246,7 +246,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `<Phase E commit>`（Phase E，未 deploy）；`gh-pages` 最新 `2fa18cc`，线上 69 路由验收 0 失败。
+- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `2ec6278`（Phase E，未 deploy）；`gh-pages` 最新 `2fa18cc`，线上 69 路由验收 0 失败。
 - [x] `README.md` 已补（根执行说明）。
 - [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 

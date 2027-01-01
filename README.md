@@ -38,4 +38,12 @@ pnpm typecheck    # tsc --noEmit
 
 ## 部署
 
-推送到 `master` 后，GitHub Actions（`.github/workflows/deploy-pages.yml`）自动构建 `apps/docs/dist` 并发布到 GitHub Pages。
+- 仓库：<https://github.com/victory878/ui-hub>（public）
+- 站点：<https://victory878.github.io/ui-hub/>，发布分支 `gh-pages`（根目录 = `apps/docs/dist` 内容）
+- 发布命令：
+
+```bash
+pnpm deploy:pages   # 构建 → 用临时 index 把 apps/docs/dist 写成一个提交 → 强推 gh-pages
+```
+
+`apps/docs/vite.config.ts` 用相对 `base: "./"`，所以子路径部署可用；不用 GitHub Actions（当前 gh CLI token 没有 `workflow` scope，推不了 `.github/workflows/`）。

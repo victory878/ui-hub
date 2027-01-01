@@ -85,6 +85,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **registry**：57 条全 `beta`，`source` 改指真实文件（ui 组件 → `packages/ui/src/components/<File>.tsx`，patterns → `packages/patterns/src/<file>.tsx`），`updatedAt: 2027-01-01`。
 - **验收脚本** `scripts/check-docs.mjs`（`pnpm check:docs`）：Node 22+ 内置 WebSocket/fetch 直连 Chrome CDP；自己起静态服务器托管 `apps/docs/dist`（也可传 base 验线上；远程走代理加 `CHROME_PROXY=http://127.0.0.1:11080`）。逐条打开 57 个组件路由 + 6 个页面 + `#/verify`，检查 demo 渲染 / 标题 / 无「草稿 · 未实现」/ 无运行异常。
 - **实测证据（2027-01-01）**：`pnpm tokens` → `106 primitive + 77 semantic, 5 theme blocks, 3 density blocks`；`pnpm typecheck` 0 error；`pnpm build` → `css 82.09kB（gzip 12.13kB） / js 401.80kB（gzip 120.34kB）`；`pnpm check:docs` → `checked 64 routes (registry 57 components), 0 failed`。
+- **已上云**：`master` 提交 `ec95e2c`；`pnpm deploy:pages` 强推 `gh-pages` 至 `864a619`；线上 <https://victory878.github.io/ui-hub/> `index` 200（引用 `assets/index-DylMSDDn.js` / `assets/index-DCeYWFpb.css`），两资源分别 200（401796B / 82085B）；`CHROME_PROXY=http://127.0.0.1:11080 node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` → `checked 64 routes (registry 57 components), 0 failed`。
 
 ---
 

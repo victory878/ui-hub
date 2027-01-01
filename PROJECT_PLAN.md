@@ -82,3 +82,4 @@
   - docs 站：`#/motion` 页、`#/verify` 验收页、首屏计数动态、`<ToastProvider>` 包根；33 个新 demo 在 `apps/docs/src/demos-extra.tsx` 合并进 `demos`。
   - `scripts/check-docs.mjs`（`pnpm check:docs`）：无头 Chrome + CDP 逐条验收 64 条路由。实测 `checked 64 routes (registry 57 components), 0 failed`；`pnpm typecheck` ✔；`pnpm build` ✔（css 82.09kB / js 401.80kB）。
   - registry：57 条全 `beta`，source 指向真实文件。
+  - 上云：`master` `ec95e2c`；`pnpm deploy:pages` → `gh-pages 864a619`；线上 64 路由验收 0 失败。

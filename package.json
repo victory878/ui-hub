@@ -14,7 +14,8 @@
     "check:themes": "node scripts/check-themes.mjs",
     "check:layers": "node scripts/check-layers.mjs",
     "check:registry": "node scripts/check-registry.mjs",
-    "check": "pnpm check:tokens && pnpm check:themes && pnpm check:layers && pnpm check:registry"
+    "check": "pnpm check:tokens && pnpm check:themes && pnpm check:layers && pnpm check:registry",
+    "perf:glass": "node scripts/perf-glass.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

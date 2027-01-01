@@ -39,12 +39,12 @@
 
 ## 进行中
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
-- **液态玻璃**：**Phase A + B + C 均已完成**（A：tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu），registry 61/61 beta）。下一步仅剩低端机与长列表压测（范围变化先出确认卡）。
+- **液态玻璃**：**Phase A + B + C + D 均已完成**（A：tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu），registry 61/61 beta；D：CDP 模拟低端机 + 200 项长列表压测（400 玻璃面 → 仅 2 canvas；低端档全 css）+ 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配），无红线超限、无代码修改，报告见 `12-liquid-glass.md` 附录 A/B）。
 - Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；docs 站只做过 preview + 无头 CDP 验收，没做 dev 长跑目检。
-- Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`、`bd5f0d8`）；Phase C 收尾已按确认卡 REQ-20270101-02 v2 执行 `pnpm deploy:pages` 上云（gh-pages `2fa18cc`），线上 `checked 69 routes (registry 61 components), 0 failed`。
+- Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`、`bd5f0d8`）；Phase C 收尾已按确认卡 REQ-20270101-02 v2 执行 `pnpm deploy:pages` 上云（gh-pages `2fa18cc`），线上 `checked 69 routes (registry 61 components), 0 failed`。Phase D（压测 + 清点）按确认卡 REQ-20270102-01 v2 为纯文档改动，只 commit/push、**不 deploy**。
 
 ## 下一步
-- 液态玻璃低端机与长列表压测（Phase C 之后，范围变化先出确认卡）；`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做。
+- 液态玻璃后续（另开卡）：contextlost `restoreContext` 真机恢复验证、真机 CSS `backdrop-filter` 降级成本实测；`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做。
 - `_inventory-mtc.json`（Phase 3 硬前置）。
 - Phase 3 mtc 试点切片：先 `app-admin` 的 `sandbox` + workbench 两页群，再铺开（严格按 `08-migration-mtc.md` M0→M4）。
 - Phase 4 删旧：mtc 内 `components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线并记 deprecation 映射（打 tag `pre-uihub-delete`）。
@@ -118,3 +118,9 @@
   - 实测：`pnpm check` 四项 OK（86 semantic 含 9 glass / themeContract 86 / 6 份组件 CSS 零硬编码 · 6 主题覆盖 · 46 文件 109 依赖 / 61 组件 beta 61，ia 61 slug 对齐）；`pnpm typecheck` 0 error；`pnpm build` → 106 primitive + 86 semantic，135 modules，css 109.57kB（gzip 15.38）/ js 462.71kB（gzip 139.28）；`pnpm check:docs` → `checked 69 routes (registry 61 components), 0 failed`；CDP 探针：`#/verify` 61 demo / 38 玻璃面 / canvas 2（webgl 2 + css 36），reduced-motion 全 css 0 canvas，dropdown 打开后键盘循环 / Esc / 回焦通过，异常 0。
   - 对比度（六主题 × 玻璃表层合成背景）：default 4.98 / lumen 4.70 / caliber 6.30 / console 4.70 / editorial 4.73 / nocturne 4.79，全部 ≥4.5:1。
   - 已按确认卡 `git push`（`bd5f0d8`）+ `pnpm deploy:pages`（gh-pages `2fa18cc`）；线上 `https://victory878.github.io/ui-hub/` 复验 `checked 69 routes (registry 61 components), 0 failed`。注：GitHub Pages index 有 `max-age=600` 缓存，部署后若首轮验收打到旧 index，等 1–2 分钟或换 cache-bust 再跑。
+
+- 2027-01-02 **液态玻璃 Phase D（压测 + 61 组件清点）**（确认卡 REQ-20270102-01 v2 CONFIRMED；nb master 口径：CDP 模拟低端机、纯文档不 deploy）：
+  - 脚本 `scripts/perf-glass.mjs`（`pnpm perf:glass`）：自生成 bench 页 → vite 构建 → 无头 Chrome（SwiftShader）+ CDP 驱动（DPR / CPU 节流 / 覆盖 `deviceMemory`、`hardwareConcurrency`）→ 输出 JSON，跑完自动清理临时文件。
+  - 压测（CDP 模拟，非真机）：baseline long（400 玻璃面）canvas 2 / webgl 2 + css 398 / fps 117.2 / p50 7.0 / p95 13.9 / max 20.9；baseline multi（19 面）canvas 2 / fps 144.2 / p50 6.9 / p95 7.0 / max 7.3；lowend（DRAM 3 / CPU 4× / mem 4 / hw 2）long 400 面全 css / canvas 0 / fps 141.4 / p50 6.9 / p95 7.0 / max 20.9；lowend multi 19 面全 css / canvas 0 / fps 144.2 / p50 6.9 / p95 7.0 / max 7.2；contextlost 全 61 上下文 lose → canvas 0 / 全 css / 无异常，restoreContext 在 headless 下未恢复（已知限制，不动 core）。
+  - 清点：61 组件中 15 个带 `material="glass"`（12 `solid+glass` + 3 独立玻璃组件），46 个不纳入；demo 缺 0；registry ↔ ia.json 对齐 0 错配。
+  - 红线对照无超限 → 无代码修改；报告与清单落入 `docs/design/12-liquid-glass.md` 附录 A / 附录 B（§11 / §12）；HANDOFF 加 §1.9、坑 26–28。仅 commit/push，**不 deploy**（gh-pages 仍 `2fa18cc`）。

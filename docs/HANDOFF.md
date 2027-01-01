@@ -9,6 +9,7 @@
 > 2027-01-01 nb master 按序拍板三项：① Phase A token 底座先提交推送（`fe8385b`）；② 建 `NOTICE` 与 `third_party/liquid-glass/LICENSE`（MIT 原文）；③ Phase A 剩余 core + 调试台。②③ 与本轮 core 一起提交（详见 §1.6）。
 > 2027-01-01 nb master 拍板 Phase B 确认卡（REQ-20270101-01 v2 CONFIRMED，`.agents/memory/reports/REQ-20270101-01-phase-b-glass.md`）：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件全部落地（**60/60 beta**，详见 §1.7）。**Phase B 完成后不自动 deploy / 不推 gh-pages，等 nb master 点名。**
 > 2027-01-02 nb master 拍板 Phase C 确认卡（REQ-20270101-02 v2 CONFIRMED，`.agents/memory/reports/REQ-20270101-02-phase-c-glass.md`，口径 1B + 2A）：`glass.brand` 第 9 键（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu）→ **61/61 beta**（详见 §1.8）。Phase C 完成后执行 `pnpm deploy:pages` 并线上验收。
+> 2027-01-02 nb master 拍板 Phase D 确认卡（REQ-20270102-01 v2 CONFIRMED，`.agents/memory/reports/REQ-20270102-01-phase-d-glass.md`）：CDP 模拟低端机 + 200 项长列表压测 + 61 组件玻璃清单；压测报告与清点表落 `docs/design/12-liquid-glass.md` 附录 A/B；无红线超限 → **纯文档，不 deploy**（详见 §1.9）。
 
 ---
 
@@ -145,6 +146,24 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **提交与上云**：`master` `bd5f0d8`（"feat(glass): 液态玻璃 Phase C —— glass.brand 第 9 键 + 第二梯队 6 个（含 DropdownMenu，61/61 beta）"，18 files）；`pnpm deploy:pages` → `gh-pages 2fa18cc`（`assets/index-CbsLhxp5.js` 462.71kB / `index-CXMdYWb9.css` 109.57kB）；注：Pages CDN 对 index 有 `max-age=600`，部署后第一轮线上 check-docs 曾打到缓存的半旧 index（verify total=57），等约 75s 刷新后复跑 `CHROME_PROXY=http://127.0.0.1:11080 node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` → `checked 69 routes (registry 61 components), 0 failed`。
 - **CDP 探针（临时，已删）**：checkbox 玻璃材质 8 处、checked indicator 背景 lumen `rgb(13,127,109)`、切 console 后 `rgb(20,101,226)`（等过渡结束再读）；select / toast / dropdown 菜单 `data-material="glass"` 且走 `css`（无 WebGL2 的 headless 环境）；Search 清除按钮出现并清空；ButtonGroup 3 个玻璃按钮；DropdownMenu 打开后菜单在视口内、焦点进菜单首项、ArrowDown→plan、End→archive、Esc 关闭回 `aria-expanded=false`；`#/verify` 61 个 demo、38 个 `.uh-glass`、canvas 仅 2 个；reduced-motion 下 38 个玻璃面全 `css`、0 canvas；异常 0。
 
+### 1.9 液态玻璃 Phase D（压测 + 61 组件清点，2027-01-02）
+- **范围（确认卡 REQ-20270102-01 v2）**：① CDP 模拟低端机（`deviceMemory=4`、`hardwareConcurrency=2`、DPR=3、CPU 4× 节流）压测；② 200 项长列表 + 同屏多玻璃；③ 61 组件玻璃清单清点；④ 超红线只允许阈值/token 级修；⑤ doc 同步。**不做**新组件 / DateReel / sweepPage / Badge 折射 / Accordion 深嵌套 / mtc / `@ui-sdk/*` / tailwind / 视觉重设计 / 改 core 导出接口。上线口径：**只有代码修复才 deploy；本轮无红线超限 → 纯文档，不 deploy**。
+- **压测脚本** `scripts/perf-glass.mjs`（`pnpm perf:glass`）：自生成临时 bench 页（`apps/docs/bench-perf.html` + `src/bench-perf.tsx` + `vite.bench-perf.config.mjs` → `dist-bench-perf`）→ vite 构建 → 自起静态服务器 + 无头 Chrome（SwiftShader 软件 WebGL）→ CDP（DPR / CPU 节流 / `Page.addScriptToEvaluateOnNewDocument` 覆盖 `deviceMemory`、`hardwareConcurrency`）→ 输出 JSON；跑完自动清理临时文件（`--keep` 保留、`--out <file>` 写盘）。场景：`?s=long` = 200 个玻璃 Card + 200 个玻璃 Button（**400 个玻璃面**，每 rAF 滚动）；`?s=multi` = **19 个玻璃面**同屏（6 卡 + 6 按钮 + Input / Switch / Checkbox + Tabs + Slider）。完整数据与口径见 `docs/design/12-liquid-glass.md` 附录 A。
+- **实测（CDP 模拟，非真机；帧时间 = rAF 间隔 ms）**：
+
+  | 档位 | 场景 | 玻璃面 | canvas | 模式 | fps | p50 | p95 | max |
+  |---|---|---:|---:|---|---:|---:|---:|---:|
+  | baseline（DPR1 / CPU1× / mem8 / hw12） | long | 400 | 2 | webgl 2 / css 398 | 117.2 | 7.0 | 13.9 | 20.9 |
+  | baseline | multi | 19 | 2 | webgl 2 / css 17 | 144.2 | 6.9 | 7.0 | 7.3 |
+  | lowend（DPR3 / CPU4× / mem4 / hw2） | long | 400 | 0 | css 400 | 141.4 | 6.9 | 7.0 | 20.9 |
+  | lowend | multi | 19 | 0 | css 19 | 144.2 | 6.9 | 7.0 | 7.2 |
+
+- **webglcontextlost**（baseline multi）：对全部 61 个 WebGL2 上下文调 `WEBGL_lose_context.loseContext()` → canvas **0**、19 面全 `css`、无异常；再 `restoreContext()` 等 3s 仍 `css`、`isGlassContextLost() === true`（渲染器为 detached 画布，SwiftShader 未恢复）→ **已知限制**，本轮不动 core，后续单独开卡验证真机恢复路径。
+- **红线对照**：同屏 canvas ≤2 ✅（400 面仅 2 canvas）；DPR 夹 1.5 / 尺寸 / 视口比由 `GLASS_LIMITS` 约束；低端档 `hardwareConcurrency<4` 直接降级 CSS、无报错 ✅ → **无代码修改**。
+- **61 组件玻璃清单**（`12-liquid-glass.md` 附录 B）：61 中 **15 个带 `material="glass"`**（12 个 `solid+glass` + 3 个仅 glass 独立组件），46 个不纳入；demo 缺 **0**；registry ↔ `ia.json` 对齐 **0 漏**。
+- **口径限制**：headless 下 CSS `backdrop-filter` 光栅成本不进 rAF 帧时间，lowend 与 baseline 接近属正常；**真机 CSS 降级性能需另测**。
+- **提交**：见 update 注记 / `git log`；本轮只 commit/push，**未 deploy**（gh-pages 仍为 `2fa18cc`，线上 Phase C 版本）。
+
 ---
 
 ## 2. 怎么跑（环境与命令）
@@ -159,6 +178,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
   - `pnpm check:docs` → 无头 Chrome（CDP）逐路由验收（先 `pnpm build`）
   - `pnpm check` → `check:tokens` + `check:themes` + `check:layers` + `check:registry`（改 tokens/registry/CSS 后必跑）
   - `pnpm deploy:pages` → 重发 gh-pages
+  - `pnpm perf:glass` → 液态玻璃压测（CDP 模拟，输出 JSON；`--out <file>` 写盘、`--keep` 保留临时 bench 文件）
 - 改主题/令牌后必须跑 `pnpm tokens`（或 `pnpm build`）重生 CSS 再刷新文档站
 
 ---
@@ -189,7 +209,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [x] **液态玻璃 Phase B（2027-01-01 完成，§1.7）**：8 个 `material="glass"` 变体 + 3 个独立玻璃组件、`ui-glass.css`、`demos-glass.tsx`、registry 60 全 beta；`pnpm check/typecheck/build/check:docs` 全过。**未 deploy**（按确认卡等 nb master 点名）。
 - [x] **MIT 署名**：根 `NOTICE` 与 `third_party/liquid-glass/LICENSE`（上游原文，1080B）已建；任何引入上游代码/素材前先确认两文件在库。
 - [x] **液态玻璃 Phase C（2027-01-02 完成，§1.8）**：`glass.brand` 第 9 键（六主题覆写，玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup / 新 DropdownMenu），registry 61/61 beta；`pnpm check/typecheck/build/check:docs` 全过（69 路由 0 失败）；已按确认卡 commit/push + `pnpm deploy:pages`。
-- [ ] **液态玻璃 Phase C 之后**：低端机（deviceMemory 4 / 2 核）与长列表压测；范围变化先出确认卡。
+- [x] **液态玻璃 Phase D（2027-01-02 完成，§1.9）**：CDP 模拟低端机 + 200 项长列表（400 玻璃面）/ 同屏 19 玻璃面压测 + 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；无红线超限 → 无代码修改、纯文档不 deploy。
+- [ ] **液态玻璃后续（另开卡）**：contextlost `restoreContext` 后恢复路径在真机上的验证；真机 CSS `backdrop-filter` 降级成本实测；低端机阈值如需收紧只允许阈值/token 级修。
 
 ### P1（Phase 3：mtc 试点）
 - [ ] 按 `08-migration-mtc.md` 走：**M0 基线** → **M1 接入不替换**（mtc 装 `@ui-hub/ui`，两套并存）→ **M2 切片替换**（先 `app-admin/src/admin/sandbox/`：`SandboxPage.tsx` + `SidebarEditor` + `PreviewShell` + `PermissionPreview` + `MockApiPanel`；再 workbench 页群）→ **M3 其余 admin 27 个 tsx 铺开** → **M4 删旧**（`app-frontend/src/components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线，打 tag `pre-uihub-delete`）。
@@ -235,13 +256,16 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 23. **Checkbox / Select 与 `surface:false`**：`input`/`select` 是 void 元素不能塞 canvas，玻璃走纯 CSS（`useGlassMaterial({ surface: false })` → `data-glass-mode="css"`）；`Search` 的玻璃在 wrapper 上，玻璃勾选态用 `--uh-glass-brand`。
 24. **测试复跑需要重开 headless Chrome**：`check-docs` 与探针会起独立 user-data-dir 的 headless Chrome，端口随机（9300+），跑完需等其 exit；远程验收走 `CHROME_PROXY=http://127.0.0.1:11080`。
 25. **GitHub Pages 的 index 缓存**：`https://victory878.github.io/ui-hub/` 的 index 响应 `cache-control: max-age=600`，`pnpm deploy:pages` 刚推完的第一轮线上 `check:docs` 可能仍拿到旧 index（曾见 `verify total=57 registry=61` 失败）；等 1–2 分钟（或带 cache-bust 查询串重新取 index 确认资源 hash 已变）再跑线上验收。
+26. **contextlost 探针要收集全部 WebGL2 上下文**：页面里每个 `useGlassEnvironment`/`useGlassCapabilities` 都会创建探测上下文（`probeWebgl2`），只拦最后一个会打到探测上下文而不是渲染器；`scripts/perf-glass.mjs` 用数组 `window.__glassGls` 全量 `loseContext()`。另：`restoreContext()` 在无头 SwiftShader 下对 detached 的渲染器画布不生效（`isGlassContextLost()` 仍为 true），这属于测试环境限制，真机恢复路径待单独验证。
+27. **无头测不到 CSS `backdrop-filter` 光栅成本**：`perf-glass.mjs` 的 lowend 档会直接降级 CSS，但 headless 下帧时间与 baseline 接近（7ms 级）——不能据此推断真机 CSS 降级性能；报告里已写明口径限制。
+28. **长列表渲染数**：400 个 `.uh-glass` 节点里只有 ≤2 个拿 canvas（其余 CSS via 预算），`useGlassMaterial` 对每个 glass 节点都会 acquire 再立刻拿到 `budget` 回落 css——`acquire` 失败句柄是便宜的，但节点量很大时仍建议业务侧分页/虚拟化，不要一屏几千个玻璃面。
 
 ---
 
 ## 6. 下一步建议（给接手的人）
 
 1. **先跑一遍验证**（`pnpm install && pnpm check && pnpm typecheck && pnpm build`，再 `pnpm dev` 开 http://localhost:5175）确认现状。
-2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）已完成，61/61 beta，线上已同步（`pnpm deploy:pages` 后验收 69 路由 0 失败）；剩余只有低端机/长列表压测与 Phase 3 迁移。范围变化先出确认卡；`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
+2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）、Phase D（§1.9，压测 + 清点）全部完成，61/61 beta，线上已同步（`pnpm deploy:pages` 后验收 69 路由 0 失败；Phase D 为纯文档改动未重新部署）。后续只有真机验证/阈值演练（另开卡）与 Phase 3 迁移。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
 3. **`_inventory-mtc.json` 仍未产出**（B 套 29 个 `Mtc*` 逐组件 props），是 Phase 3 迁移的硬前置。
 4. 做 mtc 替换时严格按 `08-migration-mtc.md` 的 M0→M4，**先切片（sandbox 页群）再铺开**，每步留对照证据；不要一次全量替换。
 5. commit/push 与 `pnpm deploy:pages` 必须等 nb master 拍板。
@@ -273,7 +297,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - `apps/docs/index.html` · `apps/docs/vite.config.ts` · `apps/docs/package.json` · `apps/docs/src/{main.tsx,App.tsx,demos.tsx,demos-extra.tsx,demos-glass.tsx,GlassLab.tsx,docs.css,ia.json}`
 
 **脚本**
-- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）· `scripts/check-tokens.mjs` · `scripts/check-themes.mjs` · `scripts/check-layers.mjs` · `scripts/check-registry.mjs`（`pnpm check`）
+- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）· `scripts/check-tokens.mjs` · `scripts/check-themes.mjs` · `scripts/check-layers.mjs` · `scripts/check-registry.mjs`（`pnpm check`）· `scripts/perf-glass.mjs`（液态玻璃压测，`pnpm perf:glass`）
 
 **注册表**
 - `registry/components.json`（61 条，全 beta；含 `materialContract.glass` Phase A + Phase B + Phase C）
@@ -300,3 +324,4 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - 抖音液态玻璃研究落 `12-liquid-glass.md`；nb master 按序拍板三项 → Phase A tokens（`fe8385b`）→ core + 调试台 + MIT 署名（`0617e40`），上云 65 路由 0 失败。
 - nb master 对 Phase B 确认卡（REQ-20270101-01 v2）回「可以」→ 第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件，60/60 beta；`pnpm check/typecheck/build/check:docs` 全过（68 路由 0 失败）；按确认卡**不自动 deploy**，线上仍是 Phase A 版本。
 - nb master 对 Phase C 确认卡（REQ-20270101-02 v2，口径「2再1」）放行 → `glass.brand` 第 9 键 + 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup + 新 DropdownMenu），61/61 beta；`pnpm check/typecheck/build/check:docs` 全过（69 路由 0 失败）；按确认卡 commit/push 后 `pnpm deploy:pages` 上云并线上复验（见更新注记）。
+- nb master 对 Phase D 确认卡（REQ-20270102-01 v2）回「继续」→ CDP 模拟低端机 + 200 项长列表压测（400 玻璃面只起 2 个 canvas；低端档全 css）+ 61 组件玻璃清单（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；无红线超限 → 无代码修改，报告与清单进 `12-liquid-glass.md` 附录 A/B；按确认卡口径纯文档不 deploy。

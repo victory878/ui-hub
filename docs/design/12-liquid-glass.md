@@ -107,3 +107,96 @@
 - 分享页文案：`personal-materials-raw\douyin-uihub-20270101\share.html`
 - 上游 README：`personal-materials-raw\douyin-uihub-20270101\liquid-glass-README.md`
 - 两份免费模型原始回答：`personal-materials-raw\douyin-uihub-20270101\kimi-answer.md`、`gemini-answer.md`
+
+## 11. 附录 A：Phase D 压测报告
+
+> 口径：**CDP 模拟**（无头 Chrome + SwiftShader 软件 WebGL），不是真机实测，数字用于回归对比与红线校验，不代表真实设备帧率。
+
+- 脚本：`node scripts/perf-glass.mjs`（`pnpm perf:glass`），自动生成临时 bench 页、构建、起静态服务、CDP 驱动、跑完自动清理；`--keep` 保留临时文件，`--out <file>` 写 JSON。
+- 场景：
+  - `long`：200 个 `<Card material="glass">` 行 + 每行一个玻璃按钮 = **400 个玻璃面**，滚动容器每 rAF 滚动一次。
+  - `multi`：同屏 19 个玻璃面（6 玻璃卡 + 6 玻璃按钮 + Input/Switch/Checkbox + Tabs + Slider）。
+- 设备档位：baseline = DPR 1、CPU 1×、`deviceMemory 8`、`hardwareConcurrency 12`；lowend = DPR 3、CPU 4× 节流、`deviceMemory 4`、`hardwareConcurrency 2`（CDP 覆盖 `navigator` 属性）。
+- 帧时间统计窗口：long 4 秒滚动，multi 2.5 秒静止；`p50/p95/max` 为相邻 rAF 间隔（ms）。
+
+| 档位 | 场景 | 玻璃面 | 视口内 | canvas | 模式 | 帧数 / 时长 | fps | p50 | p95 | max |
+|---|---|---:|---:|---:|---|---|---:|---:|---:|---:|
+| baseline | long | 400 | 48 | **2** | webgl 2 / css 398 | 469 / 4003ms | 117.2 | 7.0 | 13.9 | 20.9 |
+| baseline | multi | 19 | 19 | **2** | webgl 2 / css 17 | 361 / 2503ms | 144.2 | 6.9 | 7.0 | 7.3 |
+| lowend | long | 400 | 48 | **0** | css 400 | 566 / 4002ms | 141.4 | 6.9 | 7.0 | 20.9 |
+| lowend | multi | 19 | 19 | **0** | css 19 | 361 / 2503ms | 144.2 | 6.9 | 7.0 | 7.2 |
+
+- 低端档全 css 的原因：`decideGlass` 在 `hardwareConcurrency < 4`（`GLASS_LIMITS.minHardwareConcurrency`）时直接降级 CSS，不创建渲染器。
+- `webglcontextlost`（baseline multi）：对页面全部 61 个 WebGL2 上下文调用 `WEBGL_lose_context.loseContext()` 后 → canvas **0**、模式 **css 19**、无异常；`restoreContext()` 等 3 秒后仍为 css 19、`isGlassContextLost() === true`（渲染器画布为 detached 元素，SwiftShader 下未恢复）。**已知限制**，本轮不动 core，后续另开卡验证真机恢复路径。
+- 红线对照：同屏 canvas ≤ 2 ✅（baseline 400 面只有 2 个 canvas）；单层尺寸/视口比 / DPR ≤ 1.5 由 `GLASS_LIMITS` 约束（本轮未改）；低端档降级路径无报错 ✅。
+- 口径限制：无头环境下 CSS `backdrop-filter` 的光栅化成本不体现在 rAF 帧时间里，lowend 帧时间与 baseline 接近属正常；**真机 CSS 降级成本需单独实测**。
+- 结论：无超红线项 → 不做代码/阈值修改 → 仅文档提交，不触发部署。
+
+## 12. 附录 B：玻璃清单（61 / 61 清点）
+
+汇总：61 个组件中 **15 个带 `material="glass"`**（12 个 `solid+glass` 双材质 + 3 个仅 glass 的独立新组件），46 个不纳入（无 glass 变体）；demo 缺 **0**；registry ↔ `ia.json` 不对齐 **0**。
+降级模式：`webgl→css（≤2 层）` = 可承载 canvas 的玻璃面，受 `maxConcurrent 2` 预算约束自动切 CSS；`css-only` = Input / Select 走 `surface:false`（原生控件不承载 canvas）。
+
+| # | 组件 | 中文名 | 层 | 梯队 | material="glass" | 降级模式 | demo | registry↔ia |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `button` | 按钮 | ui | tier1 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 2 | `icon-button` | 图标按钮 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 3 | `input` | 输入框 | ui | tier1 | 是 | css-only（无 canvas） | 有 | 对齐 |
+| 4 | `textarea` | 多行输入 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 5 | `select` | 下拉选择 | ui | tier2 | 是 | css-only（无 canvas） | 有 | 对齐 |
+| 6 | `checkbox` | 复选框 | ui | tier2 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 7 | `switch` | 开关 | ui | tier1 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 8 | `radio` | 单选 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 9 | `segmented` | 分段控制 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 10 | `badge` | 徽章 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 11 | `tag` | 标签 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 12 | `avatar` | 头像 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 13 | `field` | 表单项 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 14 | `slider` | 滑块 | ui | tier1 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 15 | `progress` | 进度条 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 16 | `skeleton` | 骨架屏 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 17 | `spinner` | 加载图标 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 18 | `divider` | 分割线 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 19 | `command` | 命令面板 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 20 | `stack` | 竖排 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 21 | `row` | 横排 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 22 | `grid` | 网格 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 23 | `surface` | 面板 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 24 | `card` | 卡片 | ui | tier1 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 25 | `data-table` | 数据表 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 26 | `pagination` | 分页 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 27 | `kpi` | 指标卡 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 28 | `stat-card` | 统计卡 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 29 | `status-badge` | 状态徽章 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 30 | `readout-strip` | 读数列 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 31 | `tree` | 树 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 32 | `timeline` | 时间线 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 33 | `source-badge` | 来源徽章 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 34 | `dialog` | 对话框 | ui | tier1 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 35 | `confirm-dialog` | 确认框 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 36 | `drawer` | 抽屉 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 37 | `toast` | 轻提示 | ui | tier2 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 38 | `tooltip` | 提示气泡 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 39 | `popover` | 气泡卡 | ui | tier1 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 40 | `alert` | 提示条 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 41 | `empty-state` | 空状态 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 42 | `page-state` | 页状态 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 43 | `tabs` | 标签页 | ui | tier1 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 44 | `sidebar` | 侧栏 | layout | 不纳入 | 否 | — | 有 | 对齐 |
+| 45 | `topbar` | 顶栏 | layout | 不纳入 | 否 | — | 有 | 对齐 |
+| 46 | `breadcrumb` | 面包屑 | ui | 不纳入 | 否 | — | 有 | 对齐 |
+| 47 | `toc` | 页内目录 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 48 | `app-shell` | 应用外壳 | layout | 不纳入 | 否 | — | 有 | 对齐 |
+| 49 | `page-header` | 页头 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 50 | `filter-bar` | 筛选条 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 51 | `toolbar` | 工具栏 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 52 | `bulk-bar` | 批量操作条 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 53 | `detail` | 详情栏 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 54 | `form-shell` | 表单壳 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 55 | `queue` | 队列页 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 56 | `workbench-panel` | 工作台面板 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 57 | `section` | 分节 | pattern | 不纳入 | 否 | — | 有 | 对齐 |
+| 58 | `glass-tab-bar` | 玻璃标签栏 | ui | 独立新组件 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 59 | `glass-slide-to-confirm` | 滑动确认 | ui | 独立新组件 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 60 | `glass-action-button` | 玻璃动作按钮 | ui | 独立新组件 | 是 | webgl→css（≤2 层） | 有 | 对齐 |
+| 61 | `dropdown-menu` | 下拉菜单 | ui | tier2 | 是 | webgl→css（≤2 层） | 有 | 对齐 |

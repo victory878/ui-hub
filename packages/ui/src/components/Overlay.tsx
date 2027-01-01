@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn, Slot, useControllableOpen } from "@ui-hub/core";
+import { useGlassMaterial, type GlassMaterialProp } from "./glass-material";
 
 /** Keeps an overlay mounted for `ms` while its closing animation plays. */
 export function usePresence(open: boolean, ms = 180) {
@@ -76,6 +77,8 @@ export interface PopoverProps extends Omit<React.HTMLAttributes<HTMLSpanElement>
   onOpenChange?: (open: boolean) => void;
   side?: PopoverSide;
   title?: React.ReactNode;
+  /** 材质：solid（默认）| glass（液态玻璃浮层，自动降级 CSS） */
+  material?: GlassMaterialProp;
 }
 
 export function Popover({
@@ -86,6 +89,7 @@ export function Popover({
   onOpenChange,
   side = "bottom-start",
   title,
+  material = "solid",
   className,
   style,
   ...rest
@@ -97,6 +101,14 @@ export function Popover({
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
   const mounted = usePresence(isOpen);
   const panelId = React.useId();
+  const glass = useGlassMaterial<HTMLDivElement>({ material, radius: 14, active: mounted });
+  const setPanelRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      panelRef.current = node;
+      glass.ref(node);
+    },
+    [glass.ref]
+  );
 
   React.useLayoutEffect(() => {
     if (!isOpen) return;
@@ -166,14 +178,15 @@ export function Popover({
       {triggerNode}
       {mounted ? (
         <div
-          ref={panelRef}
+          ref={setPanelRef}
           id={panelId}
           role="dialog"
           aria-label={typeof title === "string" ? title : undefined}
-          className="uh-popover"
+          className={cn("uh-popover", glass.className)}
           data-slot="popover-content"
           data-state={isOpen ? "open" : "closed"}
           data-side={side}
+          {...glass.attrs}
           style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? "visible" : "hidden", ...style }}
         >
           {title ? <div className="uh-popover__title">{title}</div> : null}

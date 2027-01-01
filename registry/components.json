@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "updatedAt": "2027-01-01",
   "scheme": "id=目录名=demo路由段；zh 为唯一首选中文名；zhAliases 仅进搜索",
   "materialContract": {
@@ -89,6 +89,21 @@
           "damping": 24,
           "cssEase": "var(--uh-motion-ease)"
         }
+      },
+      "phaseB": {
+        "status": "done",
+        "materials": [
+          "solid",
+          "glass"
+        ],
+        "hook": "packages/ui/src/components/glass-material.ts",
+        "css": "packages/ui/src/ui-glass.css",
+        "newComponents": [
+          "glass-tab-bar",
+          "glass-slide-to-confirm",
+          "glass-action-button"
+        ],
+        "docs": "docs/design/12-liquid-glass.md"
       }
     }
   },
@@ -132,7 +147,11 @@
         "按键"
       ],
       "usedBy": [],
-      "owner": "ui-hub"
+      "owner": "ui-hub",
+      "materials": [
+        "solid",
+        "glass"
+      ]
     },
     {
       "id": "icon-button",
@@ -189,7 +208,11 @@
         "文本框"
       ],
       "usedBy": [],
-      "owner": "ui-hub"
+      "owner": "ui-hub",
+      "materials": [
+        "solid",
+        "glass"
+      ]
     },
     {
       "id": "textarea",
@@ -299,7 +322,11 @@
         "toggle"
       ],
       "usedBy": [],
-      "owner": "ui-hub"
+      "owner": "ui-hub",
+      "materials": [
+        "solid",
+        "glass"
+      ]
     },
     {
       "id": "radio",
@@ -487,7 +514,11 @@
         "mtc:app-frontend/src/components/ui/slider.tsx"
       ],
       "usedBy": [],
-      "owner": "ui-hub"
+      "owner": "ui-hub",
+      "materials": [
+        "solid",
+        "glass"
+      ]
     },
     {
       "id": "progress",
@@ -688,7 +719,11 @@
         "mtc:app-frontend/src/components/ui/card.tsx"
       ],
       "usedBy": [],
-      "owner": "ui-hub"
+      "owner": "ui-hub",
+      "materials": [
+        "solid",
+        "glass"
+      ]
     },
     {
       "id": "data-table",
@@ -937,7 +972,11 @@
         "modal"
       ],
       "usedBy": [],
-      "owner": "ui-hub"
+      "owner": "ui-hub",
+      "materials": [
+        "solid",
+        "glass"
+      ]
     },
     {
       "id": "confirm-dialog",
@@ -1066,7 +1105,11 @@
         "浮层"
       ],
       "usedBy": [],
-      "owner": "ui-hub"
+      "owner": "ui-hub",
+      "materials": [
+        "solid",
+        "glass"
+      ]
     },
     {
       "id": "alert",
@@ -1171,7 +1214,11 @@
         "选项卡"
       ],
       "usedBy": [],
-      "owner": "ui-hub"
+      "owner": "ui-hub",
+      "materials": [
+        "solid",
+        "glass"
+      ]
     },
     {
       "id": "sidebar",
@@ -1500,6 +1547,117 @@
       ],
       "zhAliases": [
         "区块"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "glass-tab-bar",
+      "name": "GlassTabBar",
+      "zh": "玻璃标签栏",
+      "layer": "ui",
+      "status": "beta",
+      "variants": [
+        "bar"
+      ],
+      "tones": [
+        "neutral"
+      ],
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "parts": [
+        "root",
+        "item",
+        "icon",
+        "label",
+        "badge"
+      ],
+      "source": "packages/ui/src/components/GlassTabBar.tsx",
+      "demo": "/components/glass-tab-bar",
+      "materials": [
+        "glass"
+      ],
+      "replaces": [],
+      "zhAliases": [
+        "玻璃标签栏",
+        "玻璃底栏",
+        "GlassTabBar"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "glass-slide-to-confirm",
+      "name": "GlassSlideToConfirm",
+      "zh": "滑动确认",
+      "layer": "ui",
+      "status": "beta",
+      "variants": [
+        "slide"
+      ],
+      "tones": [
+        "neutral"
+      ],
+      "sizes": [
+        "md"
+      ],
+      "parts": [
+        "root",
+        "fill",
+        "label",
+        "thumb"
+      ],
+      "source": "packages/ui/src/components/GlassSlideToConfirm.tsx",
+      "demo": "/components/glass-slide-to-confirm",
+      "materials": [
+        "glass"
+      ],
+      "replaces": [],
+      "zhAliases": [
+        "滑动确认",
+        "滑条确认",
+        "GlassSlideToConfirm"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "glass-action-button",
+      "name": "GlassActionButton",
+      "zh": "玻璃动作按钮",
+      "layer": "ui",
+      "status": "beta",
+      "variants": [
+        "round",
+        "extended"
+      ],
+      "tones": [
+        "neutral",
+        "brand",
+        "danger"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "parts": [
+        "root",
+        "icon",
+        "label"
+      ],
+      "source": "packages/ui/src/components/GlassActionButton.tsx",
+      "demo": "/components/glass-action-button",
+      "materials": [
+        "glass"
+      ],
+      "replaces": [],
+      "zhAliases": [
+        "玻璃动作按钮",
+        "玻璃悬浮按钮",
+        "GlassActionButton"
       ],
       "usedBy": [],
       "owner": "ui-hub"

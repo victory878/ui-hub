@@ -39,12 +39,13 @@
 
 ## 进行中
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
-- **液态玻璃**：**Phase A 全部完成**（tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 单 context 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + `NOTICE` / `third_party/liquid-glass/LICENSE`）→ 下一步 Phase B（第一梯队 8 个 `material="glass"` 变体 + 独立新增最多 3 个，范围变化须先出确认卡）→ Phase C 第二梯队 + 压测。
+- **液态玻璃**：**Phase A + Phase B 均已完成**（A：tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta）→ 下一步 Phase C（第二梯队 + 低端机压测 + 玻璃上 brand 对比度修正，范围变化先出确认卡）。
 - Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；docs 站只做过 preview + 无头 CDP 验收，没做 dev 长跑目检。
-- Phase A 全部改动已按 nb master 2027-01-01 拍板提交并推送（含 `docs/design/12-liquid-glass.md`、四个 check 脚本、`NOTICE`、`third_party/liquid-glass/LICENSE`）；Phase B 未开工。
+- Phase A 全部改动已提交推送（`fe8385b`、`0617e40`，线上 gh-pages `7c0785c`）；**Phase B 已提交推 `master`（按确认卡不自动 deploy，线上仍是 Phase A 版本，等 nb master 点名 `pnpm deploy:pages`）**。
 
 ## 下一步
-- 液态玻璃 Phase B（第一梯队 8 个 `material="glass"` 变体 + 独立新增最多 3 个，先注册再实现再 demo；范围变化先回来出确认卡）。
+- 液态玻璃 Phase C：第二梯队组件玻璃变体（checkbox / select / badge / toast 等）+ 低端机与长列表压测 + 玻璃上 brand 文本对比度修正（lumen 3.85:1 低于 4.5）；范围变化先回来出确认卡。
+- Phase B 部署：等 nb master 点名后跑 `pnpm deploy:pages` 并线上 `CHROME_PROXY=http://127.0.0.1:11080 node scripts/check-docs.mjs https://victory878.github.io/ui-hub/`。
 - `_inventory-mtc.json`（Phase 3 硬前置）。
 - Phase 3 mtc 试点切片：先 `app-admin` 的 `sandbox` + workbench 两页群，再铺开（严格按 `08-migration-mtc.md` M0→M4）。
 - Phase 4 删旧：mtc 内 `components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线并记 deprecation 映射（打 tag `pre-uihub-delete`）。
@@ -99,3 +100,13 @@
   - docs 站：`#/glass` 调试台（能力表 / 8 令牌实测值 / 弹簧三档与试跑 / WebGL vs CSS 并排 / 6 个降级开关 / 降级说明 / MIT 署名回链）；`main.tsx` 引 `@ui-hub/core/glass.css`；`check-docs.mjs` 页表加 `glass`（共 65 路由）。
   - 校验增强：`check-registry` 断言 `materialContract.glass.core` 文件存在 + `spring.ts` 常数与 `glass.ts` GLASS_LIMITS 与 registry 一致；`check-tokens` CSS 零硬编码列表加入 `packages/core/src/glass.css`。
   - 实测：`pnpm check` 四项 OK（85 semantic / 6 主题 / 39 文件 79 条依赖 / 57 组件）；`pnpm typecheck` 0 error；`pnpm build` css 87.22kB / js 434.28kB；`pnpm check:docs` `checked 65 routes (registry 57 components), 0 failed`；CDP 探针 `#/glass`：默认 `webgl`、点 snappy 120ms 位移 0.9009 → 1.3s 收敛 1.0000、开「强制 CSS / reduced-motion」后 `css`，0 运行异常。已 `pnpm deploy:pages` → `gh-pages 7c0785c`，线上 65 路由验收 0 失败。
+
+- 2027-01-01 **液态玻璃 Phase B（第一梯队材质 + 3 个独立组件）**（确认卡 REQ-20270101-01 v2 CONFIRMED，nb master 回「可以」；`.agents/memory/reports/REQ-20270101-01-phase-b-glass.md`）：
+  - `packages/ui/src/components/glass-material.ts`（`useGlassMaterial` / `composeRefs`）；8 个组件加 `material="glass"`：`Button`（含 IconButton）、`Input`（css-only）、`Card`/`Surface`（改 forwardRef）、`DialogContent`、`Tabs`（横向 TabsList）、`Switch`（轨道）、`Slider`（`.uh-slider__field` + 玻璃垫层）、`Popover`（active=mounted）。
+  - 新组件：`GlassTabBar.tsx`、`GlassSlideToConfirm.tsx`、`GlassActionButton.tsx`（先入 registry 再实现再 demo）。
+  - 样式：`packages/ui/src/ui-glass.css`（640 行，全 `--uh-*`，三条 `prefers-reduced-transparency` / `forced-colors` / `prefers-reduced-motion` 兜底）；`packages/core/src/glass.css` 改 canvas `z-index:-2`、`::before` `z-index:-1`、删子元素定位规则、焦点环 `.uh-glass:focus-visible`。
+  - registry：60 条全 beta（8 个 tier1 加 `materials:["solid","glass"]` + 3 个新组件），`materialContract.glass.phaseB`，`version 0.3.0`；`ia.json` 加 3 页；`check-registry` 组件数 57→60 + phaseB 断言 + `demos-glass.tsx` 扫描；`check-tokens` 列表加 `ui-glass.css`。
+  - docs：`demos-glass.tsx` 11 个 demo + `.glass-demo-stage`；`ComponentPage` 加「液态玻璃材质」段（token 映射 + 降级说明 + 署名）。
+  - 实测：`pnpm check` 四项 OK（85 semantic 含 8 glass / 6 主题 / 45 文件 103 依赖 / 60 组件 beta 60）；`pnpm typecheck` 0 error；`pnpm build` css 101.30kB（gzip 14.55）/ js 452.30kB（gzip 136.67）；`pnpm check:docs` `checked 68 routes (registry 60 components), 0 failed`；CDP 探针：`#/verify` 22 个玻璃面只建 2 个折射 canvas，button 7→2、action 5→2，input 0（css-only）；reduced-motion 全 css 0 canvas；reduced-transparency / forced-colors `backdrop-filter:none`；0 异常。
+  - 对比度（token 实算）：`fg` 13.10–16.67，`fg-muted` 6.00–7.10，`brand` 3.85（lumen）–6.30（caliber）→ 遗留到 Phase C。
+  - 按确认卡**未 deploy**；线上仍为 Phase A（`gh-pages 7c0785c`）。

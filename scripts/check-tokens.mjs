@@ -99,6 +99,7 @@ if (fs.existsSync(path.join(root, tokensCssPath))) {
 const cssFiles = [
   "packages/ui/src/ui.css",
   "packages/ui/src/ui-ext.css",
+  "packages/ui/src/ui-glass.css",
   "packages/patterns/src/patterns.css",
   "packages/patterns/src/patterns-ext.css",
   "packages/core/src/glass.css",

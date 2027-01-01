@@ -22,6 +22,7 @@
         { "slug": "field", "zh": "表单项", "comp": "field" },
         { "slug": "slider", "zh": "滑块", "comp": "slider" },
         { "slug": "progress", "zh": "进度条", "comp": "progress" },
+        { "slug": "glass-action-button", "zh": "玻璃动作按钮", "comp": "glass-action-button" },
         { "slug": "skeleton", "zh": "骨架屏", "comp": "skeleton" },
         { "slug": "spinner", "zh": "加载图标", "comp": "spinner" },
         { "slug": "divider", "zh": "分割线", "comp": "divider" },
@@ -67,7 +68,8 @@
         { "slug": "popover", "zh": "气泡卡", "comp": "popover" },
         { "slug": "alert", "zh": "提示条", "comp": "alert" },
         { "slug": "empty-state", "zh": "空状态", "comp": "empty-state" },
-        { "slug": "page-state", "zh": "页状态", "comp": "page-state" }
+        { "slug": "page-state", "zh": "页状态", "comp": "page-state" },
+        { "slug": "glass-slide-to-confirm", "zh": "滑动确认", "comp": "glass-slide-to-confirm" }
       ]
     },
     {
@@ -78,7 +80,8 @@
         { "slug": "sidebar", "zh": "侧栏", "comp": "sidebar" },
         { "slug": "topbar", "zh": "顶栏", "comp": "topbar" },
         { "slug": "breadcrumb", "zh": "面包屑", "comp": "breadcrumb" },
-        { "slug": "toc", "zh": "页内目录", "comp": "toc" }
+        { "slug": "toc", "zh": "页内目录", "comp": "toc" },
+        { "slug": "glass-tab-bar", "zh": "玻璃标签栏", "comp": "glass-tab-bar" }
       ]
     },
     {

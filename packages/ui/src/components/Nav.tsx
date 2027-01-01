@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn, useControllableState } from "@ui-hub/core";
+import { composeRefs, useGlassMaterial, type GlassMaterialProp } from "./glass-material";
 
 /* ------------------------------------------------------------------ */
 /* Tabs                                                                */
@@ -11,6 +12,7 @@ interface TabsContextValue {
   orientation: "horizontal" | "vertical";
   size: "sm" | "md";
   variant: "line" | "pill";
+  material: GlassMaterialProp;
 }
 
 const TabsContext = React.createContext<TabsContextValue | null>(null);
@@ -28,6 +30,8 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "d
   orientation?: "horizontal" | "vertical";
   size?: "sm" | "md";
   variant?: "line" | "pill";
+  /** 材质：solid（默认）| glass（液态玻璃标签条，自动降级 CSS） */
+  material?: GlassMaterialProp;
 }
 
 export function Tabs({
@@ -37,6 +41,7 @@ export function Tabs({
   orientation = "horizontal",
   size = "md",
   variant = "line",
+  material = "solid",
   className,
   children,
   ...rest
@@ -48,8 +53,8 @@ export function Tabs({
   });
   const baseId = React.useId();
   const ctx = React.useMemo(
-    () => ({ value: current, setValue: setCurrent, baseId, orientation, size, variant }),
-    [current, setCurrent, baseId, orientation, size, variant]
+    () => ({ value: current, setValue: setCurrent, baseId, orientation, size, variant, material }),
+    [current, setCurrent, baseId, orientation, size, variant, material]
   );
   return (
     <div
@@ -58,6 +63,7 @@ export function Tabs({
       data-orientation={orientation}
       data-size={size}
       data-variant={variant}
+      data-material={material !== "solid" ? material : undefined}
       {...rest}
     >
       <TabsContext.Provider value={ctx}>{children}</TabsContext.Provider>
@@ -73,13 +79,19 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(function
 ) {
   const ctx = useTabsContext("TabsList");
   const listRef = React.useRef<HTMLDivElement | null>(null);
+  const glass = useGlassMaterial<HTMLDivElement>({
+    material: ctx.material,
+    radius: 999,
+    active: ctx.orientation === "horizontal",
+  });
   const setRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       listRef.current = node;
+      glass.ref(node);
       if (typeof ref === "function") ref(node);
       else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
     },
-    [ref]
+    [ref, glass.ref]
   );
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -110,8 +122,9 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(function
       ref={setRef}
       role="tablist"
       aria-orientation={ctx.orientation}
-      className={cn("uh-tabs__list", className)}
+      className={cn("uh-tabs__list", glass.className, className)}
       data-slot="tabs-list"
+      {...glass.attrs}
       onKeyDown={onKeyDown}
       {...rest}
     >

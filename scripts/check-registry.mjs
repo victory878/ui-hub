@@ -15,6 +15,8 @@ const semantic = tokens.tiers.semantic;
 const demoTs = read("apps/docs/src/demos.tsx");
 const demoExtraPath = path.join(root, "apps/docs/src/demos-extra.tsx");
 const demoExtra = fs.existsSync(demoExtraPath) ? fs.readFileSync(demoExtraPath, "utf8") : "";
+const demoGlassPath = path.join(root, "apps/docs/src/demos-glass.tsx");
+const demoGlass = fs.existsSync(demoGlassPath) ? fs.readFileSync(demoGlassPath, "utf8") : "";
 
 const comps = reg.components || [];
 const ids = comps.map((c) => c.id);
@@ -22,7 +24,7 @@ const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
 if (dup.length) fail(`registry 重复 id: ${[...new Set(dup)].join(", ")}`);
 
 const REQUIRED = ["id", "name", "zh", "layer", "status", "source", "demo", "owner"];
-const ARR = ["variants", "tones", "sizes", "parts", "replaces", "zhAliases", "usedBy"];
+const ARR = ["variants", "tones", "sizes", "parts", "replaces", "zhAliases", "usedBy", "materials"];
 const LAYERS = new Set(["ui", "pattern", "layout"]);
 const STATUS = new Set(["beta", "draft"]);
 
@@ -42,7 +44,7 @@ for (const c of comps) {
   // beta 必须有 demo 实现
   if (c.status === "beta") {
     const keyRe = new RegExp(`^\\s{2}["']?${c.id.replace(/[-]/g, "\\-")}["']?\\s*:`, "m");
-    if (!keyRe.test(demoTs) && !keyRe.test(demoExtra)) fail(`${c.id}: beta 但 demos 中无对应条目`);
+    if (!keyRe.test(demoTs) && !keyRe.test(demoExtra) && !keyRe.test(demoGlass)) fail(`${c.id}: beta 但 demos 中无对应条目`);
   }
 }
 
@@ -114,10 +116,28 @@ else {
       if (Number(m[1]) !== lim[k]) fail(`glass.ts GLASS_LIMITS.${k}=${m[1]} 与 registry limits.${k}=${lim[k]} 不一致`);
     }
   }
+  // Phase B：第一梯队 material="glass" 变体 + 3 个独立玻璃组件
+  const pb = mc.glass.phaseB || {};
+  for (const k of ["css", "hook"]) {
+    if (!pb[k]) fail(`materialContract.glass.phaseB 缺 ${k}`);
+    else if (!fs.existsSync(path.join(root, pb[k]))) fail(`materialContract.glass.phaseB.${k} 文件不存在: ${pb[k]}`);
+  }
+  for (const id of ["glass-tab-bar", "glass-slide-to-confirm", "glass-action-button"]) {
+    if (!(pb.newComponents || []).includes(id)) fail(`materialContract.glass.phaseB.newComponents 缺 ${id}`);
+    const c = comps.find((x) => x.id === id);
+    if (!c) { fail(`registry 缺 Phase B 新组件 ${id}`); continue; }
+    if (c.status !== "beta") fail(`${id}: Phase B 新组件应为 beta`);
+    if (!(c.materials || []).includes("glass")) fail(`${id}: materials 应含 "glass"`);
+    if (!(c.source || "").startsWith("packages/ui/src/components/")) fail(`${id}: source 应指向 packages/ui/src/components/`);
+  }
+  for (const t of mc.glass.tier1 || []) {
+    const c = comps.find((x) => x.id === t);
+    if (c && !(c.materials || []).includes("glass")) fail(`${t}: tier1 组件 materials 应含 "glass"`);
+  }
 }
 
 const beta = comps.filter((c) => c.status === "beta").length;
-if (comps.length !== 57) fail(`registry 应有 57 个组件，实际 ${comps.length}`);
+if (comps.length !== 60) fail(`registry 应有 60 个组件，实际 ${comps.length}`);
 
 if (errors.length) {
   console.error(`check-registry: ${errors.length} 个错误`);

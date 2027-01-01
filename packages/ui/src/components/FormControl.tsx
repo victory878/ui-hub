@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn, useControllableState } from "@ui-hub/core";
+import { composeRefs, useGlassMaterial, type GlassMaterialProp } from "./glass-material";
 
 export type ControlSize = "sm" | "md";
 export type ProgressTone = "neutral" | "brand" | "success" | "warning" | "danger" | "info";
@@ -84,10 +85,12 @@ export interface SwitchProps
   onCheckedChange?: (checked: boolean) => void;
   size?: ControlSize;
   label?: React.ReactNode;
+  /** 材质：solid（默认）| glass（玻璃轨道，自动降级 CSS） */
+  material?: GlassMaterialProp;
 }
 
 export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function Switch(
-  { checked, defaultChecked, onCheckedChange, size = "md", label, className, disabled, id, ...rest },
+  { checked, defaultChecked, onCheckedChange, size = "md", label, material = "solid", className, disabled, id, ...rest },
   ref
 ) {
   const [on, setOn] = useControllableState<boolean>({
@@ -96,6 +99,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
     onChange: onCheckedChange,
   });
   const inputId = id ?? React.useId();
+  const glass = useGlassMaterial<HTMLSpanElement>({ material, radius: 999 });
   return (
     <label
       className={cn("uh-switch", className)}
@@ -103,6 +107,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
       data-size={size}
       data-state={on ? "checked" : "unchecked"}
       data-disabled={disabled || undefined}
+      data-material={material !== "solid" ? material : undefined}
       htmlFor={inputId}
     >
       <input
@@ -117,7 +122,13 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
         onChange={(e) => setOn(e.target.checked)}
         {...rest}
       />
-      <span className="uh-switch__track" data-slot="switch-thumb" aria-hidden="true">
+      <span
+        ref={glass.ref}
+        className={cn("uh-switch__track", glass.className)}
+        data-slot="switch-thumb"
+        aria-hidden="true"
+        {...glass.attrs}
+      >
         <span className="uh-switch__thumb" />
       </span>
       {label ? <span className="uh-switch__label">{label}</span> : null}
@@ -322,10 +333,26 @@ export interface SliderProps
   step?: number;
   showValue?: boolean;
   size?: ControlSize;
+  /** 材质：solid（默认）| glass（玻璃轨道，自动降级 CSS） */
+  material?: GlassMaterialProp;
 }
 
 export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function Slider(
-  { value, defaultValue, onValueChange, min = 0, max = 100, step = 1, showValue = false, size = "md", className, style, disabled, ...rest },
+  {
+    value,
+    defaultValue,
+    onValueChange,
+    min = 0,
+    max = 100,
+    step = 1,
+    showValue = false,
+    size = "md",
+    material = "solid",
+    className,
+    style,
+    disabled,
+    ...rest
+  },
   ref
 ) {
   const [current, setCurrent] = useControllableState<number>({
@@ -335,22 +362,40 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
   });
   const safe = Math.min(max, Math.max(min, current));
   const pct = max === min ? 0 : ((safe - min) / (max - min)) * 100;
+  const glass = useGlassMaterial<HTMLSpanElement>({ material, radius: 999 });
   return (
-    <span className={cn("uh-slider", className)} data-slot="slider" data-size={size} data-disabled={disabled || undefined}>
-      <input
-        ref={ref}
-        type="range"
-        className="uh-slider__input"
-        data-slot="slider-input"
-        min={min}
-        max={max}
-        step={step}
-        value={safe}
-        disabled={disabled}
-        style={{ ["--uh-slider-pct" as string]: `${pct}%`, ...style }}
-        onChange={(e) => setCurrent(Number(e.target.value))}
-        {...rest}
-      />
+    <span
+      className={cn("uh-slider", className)}
+      data-slot="slider"
+      data-size={size}
+      data-disabled={disabled || undefined}
+      data-material={material !== "solid" ? material : undefined}
+    >
+      <span className="uh-slider__field">
+        {material === "glass" ? (
+          <span
+            ref={composeRefs<HTMLSpanElement>(glass.ref)}
+            className={cn("uh-slider__glass", glass.className)}
+            data-slot="slider-glass"
+            aria-hidden="true"
+            {...glass.attrs}
+          />
+        ) : null}
+        <input
+          ref={ref}
+          type="range"
+          className="uh-slider__input"
+          data-slot="slider-input"
+          min={min}
+          max={max}
+          step={step}
+          value={safe}
+          disabled={disabled}
+          style={{ ["--uh-slider-pct" as string]: `${pct}%`, ...style }}
+          onChange={(e) => setCurrent(Number(e.target.value))}
+          {...rest}
+        />
+      </span>
       {showValue ? <output className="uh-slider__value" data-slot="slider-value">{safe}</output> : null}
     </span>
   );

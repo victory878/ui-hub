@@ -1,9 +1,24 @@
 import * as React from "react";
 import { cn } from "@ui-hub/core";
+import { composeRefs, useGlassMaterial, type GlassMaterialProp } from "./glass-material";
 
-export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-  function Input({ className, ...rest }, ref) {
-    return <input ref={ref} data-slot="input" className={cn("uh-input", className)} {...rest} />;
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  /** 材质：solid（默认）| glass（液态玻璃；void 元素只走 CSS 毛玻璃，不承载折射 canvas） */
+  material?: GlassMaterialProp;
+}
+
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  function Input({ className, material = "solid", ...rest }, ref) {
+    const glass = useGlassMaterial<HTMLInputElement>({ material, surface: false });
+    return (
+      <input
+        ref={composeRefs<HTMLInputElement>(ref, glass.ref)}
+        data-slot="input"
+        className={cn("uh-input", glass.className, className)}
+        {...glass.attrs}
+        {...rest}
+      />
+    );
   }
 );
 

@@ -9,7 +9,7 @@ import { Badge, Button, Card, Input, Progress, Row, Skeleton, Spinner, Stack, St
 type Comp = {
   id: string; name: string; zh: string; layer: string; status: string;
   variants?: string[]; tones?: string[]; sizes?: string[]; parts?: string[];
-  source: string; demo?: string; replaces?: string[]; zhAliases?: string[]; tokens?: string[];
+  source: string; demo?: string; replaces?: string[]; zhAliases?: string[]; tokens?: string[]; materials?: string[];
 };
 const comps = (registry as { components: Comp[] }).components;
 const themeNames = Object.keys((tokens as { themes: Record<string, { description?: string; overrides: Record<string, string> }> }).themes);
@@ -418,6 +418,31 @@ function ComponentPage({ slug }: { slug: string }) {
           {comp.replaces?.length ? <tr><th>替换</th><td>{comp.replaces.map((v) => <div key={v}><code>{v}</code></div>)}</td></tr> : null}
         </tbody>
       </table>
+
+      {comp.materials?.includes("glass") ? (
+        <>
+          <h2 className="docs-h2">液态玻璃材质 <Badge tone="info">material="glass"</Badge></h2>
+          <p className="docs-muted">
+            {comp.id.startsWith("glass-") ? "该组件固定为玻璃表面。" : "传 material=\"glass\" 启用；默认 solid。"}
+            渲染层优先走 WebGL2 折射（同页 ≤2 层、单层 ≤480×480 且 ≤视口 25%、DPR ≤1.5）；
+            无 WebGL2 / prefers-reduced-motion / deviceMemory&lt;4 / hardwareConcurrency&lt;4 / saveData / webglcontextlost
+            时自动降级为 CSS 毛玻璃（<code>data-glass-mode="css"</code>）。详见 <a href="#/glass">#/glass 调试台</a> 与{" "}
+            <code>docs/design/12-liquid-glass.md</code>。
+          </p>
+          <table className="docs-table">
+            <tbody>
+              <tr><th>tint · frost</th><td><code>--uh-glass-tint</code> · <code>--uh-glass-frost</code> — 玻璃底色与背板 blur 半径</td></tr>
+              <tr><th>edge · highlight</th><td><code>--uh-glass-edge</code> · <code>--uh-glass-highlight</code> — 边缘描边强度与顶部高光</td></tr>
+              <tr><th>refraction · dispersion</th><td><code>--uh-glass-refraction</code> · <code>--uh-glass-dispersion</code> — 折射强度与 RGB 色散（console / editorial 归 0）</td></tr>
+              <tr><th>spring</th><td><code>--uh-glass-spring-stiffness</code> · <code>--uh-glass-spring-damping</code> — 交互回弹弹簧（三档见 <code>SPRING_PRESETS</code>）</td></tr>
+            </tbody>
+          </table>
+          <p className="docs-muted">
+            无障碍：<code>:focus-visible</code> 独立焦点环；状态不只靠动效；<code>prefers-reduced-transparency</code> 关闭模糊；<code>forced-colors</code> 用系统色 + 1px 边框。
+            署名：liquid-glass（MIT，Bilal Abdullah Gürşen），见根目录 <code>NOTICE</code> 与 <code>third_party/liquid-glass/LICENSE</code>。
+          </p>
+        </>
+      ) : null}
 
       <h2 className="docs-h2">谁在用</h2>
       <p className="docs-muted">{comp.replaces?.length ? `已登记替换 ${comp.replaces.length} 处旧实现；mtc 尚未切换（Phase 3）。` : "尚未登记使用方。"}</p>

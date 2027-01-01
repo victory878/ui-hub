@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn, Slot, withDataAttributes } from "@ui-hub/core";
+import { composeRefs, useGlassMaterial, type GlassMaterialProp } from "./glass-material";
 
 export type ButtonVariant = "solid" | "soft" | "outline" | "ghost" | "link";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
@@ -11,18 +12,36 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   tone?: ButtonTone;
   loading?: boolean;
   asChild?: boolean;
+  /** 材质：solid（默认）| glass（液态玻璃，自动降级 CSS） */
+  material?: GlassMaterialProp;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "solid", size = "md", tone = "neutral", loading = false, asChild = false, className, children, disabled, ...rest },
+  {
+    variant = "solid",
+    size = "md",
+    tone = "neutral",
+    loading = false,
+    asChild = false,
+    material = "solid",
+    className,
+    children,
+    disabled,
+    ...rest
+  },
   ref
 ) {
+  const glass = useGlassMaterial<HTMLElement>({
+    material,
+    radius: size === "sm" ? 6 : size === "lg" ? 10 : size === "icon" ? 999 : 8,
+  });
   const Comp = (asChild ? Slot : "button") as React.ElementType;
   return (
     <Comp
-      ref={ref}
-      className={cn("uh-btn", className)}
+      ref={composeRefs<HTMLElement>(ref as React.Ref<HTMLElement> | undefined, glass.ref)}
+      className={cn("uh-btn", glass.className, className)}
       {...withDataAttributes({ slot: "button", variant, size, tone, state: loading ? "loading" : undefined })}
+      {...glass.attrs}
       aria-busy={loading || undefined}
       disabled={disabled}
       {...rest}

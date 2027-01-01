@@ -1,11 +1,12 @@
 import "./ui.css";
 import "./ui-ext.css";
 import "@ui-hub/core/glass.css";
+import "./ui-glass.css";
 
 export { Button, IconButton } from "./components/Button";
 export type { ButtonProps, IconButtonProps, ButtonVariant, ButtonSize, ButtonTone } from "./components/Button";
 export { Input, Textarea, Select, Field } from "./components/Input";
-export type { SelectProps, FieldProps } from "./components/Input";
+export type { InputProps, SelectProps, FieldProps } from "./components/Input";
 export { Badge, Tag, StatusBadge } from "./components/Badge";
 export type { BadgeProps, TagProps, StatusBadgeProps, Tone } from "./components/Badge";
 export { Surface, Card, Stack, Row, Divider } from "./components/Layout";
@@ -76,3 +77,13 @@ export type {
   BreadcrumbItem,
   BreadcrumbProps,
 } from "./components/Nav";
+
+/* liquid glass（第一梯队材质变体见各组件 material 属性；以下为 Phase B 独立组件） */
+export { GlassTabBar } from "./components/GlassTabBar";
+export type { GlassTabBarItem, GlassTabBarProps } from "./components/GlassTabBar";
+export { GlassSlideToConfirm } from "./components/GlassSlideToConfirm";
+export type { GlassSlideToConfirmProps } from "./components/GlassSlideToConfirm";
+export { GlassActionButton } from "./components/GlassActionButton";
+export type { GlassActionButtonProps } from "./components/GlassActionButton";
+export { useGlassMaterial, composeRefs } from "./components/glass-material";
+export type { GlassMaterialProp, GlassMaterialOptions, GlassMaterialState } from "./components/glass-material";

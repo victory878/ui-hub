@@ -24,12 +24,14 @@
     background-color var(--uh-motion-fast) var(--uh-motion-ease);
 }
 
-/* 顶部镜面高光：纯 CSS 兜底用一层渐变，不参与命中测试 */
+/* 顶部镜面高光：纯 CSS 兜底用一层渐变，不参与命中测试。
+ * canvas 与高光都用负 z-index：在 isolation 的层叠上下文里排在根元素背景之上、
+ * 所有普通流内容之下——不需要改动子元素的 position/z-index（子元素里的绝对定位照常生效）。 */
 .uh-glass::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: -1;
   pointer-events: none;
   border-radius: inherit;
   background: linear-gradient(
@@ -39,16 +41,10 @@
   );
 }
 
-/* 内容压在 canvas 与高光之上 */
-.uh-glass > :not(.uh-glass__canvas) {
-  position: relative;
-  z-index: 2;
-}
-
 .uh-glass__canvas {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -2;
   display: block;
   width: 100%;
   height: 100%;
@@ -72,7 +68,8 @@
   opacity: 1;
 }
 
-/* 焦点环独立于玻璃高光，不被折射吃掉 */
+/* 焦点环独立于玻璃高光，不被折射吃掉（玻璃元素自身与内部可聚焦子元素都覆盖） */
+.uh-glass:focus-visible,
 .uh-glass :focus-visible {
   outline: 2px solid var(--uh-focus-ring);
   outline-offset: 2px;
@@ -114,6 +111,7 @@
     display: none;
   }
 
+  .uh-glass:focus-visible,
   .uh-glass :focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;

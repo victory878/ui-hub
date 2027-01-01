@@ -1,5 +1,6 @@
 import "./ui.css";
 import "./ui-ext.css";
+import "@ui-hub/core/glass.css";
 
 export { Button, IconButton } from "./components/Button";
 export type { ButtonProps, IconButtonProps, ButtonVariant, ButtonSize, ButtonTone } from "./components/Button";

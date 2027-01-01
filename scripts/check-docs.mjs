@@ -182,7 +182,7 @@ for (const c of comps) {
     fails.push(`components/${c.id}: ${e.message}`);
   }
 }
-for (const h of ["", "themes", "tokens", "motion", "lexicon", "migrate"]) {
+for (const h of ["", "themes", "tokens", "motion", "glass", "lexicon", "migrate"]) {
   try {
     await goto(h, n++);
     const ok = await withTimeout(evalJs(`document.querySelector(".docs-body")?.innerText.trim().length > 0`), 12000, h || "home");

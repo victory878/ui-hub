@@ -79,3 +79,36 @@ code, pre { font-family: var(--uh-font-mono); font-size: var(--uh-text-sm); }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .theme-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--uh-border); vertical-align: middle; }
+
+/* ---------- 液态玻璃调试台（#/glass） ---------- */
+.glass-lab-toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.glass-lab-toggle { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: var(--uh-border-width) solid var(--uh-border-subtle); border-radius: var(--uh-radius-control); background: var(--uh-bg-surface); font-size: var(--uh-text-sm); cursor: pointer; }
+.glass-lab-toggle input { margin-top: 3px; }
+.glass-lab-toggle span { display: flex; flex-direction: column; gap: 2px; }
+.glass-lab-toggle em { font-style: normal; color: var(--uh-fg-muted); font-size: var(--uh-text-xs); }
+
+.glass-spring-track { position: relative; height: 44px; margin-top: 12px; border-radius: var(--uh-radius-pill); background: var(--uh-bg-subtle); border: var(--uh-border-width) solid var(--uh-border-subtle); overflow: hidden; }
+.glass-spring-dot { position: absolute; top: 8px; left: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--uh-brand); box-shadow: var(--uh-shadow-card); will-change: transform; }
+
+.glass-stage { position: relative; border-radius: var(--uh-radius-card); overflow: hidden; border: var(--uh-border-width) solid var(--uh-border); }
+.glass-stage__stripes {
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(115deg, var(--uh-brand) 0 18px, transparent 18px 44px),
+    linear-gradient(135deg, var(--uh-info), var(--uh-warning) 55%, var(--uh-success));
+  opacity: .85;
+}
+.glass-stage__content { position: relative; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); padding: 22px; }
+
+.glass-lab-webgl { display: flex; flex-direction: column; gap: 10px; }
+.glass-lab-surface { min-height: 168px; display: flex; align-items: center; justify-content: center; }
+.glass-lab-surface__body { display: flex; flex-direction: column; gap: 2px; padding: 16px; color: var(--uh-fg-on-brand, var(--uh-fg)); }
+.glass-lab-css { min-height: 168px; display: flex; align-items: center; justify-content: center; }
+.glass-lab-css__body { display: flex; flex-direction: column; gap: 2px; padding: 16px; }
+
+.glass-fallback-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.glass-fallback-grid > .eq-card { padding: 12px; border-radius: var(--uh-radius-card); border: var(--uh-border-width) solid var(--uh-border-subtle); background: var(--uh-bg-surface); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.glass-fallback-grid__h { font-family: var(--uh-font-mono); font-size: var(--uh-text-xs); color: var(--uh-fg-muted); }
+.glass-fallback-grid .docs-muted { margin: 0; }
+
+.glass-lab-credit { margin-top: 28px; color: var(--uh-fg-muted); font-size: var(--uh-text-xs); }

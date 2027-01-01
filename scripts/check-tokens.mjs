@@ -101,6 +101,7 @@ const cssFiles = [
   "packages/ui/src/ui-ext.css",
   "packages/patterns/src/patterns.css",
   "packages/patterns/src/patterns-ext.css",
+  "packages/core/src/glass.css",
 ].filter((p) => fs.existsSync(path.join(root, p)));
 const distCss = ["tokens.css", "themes.css"].map((f) => read(path.join("packages/tokens/dist", f))).join("\n");
 const defined = new Set([

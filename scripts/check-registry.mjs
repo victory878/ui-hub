@@ -74,6 +74,46 @@ else {
   for (const n of ["glass-tab-bar", "glass-slide-to-confirm", "glass-action-button"]) {
     if (!(mc.glass.plannedNew || []).includes(n)) fail(`materialContract.glass.plannedNew 缺 ${n}`);
   }
+  // Phase A core 落点：文件存在 + 常量与 core 源码同步
+  const core = mc.glass.core || {};
+  for (const k of ["spring", "renderer", "capabilities", "css", "notice", "license"]) {
+    const rel = core[k];
+    if (!rel) fail(`materialContract.glass.core 缺 ${k}`);
+    else if (!fs.existsSync(path.join(root, rel))) fail(`materialContract.glass.core.${k} 文件不存在: ${rel}`);
+  }
+  if (core.page !== "#/glass") fail("materialContract.glass.core.page 应为 #/glass");
+  const expectedPresets = mc.glass.springPresets || {};
+  for (const name of ["snappy", "fluid", "heavy"]) {
+    const p = expectedPresets[name];
+    if (!p) { fail(`materialContract.glass.springPresets 缺 ${name}`); continue; }
+    for (const f of ["mass", "stiffness", "damping", "cssEase"]) {
+      if (p[f] === undefined) fail(`materialContract.glass.springPresets.${name} 缺 ${f}`);
+    }
+  }
+  const springFile = core.spring ? path.join(root, core.spring) : null;
+  if (springFile && fs.existsSync(springFile)) {
+    const src = fs.readFileSync(springFile, "utf8");
+    for (const name of ["snappy", "fluid", "heavy"]) {
+      const p = expectedPresets[name];
+      if (!p) continue;
+      const re = new RegExp(`${name}:\\s*\\{\\s*mass:\\s*([\\d.]+),\\s*stiffness:\\s*([\\d.]+),\\s*damping:\\s*([\\d.]+),\\s*cssEase:\\s*"([^"]+)"`);
+      const m = re.exec(src);
+      if (!m) { fail(`spring.ts 未找到 ${name} 档位定义`); continue; }
+      if (Number(m[1]) !== p.mass || Number(m[2]) !== p.stiffness || Number(m[3]) !== p.damping) {
+        fail(`spring.ts ${name} 常数（mass ${m[1]} / k ${m[2]} / c ${m[3]}）与 registry（${p.mass}/${p.stiffness}/${p.damping}）不一致`);
+      }
+      if (m[4] !== p.cssEase) fail(`spring.ts ${name}.cssEase "${m[4]}" 与 registry "${p.cssEase}" 不一致`);
+    }
+  }
+  const capsFile = core.capabilities ? path.join(root, core.capabilities) : null;
+  if (capsFile && fs.existsSync(capsFile)) {
+    const src = fs.readFileSync(capsFile, "utf8");
+    for (const k of ["maxConcurrent", "maxSide", "maxViewportRatio", "dprCap", "minDeviceMemory", "minHardwareConcurrency"]) {
+      const m = new RegExp(`${k}:\\s*([\\d.]+)`).exec(src);
+      if (!m) { fail(`glass.ts GLASS_LIMITS 缺 ${k}`); continue; }
+      if (Number(m[1]) !== lim[k]) fail(`glass.ts GLASS_LIMITS.${k}=${m[1]} 与 registry limits.${k}=${lim[k]} 不一致`);
+    }
+  }
 }
 
 const beta = comps.filter((c) => c.status === "beta").length;

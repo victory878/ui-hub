@@ -1,0 +1,19 @@
+ui-hub NOTICE
+=============
+
+This product includes software developed by Bilal Abdullah Gürşen (liquid-glass, MIT).
+
+Upstream:  bilalgursen/liquid-glass — https://github.com/bilalgursen/liquid-glass
+Demo site: https://liquidglass.onemorethink.dev
+License:   MIT — full text at third_party/liquid-glass/LICENSE
+
+Copyright (c) 2026 Bilal Abdullah Gürşen
+
+The liquid-glass WebGL2 refraction renderer and spring dynamics in
+packages/core (src/glass-renderer.ts, src/spring.ts) are adapted from the
+upstream liquid-glass approach for ui-hub's --uh-* token system; the original
+MIT license terms apply to all derived portions. Behavior layer (React
+wrappers, DOM structure, CSS) is rewritten for ui-hub and does not carry
+upstream Tailwind classes.
+
+Research notes and fact boundaries: docs/design/12-liquid-glass.md

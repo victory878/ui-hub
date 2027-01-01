@@ -60,7 +60,36 @@
         "date-reel",
         "sweep-page",
         "badge-refraction"
-      ]
+      ],
+      "core": {
+        "spring": "packages/core/src/spring.ts",
+        "renderer": "packages/core/src/glass-renderer.ts",
+        "capabilities": "packages/core/src/glass.ts",
+        "css": "packages/core/src/glass.css",
+        "page": "#/glass",
+        "notice": "NOTICE",
+        "license": "third_party/liquid-glass/LICENSE"
+      },
+      "springPresets": {
+        "snappy": {
+          "mass": 0.8,
+          "stiffness": 420,
+          "damping": 26,
+          "cssEase": "var(--uh-motion-ease-spring)"
+        },
+        "fluid": {
+          "mass": 1,
+          "stiffness": 280,
+          "damping": 22,
+          "cssEase": "cubic-bezier(0.22, 1.25, 0.36, 1)"
+        },
+        "heavy": {
+          "mass": 1.2,
+          "stiffness": 210,
+          "damping": 24,
+          "cssEase": "var(--uh-motion-ease)"
+        }
+      }
     }
   },
   "components": [

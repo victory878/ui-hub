@@ -3,6 +3,7 @@ import ia from "./ia.json";
 import registry from "../../../registry/components.json";
 import tokens from "../../../packages/tokens/tokens.json";
 import demos from "./demos";
+import GlassLab from "./GlassLab";
 import { Badge, Button, Card, Input, Progress, Row, Skeleton, Spinner, Stack, StatusBadge } from "@ui-hub/ui";
 
 type Comp = {
@@ -23,6 +24,7 @@ type Route =
   | { kind: "lexicon" }
   | { kind: "migrate" }
   | { kind: "motion" }
+  | { kind: "glass" }
   | { kind: "verify" }
   | { kind: "component"; slug: string };
 
@@ -36,6 +38,7 @@ function parseRoute(hash: string): Route {
   if (h === "lexicon") return { kind: "lexicon" };
   if (h === "migrate") return { kind: "migrate" };
   if (h === "motion") return { kind: "motion" };
+  if (h === "glass") return { kind: "glass" };
   if (h === "verify") return { kind: "verify" };
   const m = h.match(/^components\/(.+)$/);
   if (m) return { kind: "component", slug: m[1] };
@@ -47,6 +50,7 @@ const EXTRA = [
   { slug: "themes", zh: "主题 · 风格参照", path: "#/themes" },
   { slug: "tokens", zh: "令牌", path: "#/tokens" },
   { slug: "motion", zh: "动效 · Motion", path: "#/motion" },
+  { slug: "glass", zh: "液态玻璃 · Glass", path: "#/glass" },
   { slug: "lexicon", zh: "命名语言", path: "#/lexicon" },
   { slug: "migrate", zh: "迁移映射", path: "#/migrate" },
 ];
@@ -196,6 +200,7 @@ export function App() {
           {route.kind === "lexicon" && <Lexicon />}
           {route.kind === "migrate" && <Migrate />}
           {route.kind === "motion" && <Motion />}
+          {route.kind === "glass" && <GlassLab theme={theme} />}
           {route.kind === "verify" && <Verify />}
           {route.kind === "component" && <ComponentPage slug={route.slug} />}
         </div>

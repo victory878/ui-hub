@@ -1,0 +1,121 @@
+/* glass.css — 液态玻璃的纯 CSS 回退层（定位：兜底，不是 WebGL2 折射的等价替代）
+ * 依据 docs/design/12-liquid-glass.md §2/§7：
+ *   - 只读 --uh-glass-* 与语义 token，零硬编码色值 / 像素
+ *   - data-glass-mode="webgl" 时隐藏 CSS 背景，露出 .uh-glass__canvas
+ *   - prefers-reduced-transparency / prefers-reduced-motion / forced-colors 全部有兜底
+ */
+
+.uh-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--uh-radius-card);
+  background: var(--uh-glass-tint);
+  border: var(--uh-border-width) solid
+    color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-edge) * 100%), transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-highlight) * 55%), transparent),
+    var(--uh-shadow-card);
+  -webkit-backdrop-filter: blur(var(--uh-glass-frost)) saturate(140%);
+  backdrop-filter: blur(var(--uh-glass-frost)) saturate(140%);
+  transition:
+    border-color var(--uh-motion-fast) var(--uh-motion-ease),
+    box-shadow var(--uh-motion-fast) var(--uh-motion-ease),
+    background-color var(--uh-motion-fast) var(--uh-motion-ease);
+}
+
+/* 顶部镜面高光：纯 CSS 兜底用一层渐变，不参与命中测试 */
+.uh-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-highlight) * 100%), transparent) 0%,
+    transparent 46%
+  );
+}
+
+/* 内容压在 canvas 与高光之上 */
+.uh-glass > :not(.uh-glass__canvas) {
+  position: relative;
+  z-index: 2;
+}
+
+.uh-glass__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+}
+
+/* WebGL2 模式：shader 已包含着色/磨砂/高光，CSS 侧让位 */
+.uh-glass[data-glass-mode="webgl"] {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.uh-glass[data-glass-mode="webgl"]::before {
+  display: none;
+}
+
+.uh-glass[data-glass-mode="webgl"] > .uh-glass__canvas {
+  opacity: 1;
+}
+
+/* 焦点环独立于玻璃高光，不被折射吃掉 */
+.uh-glass :focus-visible {
+  outline: 2px solid var(--uh-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- 无障碍 / 降级 ---------- */
+
+@media (prefers-reduced-transparency: reduce) {
+  .uh-glass {
+    background: var(--uh-bg-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .uh-glass::before,
+  .uh-glass__canvas {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uh-glass {
+    transition-duration: var(--uh-motion-duration-instant);
+  }
+}
+
+@media (forced-colors: active) {
+  .uh-glass {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .uh-glass::before,
+  .uh-glass__canvas {
+    display: none;
+  }
+
+  .uh-glass :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

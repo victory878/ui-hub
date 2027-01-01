@@ -1,0 +1,15 @@
+{
+  "name": "@ui-hub/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./themes.css": "./dist/themes.css",
+    "./tokens.json": "./tokens.json",
+    "./manifest.json": "./dist/manifest.json"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

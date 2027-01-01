@@ -1,0 +1,1418 @@
+{
+  "version": "0.1.0",
+  "updatedAt": "2027-01-01",
+  "scheme": "id=目录名=demo路由段；zh 为唯一首选中文名；zhAliases 仅进搜索",
+  "components": [
+    {
+      "id": "button",
+      "name": "Button",
+      "zh": "按钮",
+      "layer": "ui",
+      "status": "beta",
+      "variants": [
+        "solid",
+        "soft",
+        "outline",
+        "ghost",
+        "link"
+      ],
+      "tones": [
+        "neutral",
+        "brand",
+        "danger"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "parts": [
+        "root",
+        "icon",
+        "label",
+        "spinner"
+      ],
+      "source": "packages/ui/src/components/Button.tsx",
+      "demo": "/components/button",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/button.tsx",
+        "mtc:app-frontend/src/mtc-design-system/MtcButton.tsx"
+      ],
+      "zhAliases": [
+        "按键"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "icon-button",
+      "name": "IconButton",
+      "zh": "图标按钮",
+      "layer": "ui",
+      "status": "beta",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "tones": [
+        "neutral",
+        "brand",
+        "danger"
+      ],
+      "parts": [
+        "root",
+        "icon"
+      ],
+      "source": "packages/ui/src/components/Button.tsx",
+      "demo": "/components/icon-button",
+      "zhAliases": [
+        "图标键"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "zh": "输入框",
+      "layer": "ui",
+      "status": "beta",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "parts": [
+        "root",
+        "prefix",
+        "suffix",
+        "clear"
+      ],
+      "source": "packages/ui/src/components/Input.tsx",
+      "demo": "/components/input",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/input.tsx",
+        "mtc:app-frontend/src/mtc-design-system/MtcInput.tsx"
+      ],
+      "zhAliases": [
+        "文本框"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "textarea",
+      "name": "Textarea",
+      "zh": "多行输入",
+      "layer": "ui",
+      "status": "beta",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "parts": [
+        "root"
+      ],
+      "source": "packages/ui/src/components/Input.tsx",
+      "demo": "/components/textarea",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/textarea.tsx"
+      ],
+      "zhAliases": [
+        "文本域"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "select",
+      "name": "Select",
+      "zh": "下拉选择",
+      "layer": "ui",
+      "status": "beta",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "parts": [
+        "root",
+        "trigger",
+        "value",
+        "content",
+        "item",
+        "group"
+      ],
+      "source": "packages/ui/src/components/Input.tsx",
+      "demo": "/components/select",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/select.tsx",
+        "mtc:app-frontend/src/mtc-design-system/MtcSelect.tsx"
+      ],
+      "zhAliases": [
+        "下拉",
+        "选择器",
+        "picker"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "zh": "复选框",
+      "layer": "ui",
+      "status": "draft",
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "parts": [
+        "root",
+        "indicator",
+        "label"
+      ],
+      "source": "packages/ui/src/checkbox/Checkbox.tsx",
+      "demo": "/components/checkbox",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/checkbox.tsx"
+      ],
+      "zhAliases": [
+        "勾选",
+        "多选"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "switch",
+      "name": "Switch",
+      "zh": "开关",
+      "layer": "ui",
+      "status": "draft",
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "parts": [
+        "root",
+        "thumb"
+      ],
+      "source": "packages/ui/src/switch/Switch.tsx",
+      "demo": "/components/switch",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/switch.tsx"
+      ],
+      "zhAliases": [
+        "toggle"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "zh": "单选",
+      "layer": "ui",
+      "status": "draft",
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "parts": [
+        "root",
+        "indicator",
+        "label"
+      ],
+      "source": "packages/ui/src/radio/Radio.tsx",
+      "demo": "/components/radio",
+      "zhAliases": [
+        "单选框"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "segmented",
+      "name": "Segmented",
+      "zh": "分段控制",
+      "layer": "ui",
+      "status": "draft",
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "parts": [
+        "root",
+        "item",
+        "indicator"
+      ],
+      "source": "packages/ui/src/segmented/Segmented.tsx",
+      "demo": "/components/segmented",
+      "zhAliases": [
+        "分段",
+        "切换组"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "zh": "徽章",
+      "layer": "ui",
+      "status": "beta",
+      "variants": [
+        "solid",
+        "soft",
+        "outline"
+      ],
+      "tones": [
+        "neutral",
+        "brand",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "parts": [
+        "root"
+      ],
+      "source": "packages/ui/src/components/Badge.tsx",
+      "demo": "/components/badge",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/badge.tsx"
+      ],
+      "zhAliases": [
+        "角标",
+        "badge"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "tag",
+      "name": "Tag",
+      "zh": "标签",
+      "layer": "ui",
+      "status": "beta",
+      "variants": [
+        "solid",
+        "soft",
+        "outline"
+      ],
+      "tones": [
+        "neutral",
+        "brand",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "parts": [
+        "root",
+        "close"
+      ],
+      "source": "packages/ui/src/components/Badge.tsx",
+      "demo": "/components/tag",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/Tag.tsx"
+      ],
+      "zhAliases": [
+        "标签块"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "zh": "头像",
+      "layer": "ui",
+      "status": "draft",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "parts": [
+        "root",
+        "image",
+        "fallback"
+      ],
+      "source": "packages/ui/src/avatar/Avatar.tsx",
+      "demo": "/components/avatar",
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "field",
+      "name": "Field",
+      "zh": "表单项",
+      "layer": "ui",
+      "status": "beta",
+      "parts": [
+        "root",
+        "label",
+        "control",
+        "description",
+        "error"
+      ],
+      "source": "packages/ui/src/components/Input.tsx",
+      "demo": "/components/field",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/Field.tsx"
+      ],
+      "zhAliases": [
+        "表单行"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "slider",
+      "name": "Slider",
+      "zh": "滑块",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "track",
+        "range",
+        "thumb"
+      ],
+      "source": "packages/ui/src/slider/Slider.tsx",
+      "demo": "/components/slider",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/slider.tsx"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "progress",
+      "name": "Progress",
+      "zh": "进度条",
+      "layer": "ui",
+      "status": "draft",
+      "tones": [
+        "brand",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "parts": [
+        "root",
+        "indicator",
+        "label"
+      ],
+      "source": "packages/ui/src/progress/Progress.tsx",
+      "demo": "/components/progress",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/progress.tsx"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "zh": "骨架屏",
+      "layer": "ui",
+      "status": "beta",
+      "parts": [
+        "root"
+      ],
+      "source": "packages/ui/src/components/Feedback.tsx",
+      "demo": "/components/skeleton",
+      "zhAliases": [
+        "占位块"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "spinner",
+      "name": "Spinner",
+      "zh": "加载图标",
+      "layer": "ui",
+      "status": "beta",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "parts": [
+        "root"
+      ],
+      "source": "packages/ui/src/components/Feedback.tsx",
+      "demo": "/components/spinner",
+      "zhAliases": [
+        "loading",
+        "转圈"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "divider",
+      "name": "Divider",
+      "zh": "分割线",
+      "layer": "ui",
+      "status": "beta",
+      "parts": [
+        "root"
+      ],
+      "source": "packages/ui/src/components/Layout.tsx",
+      "demo": "/components/divider",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/separator.tsx"
+      ],
+      "zhAliases": [
+        "分隔线",
+        "separator"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "command",
+      "name": "Command",
+      "zh": "命令面板",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "input",
+        "list",
+        "group",
+        "item",
+        "empty"
+      ],
+      "source": "packages/ui/src/command/Command.tsx",
+      "demo": "/components/command",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/command.tsx"
+      ],
+      "zhAliases": [
+        "搜索面板"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "stack",
+      "name": "Stack",
+      "zh": "竖排",
+      "layer": "ui",
+      "status": "beta",
+      "source": "packages/ui/src/components/Layout.tsx",
+      "demo": "/components/stack",
+      "zhAliases": [
+        "纵向布局",
+        "vstack"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "row",
+      "name": "Row",
+      "zh": "横排",
+      "layer": "ui",
+      "status": "beta",
+      "source": "packages/ui/src/components/Layout.tsx",
+      "demo": "/components/row",
+      "zhAliases": [
+        "水平布局",
+        "hstack"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "grid",
+      "name": "Grid",
+      "zh": "网格",
+      "layer": "ui",
+      "status": "draft",
+      "source": "packages/ui/src/grid/Grid.tsx",
+      "demo": "/components/grid",
+      "zhAliases": [
+        "栅格"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "surface",
+      "name": "Surface",
+      "zh": "面板",
+      "layer": "ui",
+      "status": "beta",
+      "parts": [
+        "root",
+        "header",
+        "body",
+        "footer"
+      ],
+      "source": "packages/ui/src/components/Layout.tsx",
+      "demo": "/components/surface",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/Surface.tsx"
+      ],
+      "revived": false,
+      "zhAliases": [
+        "容器"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "card",
+      "name": "Card",
+      "zh": "卡片",
+      "layer": "ui",
+      "status": "beta",
+      "parts": [
+        "root",
+        "header",
+        "title",
+        "description",
+        "content",
+        "footer"
+      ],
+      "source": "packages/ui/src/components/Layout.tsx",
+      "demo": "/components/card",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/card.tsx"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "data-table",
+      "name": "DataTable",
+      "zh": "数据表",
+      "layer": "pattern",
+      "status": "beta",
+      "parts": [
+        "root",
+        "toolbar",
+        "header",
+        "row",
+        "cell",
+        "pagination",
+        "empty",
+        "bulk"
+      ],
+      "source": "packages/patterns/src/index.ts",
+      "demo": "/components/data-table",
+      "replaces": [
+        "mtc:app-frontend/src/mtc-design-system/MtcDataTable.tsx"
+      ],
+      "zhAliases": [
+        "表格",
+        "table",
+        "list"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "pagination",
+      "name": "Pagination",
+      "zh": "分页",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "page",
+        "prev",
+        "next",
+        "info"
+      ],
+      "source": "packages/ui/src/pagination/Pagination.tsx",
+      "demo": "/components/pagination",
+      "zhAliases": [
+        "页码"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "kpi",
+      "name": "Kpi",
+      "zh": "指标卡",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "label",
+        "value",
+        "delta",
+        "icon"
+      ],
+      "source": "packages/patterns/src/kpi/Kpi.tsx",
+      "demo": "/components/kpi",
+      "replaces": [
+        "mtc:app-frontend/src/mtc-design-system/MtcKpi.tsx"
+      ],
+      "zhAliases": [
+        "统计卡",
+        "数字卡"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "stat-card",
+      "name": "StatCard",
+      "zh": "统计卡",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "label",
+        "value",
+        "hint"
+      ],
+      "source": "packages/patterns/src/stat-card/StatCard.tsx",
+      "demo": "/components/stat-card",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/StatCard.tsx"
+      ],
+      "zhAliases": [
+        "指标"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "status-badge",
+      "name": "StatusBadge",
+      "zh": "状态徽章",
+      "layer": "ui",
+      "status": "beta",
+      "tones": [
+        "neutral",
+        "brand",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "parts": [
+        "root",
+        "dot"
+      ],
+      "source": "packages/ui/src/components/Badge.tsx",
+      "demo": "/components/status-badge",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/StatusBadge.tsx",
+        "mtc:app-frontend/src/mtc-design-system/MtcStatusBadge.tsx"
+      ],
+      "zhAliases": [
+        "状态标签"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "readout-strip",
+      "name": "ReadoutStrip",
+      "zh": "读数列",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "item",
+        "label",
+        "value",
+        "delta"
+      ],
+      "source": "packages/patterns/src/readout-strip/ReadoutStrip.tsx",
+      "demo": "/components/readout-strip",
+      "replaces": [
+        "mtc:app-style patterns/readout-strip.css"
+      ],
+      "zhAliases": [
+        "统计条"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "tree",
+      "name": "Tree",
+      "zh": "树",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "item",
+        "toggle",
+        "label",
+        "children"
+      ],
+      "source": "packages/ui/src/tree/Tree.tsx",
+      "demo": "/components/tree",
+      "replaces": [
+        "mtc:app-frontend/src/mtc-design-system/MtcTree.tsx"
+      ],
+      "zhAliases": [
+        "树形"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "timeline",
+      "name": "Timeline",
+      "zh": "时间线",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "item",
+        "dot",
+        "content"
+      ],
+      "source": "packages/ui/src/timeline/Timeline.tsx",
+      "demo": "/components/timeline",
+      "zhAliases": [
+        "时间轴"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "source-badge",
+      "name": "SourceBadge",
+      "zh": "来源徽章",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "icon",
+        "label"
+      ],
+      "source": "packages/ui/src/source-badge/SourceBadge.tsx",
+      "demo": "/components/source-badge",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/SourceBadge.tsx"
+      ],
+      "zhAliases": [
+        "来源标识"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "dialog",
+      "name": "Dialog",
+      "zh": "对话框",
+      "layer": "ui",
+      "status": "beta",
+      "parts": [
+        "root",
+        "trigger",
+        "overlay",
+        "content",
+        "header",
+        "title",
+        "description",
+        "footer",
+        "close"
+      ],
+      "source": "packages/ui/src/components/Dialog.tsx",
+      "demo": "/components/dialog",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/dialog.tsx",
+        "mtc:app-frontend/src/mtc-design-system/MtcDialog.tsx"
+      ],
+      "zhAliases": [
+        "弹窗",
+        "模态框",
+        "modal"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "confirm-dialog",
+      "name": "ConfirmDialog",
+      "zh": "确认框",
+      "layer": "pattern",
+      "status": "draft",
+      "tones": [
+        "brand",
+        "danger"
+      ],
+      "parts": [
+        "root",
+        "title",
+        "description",
+        "actions"
+      ],
+      "source": "packages/patterns/src/confirm-dialog/ConfirmDialog.tsx",
+      "demo": "/components/confirm-dialog",
+      "zhAliases": [
+        "二次确认"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "drawer",
+      "name": "Drawer",
+      "zh": "抽屉",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "trigger",
+        "overlay",
+        "content",
+        "header",
+        "title",
+        "body",
+        "footer",
+        "close"
+      ],
+      "source": "packages/ui/src/drawer/Drawer.tsx",
+      "demo": "/components/drawer",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/sheet.tsx"
+      ],
+      "zhAliases": [
+        "侧滑面板",
+        "sheet"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "toast",
+      "name": "Toast",
+      "zh": "轻提示",
+      "layer": "ui",
+      "status": "draft",
+      "tones": [
+        "neutral",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "parts": [
+        "root",
+        "icon",
+        "message",
+        "action",
+        "close"
+      ],
+      "source": "packages/ui/src/toast/Toast.tsx",
+      "demo": "/components/toast",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/sonner.tsx"
+      ],
+      "zhAliases": [
+        "消息提示",
+        "toast"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "tooltip",
+      "name": "Tooltip",
+      "zh": "提示气泡",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "trigger",
+        "content"
+      ],
+      "source": "packages/ui/src/tooltip/Tooltip.tsx",
+      "demo": "/components/tooltip",
+      "replaces": [
+        "mtc:app-frontend/src/mtc-design-system/MtcTooltip.tsx"
+      ],
+      "zhAliases": [
+        "悬浮提示"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "popover",
+      "name": "Popover",
+      "zh": "气泡卡",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "trigger",
+        "content"
+      ],
+      "source": "packages/ui/src/popover/Popover.tsx",
+      "demo": "/components/popover",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/popover.tsx"
+      ],
+      "zhAliases": [
+        "浮层"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "alert",
+      "name": "Alert",
+      "zh": "提示条",
+      "layer": "ui",
+      "status": "beta",
+      "tones": [
+        "neutral",
+        "brand",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "parts": [
+        "root",
+        "icon",
+        "title",
+        "description",
+        "action"
+      ],
+      "source": "packages/ui/src/components/Feedback.tsx",
+      "demo": "/components/alert",
+      "replaces": [
+        "mtc:app-frontend/src/mtc-design-system/MtcAlert.tsx"
+      ],
+      "zhAliases": [
+        "警告条",
+        "notice"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "empty-state",
+      "name": "EmptyState",
+      "zh": "空状态",
+      "layer": "pattern",
+      "status": "beta",
+      "parts": [
+        "root",
+        "icon",
+        "title",
+        "description",
+        "action"
+      ],
+      "source": "packages/ui/src/components/Feedback.tsx",
+      "demo": "/components/empty-state",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/EmptyState.tsx",
+        "mtc:app-frontend/src/mtc-design-system/MtcEmptyState.tsx"
+      ],
+      "zhAliases": [
+        "没数据"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "page-state",
+      "name": "PageState",
+      "zh": "页状态",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "loading",
+        "error",
+        "empty",
+        "forbidden"
+      ],
+      "source": "packages/patterns/src/page-state/PageState.tsx",
+      "demo": "/components/page-state",
+      "replaces": [
+        "mtc:app-frontend/src/mtc-design-system/MtcPageState.tsx"
+      ],
+      "zhAliases": [
+        "页面状态"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "tabs",
+      "name": "Tabs",
+      "zh": "标签页",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "list",
+        "trigger",
+        "content"
+      ],
+      "source": "packages/ui/src/tabs/Tabs.tsx",
+      "demo": "/components/tabs",
+      "replaces": [
+        "mtc:app-frontend/src/components/ui/tabs.tsx"
+      ],
+      "zhAliases": [
+        "选项卡"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "sidebar",
+      "name": "Sidebar",
+      "zh": "侧栏",
+      "layer": "layout",
+      "status": "draft",
+      "parts": [
+        "root",
+        "header",
+        "nav",
+        "group",
+        "item",
+        "footer",
+        "collapse"
+      ],
+      "source": "packages/patterns/src/sidebar/Sidebar.tsx",
+      "demo": "/components/sidebar",
+      "replaces": [
+        "mtc:app-admin/src/admin/layout/AdminSidebar.tsx"
+      ],
+      "zhAliases": [
+        "菜单",
+        "导航栏"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "topbar",
+      "name": "Topbar",
+      "zh": "顶栏",
+      "layer": "layout",
+      "status": "draft",
+      "parts": [
+        "root",
+        "title",
+        "breadcrumb",
+        "actions",
+        "user"
+      ],
+      "source": "packages/patterns/src/topbar/Topbar.tsx",
+      "demo": "/components/topbar",
+      "replaces": [
+        "mtc:app-admin/src/admin/layout/AdminTopbar.tsx"
+      ],
+      "zhAliases": [
+        "头部栏"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "breadcrumb",
+      "name": "Breadcrumb",
+      "zh": "面包屑",
+      "layer": "ui",
+      "status": "draft",
+      "parts": [
+        "root",
+        "item",
+        "separator"
+      ],
+      "source": "packages/ui/src/breadcrumb/Breadcrumb.tsx",
+      "demo": "/components/breadcrumb",
+      "zhAliases": [
+        "路径导航"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "toc",
+      "name": "Toc",
+      "zh": "页内目录",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "item",
+        "level"
+      ],
+      "source": "packages/patterns/src/toc/Toc.tsx",
+      "demo": "/components/toc",
+      "replaces": [
+        "mtc:app-style patterns/toc.css"
+      ],
+      "zhAliases": [
+        "目录"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "app-shell",
+      "name": "AppShell",
+      "zh": "应用外壳",
+      "layer": "layout",
+      "status": "draft",
+      "parts": [
+        "root",
+        "sidebar",
+        "topbar",
+        "content"
+      ],
+      "source": "packages/patterns/src/app-shell/AppShell.tsx",
+      "demo": "/components/app-shell",
+      "zhAliases": [
+        "外壳",
+        "布局"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "page-header",
+      "name": "PageHeader",
+      "zh": "页头",
+      "layer": "pattern",
+      "status": "beta",
+      "parts": [
+        "root",
+        "title",
+        "description",
+        "badge",
+        "breadcrumb",
+        "actions",
+        "meta"
+      ],
+      "source": "packages/patterns/src/index.ts",
+      "demo": "/components/page-header",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/PageHeader.tsx",
+        "mtc:app-frontend/src/mtc-design-system/MtcPageHeader.tsx",
+        "mtc:app-style patterns/page-head.css"
+      ],
+      "zhAliases": [
+        "标题栏",
+        "header"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "filter-bar",
+      "name": "FilterBar",
+      "zh": "筛选条",
+      "layer": "pattern",
+      "status": "beta",
+      "parts": [
+        "root",
+        "field",
+        "search",
+        "select",
+        "date",
+        "reset",
+        "apply",
+        "extra"
+      ],
+      "source": "packages/patterns/src/index.ts",
+      "demo": "/components/filter-bar",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/FilterBar.tsx",
+        "mtc:app-frontend/src/mtc-design-system/MtcFilterBar.tsx"
+      ],
+      "zhAliases": [
+        "过滤条",
+        "筛选"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "toolbar",
+      "name": "Toolbar",
+      "zh": "工具栏",
+      "layer": "pattern",
+      "status": "beta",
+      "parts": [
+        "root",
+        "start",
+        "end",
+        "actions"
+      ],
+      "source": "packages/patterns/src/index.ts",
+      "demo": "/components/toolbar",
+      "replaces": [
+        "mtc:app-frontend/src/mtc-design-system/MtcPageToolbar.tsx"
+      ],
+      "zhAliases": [
+        "操作栏"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "bulk-bar",
+      "name": "BulkBar",
+      "zh": "批量操作条",
+      "layer": "pattern",
+      "status": "beta",
+      "parts": [
+        "root",
+        "count",
+        "actions",
+        "clear"
+      ],
+      "source": "packages/patterns/src/index.ts",
+      "demo": "/components/bulk-bar",
+      "replaces": [
+        "mtc:app-style patterns/bulkbar.css"
+      ],
+      "zhAliases": [
+        "批量条"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "detail",
+      "name": "Detail",
+      "zh": "详情栏",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "header",
+        "body",
+        "footer",
+        "meta"
+      ],
+      "source": "packages/patterns/src/detail/Detail.tsx",
+      "demo": "/components/detail",
+      "replaces": [
+        "mtc:app-style patterns/detail.css"
+      ],
+      "zhAliases": [
+        "详情面板"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "form-shell",
+      "name": "FormShell",
+      "zh": "表单壳",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "header",
+        "body",
+        "footer",
+        "error-summary"
+      ],
+      "source": "packages/patterns/src/form-shell/FormShell.tsx",
+      "demo": "/components/form-shell",
+      "zhAliases": [
+        "表单页"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "queue",
+      "name": "Queue",
+      "zh": "队列页",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "header",
+        "filter",
+        "list",
+        "detail",
+        "pagination"
+      ],
+      "source": "packages/patterns/src/queue/Queue.tsx",
+      "demo": "/components/queue",
+      "zhAliases": [
+        "列表页"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "workbench-panel",
+      "name": "WorkbenchPanel",
+      "zh": "工作台面板",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "header",
+        "body",
+        "footer",
+        "actions"
+      ],
+      "source": "packages/patterns/src/workbench-panel/WorkbenchPanel.tsx",
+      "demo": "/components/workbench-panel",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/WorkbenchPanel.tsx"
+      ],
+      "zhAliases": [
+        "工作台卡片"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "section",
+      "name": "Section",
+      "zh": "分节",
+      "layer": "pattern",
+      "status": "draft",
+      "parts": [
+        "root",
+        "header",
+        "body",
+        "footer"
+      ],
+      "source": "packages/patterns/src/section/Section.tsx",
+      "demo": "/components/section",
+      "replaces": [
+        "mtc:app-frontend/src/design-system/primitives/Section.tsx"
+      ],
+      "zhAliases": [
+        "区块"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    }
+  ]
+}

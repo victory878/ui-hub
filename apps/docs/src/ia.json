@@ -1,0 +1,141 @@
+{
+  "version": "0.1.0",
+  "site": "ui-hub 前端总站",
+  "routePattern": "/components/<slug>",
+  "groups": [
+    {
+      "id": "basics",
+      "zh": "基础",
+      "pages": [
+        { "slug": "button", "zh": "按钮", "comp": "button" },
+        { "slug": "icon-button", "zh": "图标按钮", "comp": "icon-button" },
+        { "slug": "input", "zh": "输入框", "comp": "input" },
+        { "slug": "textarea", "zh": "多行输入", "comp": "textarea" },
+        { "slug": "select", "zh": "下拉选择", "comp": "select" },
+        { "slug": "checkbox", "zh": "复选框", "comp": "checkbox" },
+        { "slug": "switch", "zh": "开关", "comp": "switch" },
+        { "slug": "radio", "zh": "单选", "comp": "radio" },
+        { "slug": "segmented", "zh": "分段控制", "comp": "segmented" },
+        { "slug": "badge", "zh": "徽章", "comp": "badge" },
+        { "slug": "tag", "zh": "标签", "comp": "tag" },
+        { "slug": "avatar", "zh": "头像", "comp": "avatar" },
+        { "slug": "field", "zh": "表单项", "comp": "field" },
+        { "slug": "slider", "zh": "滑块", "comp": "slider" },
+        { "slug": "progress", "zh": "进度条", "comp": "progress" },
+        { "slug": "skeleton", "zh": "骨架屏", "comp": "skeleton" },
+        { "slug": "spinner", "zh": "加载图标", "comp": "spinner" },
+        { "slug": "divider", "zh": "分割线", "comp": "divider" },
+        { "slug": "command", "zh": "命令面板", "comp": "command" }
+      ]
+    },
+    {
+      "id": "layout",
+      "zh": "布局",
+      "pages": [
+        { "slug": "stack", "zh": "竖排", "comp": "stack" },
+        { "slug": "row", "zh": "横排", "comp": "row" },
+        { "slug": "grid", "zh": "网格", "comp": "grid" },
+        { "slug": "surface", "zh": "面板", "comp": "surface" },
+        { "slug": "card", "zh": "卡片", "comp": "card" },
+        { "slug": "section", "zh": "分节", "comp": "section" }
+      ]
+    },
+    {
+      "id": "data",
+      "zh": "数据",
+      "pages": [
+        { "slug": "data-table", "zh": "数据表", "comp": "data-table" },
+        { "slug": "pagination", "zh": "分页", "comp": "pagination" },
+        { "slug": "kpi", "zh": "指标卡", "comp": "kpi" },
+        { "slug": "stat-card", "zh": "统计卡", "comp": "stat-card" },
+        { "slug": "status-badge", "zh": "状态徽章", "comp": "status-badge" },
+        { "slug": "readout-strip", "zh": "读数列", "comp": "readout-strip" },
+        { "slug": "tree", "zh": "树", "comp": "tree" },
+        { "slug": "timeline", "zh": "时间线", "comp": "timeline" },
+        { "slug": "source-badge", "zh": "来源徽章", "comp": "source-badge" }
+      ]
+    },
+    {
+      "id": "feedback",
+      "zh": "反馈",
+      "pages": [
+        { "slug": "dialog", "zh": "对话框", "comp": "dialog" },
+        { "slug": "confirm-dialog", "zh": "确认框", "comp": "confirm-dialog" },
+        { "slug": "drawer", "zh": "抽屉", "comp": "drawer" },
+        { "slug": "toast", "zh": "轻提示", "comp": "toast" },
+        { "slug": "tooltip", "zh": "提示气泡", "comp": "tooltip" },
+        { "slug": "popover", "zh": "气泡卡", "comp": "popover" },
+        { "slug": "alert", "zh": "提示条", "comp": "alert" },
+        { "slug": "empty-state", "zh": "空状态", "comp": "empty-state" },
+        { "slug": "page-state", "zh": "页状态", "comp": "page-state" }
+      ]
+    },
+    {
+      "id": "navigation",
+      "zh": "导航",
+      "pages": [
+        { "slug": "tabs", "zh": "标签页", "comp": "tabs" },
+        { "slug": "sidebar", "zh": "侧栏", "comp": "sidebar" },
+        { "slug": "topbar", "zh": "顶栏", "comp": "topbar" },
+        { "slug": "breadcrumb", "zh": "面包屑", "comp": "breadcrumb" },
+        { "slug": "toc", "zh": "页内目录", "comp": "toc" }
+      ]
+    },
+    {
+      "id": "patterns",
+      "zh": "模式",
+      "pages": [
+        { "slug": "app-shell", "zh": "应用外壳", "comp": "app-shell" },
+        { "slug": "page-header", "zh": "页头", "comp": "page-header" },
+        { "slug": "filter-bar", "zh": "筛选条", "comp": "filter-bar" },
+        { "slug": "toolbar", "zh": "工具栏", "comp": "toolbar" },
+        { "slug": "bulk-bar", "zh": "批量操作条", "comp": "bulk-bar" },
+        { "slug": "detail", "zh": "详情栏", "comp": "detail" },
+        { "slug": "form-shell", "zh": "表单壳", "comp": "form-shell" },
+        { "slug": "queue", "zh": "队列页", "comp": "queue" },
+        { "slug": "workbench-panel", "zh": "工作台面板", "comp": "workbench-panel" }
+      ]
+    }
+  ],
+  "extraPages": [
+    { "slug": "tokens", "zh": "令牌", "path": "/tokens" },
+    { "slug": "themes", "zh": "主题", "path": "/themes" },
+    { "slug": "lexicon", "zh": "命名语言", "path": "/lexicon" },
+    { "slug": "migrate", "zh": "迁移映射", "path": "/migrate" }
+  ],
+  "synonyms": {
+    "表格": "data-table",
+    "数据表": "data-table",
+    "table": "data-table",
+    "空状态": "empty-state",
+    "没数据": "empty-state",
+    "页头": "page-header",
+    "标题栏": "page-header",
+    "header": "page-header",
+    "筛选": "filter-bar",
+    "过滤条": "filter-bar",
+    "下拉": "select",
+    "选择器": "select",
+    "弹窗": "dialog",
+    "模态框": "dialog",
+    "modal": "dialog",
+    "抽屉": "drawer",
+    "sheet": "drawer",
+    "提示": "toast",
+    "toast": "toast",
+    "消息提示": "toast",
+    "统计": "kpi",
+    "数字卡": "kpi",
+    "徽章": "badge",
+    "标签": "tag",
+    "状态徽章": "status-badge",
+    "分页": "pagination",
+    "开关": "switch",
+    "复选框": "checkbox",
+    "下拉选择": "select",
+    "工具栏": "toolbar",
+    "批量": "bulk-bar",
+    "详情": "detail",
+    "统计条": "readout-strip"
+  }
+}

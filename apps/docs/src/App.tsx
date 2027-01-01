@@ -1,0 +1,338 @@
+import * as React from "react";
+import ia from "./ia.json";
+import registry from "../../../registry/components.json";
+import tokens from "../../../packages/tokens/tokens.json";
+import demos from "./demos";
+import { Badge, Button, Card, Input, Row, Stack, StatusBadge } from "@ui-hub/ui";
+
+type Comp = {
+  id: string; name: string; zh: string; layer: string; status: string;
+  variants?: string[]; tones?: string[]; sizes?: string[]; parts?: string[];
+  source: string; demo?: string; replaces?: string[]; zhAliases?: string[]; tokens?: string[];
+};
+const comps = (registry as { components: Comp[] }).components;
+const themeNames = Object.keys((tokens as { themes: Record<string, { description?: string; overrides: Record<string, string> }> }).themes);
+const themeMeta = (tokens as { themes: Record<string, { description?: string; overrides: Record<string, string> }> }).themes;
+const densityNames = Object.keys((tokens as { density: Record<string, string> }).density);
+const semantic = (tokens as { tiers: { semantic: Record<string, string> } }).tiers.semantic;
+
+type Route =
+  | { kind: "home" }
+  | { kind: "themes" }
+  | { kind: "tokens" }
+  | { kind: "lexicon" }
+  | { kind: "migrate" }
+  | { kind: "component"; slug: string };
+
+function parseRoute(hash: string): Route {
+  const h = hash.replace(/^#\/?/, "");
+  if (!h) return { kind: "home" };
+  if (h === "themes") return { kind: "themes" };
+  if (h === "tokens") return { kind: "tokens" };
+  if (h === "lexicon") return { kind: "lexicon" };
+  if (h === "migrate") return { kind: "migrate" };
+  const m = h.match(/^components\/(.+)$/);
+  if (m) return { kind: "component", slug: m[1] };
+  return { kind: "home" };
+}
+
+const EXTRA = [
+  { slug: "", zh: "总览", path: "#/" },
+  { slug: "themes", zh: "主题 · 风格参照", path: "#/themes" },
+  { slug: "tokens", zh: "令牌", path: "#/tokens" },
+  { slug: "lexicon", zh: "命名语言", path: "#/lexicon" },
+  { slug: "migrate", zh: "迁移映射", path: "#/migrate" },
+];
+
+const LEXICON: Array<[string, string, string]> = [
+  ["Shell.Sidebar", "侧栏", "app-admin/src/admin/layout/AdminSidebar.tsx"],
+  ["Shell.Topbar", "顶栏", "app-admin/src/admin/layout/AdminTopbar.tsx"],
+  ["Shell.Content", "内容区", ".admin-content-scope"],
+  ["Region.PageHeader", "页头", "PageHeader / MtcPageHeader"],
+  ["Region.FilterBar", "筛选条", "FilterBar / MtcFilterBar"],
+  ["Region.Toolbar", "工具栏", "MtcPageToolbar"],
+  ["Region.DataTable", "数据表", "MtcDataTable"],
+  ["Region.PageState", "页状态", "MtcPageState"],
+  ["Region.ReadoutStrip", "读数列", "readout-strip.css"],
+  ["Region.BulkBar", "批量操作条", "bulkbar.css"],
+  ["Region.Detail", "详情栏", "detail.css"],
+  ["Region.Toc", "目录", "toc.css"],
+];
+
+const MIGRATE: Array<[string, string]> = [
+  ["components/ui/button.tsx", "@ui-hub/ui Button"],
+  ["components/ui/badge.tsx", "@ui-hub/ui Badge"],
+  ["components/ui/card.tsx", "@ui-hub/ui Card"],
+  ["components/ui/input.tsx", "@ui-hub/ui Input"],
+  ["components/ui/sheet.tsx", "@ui-hub/ui Drawer（计划）"],
+  ["mtc-design-system/MtcButton.tsx", "@ui-hub/ui Button"],
+  ["mtc-design-system/MtcDataTable.tsx", "@ui-hub/patterns DataTable"],
+  ["mtc-design-system/MtcPageHeader.tsx", "@ui-hub/patterns PageHeader"],
+  ["design-system/primitives/PageHeader.tsx", "@ui-hub/patterns PageHeader"],
+  ["design-system/primitives/EmptyState.tsx", "@ui-hub/ui EmptyState"],
+  ["design-system/primitives/StatusBadge.tsx", "@ui-hub/ui StatusBadge"],
+  ["app-style/patterns/page-head.css", "@ui-hub/patterns PageHeader"],
+];
+
+function ThemeStrip() {
+  return (
+    <Stack gap={3}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <Button size="sm">主按钮</Button>
+        <Button size="sm" variant="soft">柔和</Button>
+        <Button size="sm" variant="outline">描边</Button>
+        <Badge tone="brand">徽章</Badge>
+        <StatusBadge tone="success">在读</StatusBadge>
+      </div>
+      <Input placeholder="输入框…" />
+      <Card style={{ padding: "var(--uh-pad-card)" }}>
+        <div style={{ fontWeight: 600, marginBottom: 4 }}>卡片标题</div>
+        <div style={{ fontSize: 12, color: "var(--uh-fg-muted)" }}>圆角 / 阴影 / 间距都会随 token 变。</div>
+      </Card>
+    </Stack>
+  );
+}
+
+export function App() {
+  const [hash, setHash] = React.useState(() => window.location.hash || "#/");
+  const [theme, setTheme] = React.useState(itemsIncludes(themeNames, "lumen") ? "lumen" : themeNames[0]);
+  const [density, setDensity] = React.useState("comfortable");
+  const [q, setQ] = React.useState("");
+  const [inspect, setInspect] = React.useState(() => new URLSearchParams(location.search).has("inspect"));
+  const [tip, setTip] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const onHash = () => setHash(window.location.hash || "#/");
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  React.useEffect(() => {
+    document.documentElement.setAttribute("data-uh-theme", theme);
+    document.documentElement.setAttribute("data-uh-density", density);
+  }, [theme, density]);
+
+  React.useEffect(() => {
+    if (!inspect) { setTip(null); return; }
+    const onMove = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest?.("[data-slot]") as HTMLElement | null;
+      if (!el) { setTip(null); return; }
+      const slot = el.getAttribute("data-slot") || "";
+      const variant = el.getAttribute("data-variant");
+      const entry = comps.find((c) => c.id === slot || (c.parts || []).includes(slot));
+      const head = entry ? `${entry.zh} · ${entry.name}` : "未登记";
+      setTip(`${head} · [data-slot=${slot}]${variant ? ` · 变体 ${variant}` : ""} · ${entry?.source ?? "?"}`);
+    };
+    document.addEventListener("mousemove", onMove);
+    return () => document.removeEventListener("mousemove", onMove);
+  }, [inspect]);
+
+  const route = parseRoute(hash);
+
+  const query = q.trim().toLowerCase();
+  const match = (s: string) => !query || s.toLowerCase().includes(query);
+  const visibleGroups = ia.groups
+    .map((g) => ({
+      ...g,
+      pages: g.pages.filter((p) => match(p.zh) || match(p.slug) || match(g.zh)),
+    }))
+    .filter((g) => g.pages.length > 0);
+
+  return (
+    <div className="docs">
+      <aside className="docs-side">
+        <div className="docs-brand"><span className="docs-brand__dot" />ui-hub 前端总站</div>
+        <nav>
+          {EXTRA.map((x) => (
+            <a key={x.slug} className="docs-link" href={x.path} data-active={hash === x.path || (x.slug === "" && route.kind === "home")}>
+              <span>{x.zh}</span>
+            </a>
+          ))}
+          {visibleGroups.map((g) => (
+            <div className="docs-group" key={g.id}>
+              <div className="docs-group__title">{g.zh}</div>
+              {g.pages.map((p) => {
+                const comp = comps.find((c) => c.id === p.comp);
+                return (
+                  <a key={p.slug} className="docs-link" href={`#/components/${p.slug}`} data-active={route.kind === "component" && route.slug === p.slug}>
+                    <span>{p.zh}{comp?.status !== "beta" ? <span style={{ opacity: 0.5 }}> · 草</span> : null}</span>
+                    <span className="docs-link__en">{p.comp}</span>
+                  </a>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+      </aside>
+
+      <main className="docs-main">
+        <div className="docs-top">
+          <input className="docs-search" placeholder="搜组件 / 中文名（表格、弹窗…）" value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className="docs-top__spacer" />
+          <label>主题
+            <select value={theme} onChange={(e) => setTheme(e.target.value)}>
+              {themeNames.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </label>
+          <label>密度
+            <select value={density} onChange={(e) => setDensity(e.target.value)}>
+              {densityNames.map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </label>
+          <label><input type="checkbox" checked={inspect} onChange={(e) => setInspect(e.target.checked)} />标注</label>
+        </div>
+
+        <div className="docs-body">
+          {route.kind === "home" && <Home />}
+          {route.kind === "themes" && <Themes onPick={setTheme} theme={theme} />}
+          {route.kind === "tokens" && <Tokens />}
+          {route.kind === "lexicon" && <Lexicon />}
+          {route.kind === "migrate" && <Migrate />}
+          {route.kind === "component" && <ComponentPage slug={route.slug} />}
+        </div>
+      </main>
+
+      {inspect && <div className="inspect-tip">{tip ?? "悬停到组件上看标注"}</div>}
+    </div>
+  );
+}
+
+function itemsIncludes(arr: string[], x: string) { return arr.includes(x); }
+
+function Home() {
+  return (
+    <>
+      <h1 className="docs-h1">ui-hub · 跨项目前端总站</h1>
+      <p className="docs-sub">组件规则先定好，各项目用 theme 变形。左侧 57 个条目里当前 24 个已实现（beta），其余为草稿。</p>
+      <div className="docs-demo">
+        <ThemeStrip />
+      </div>
+      <h2 className="docs-h2">风格参照（6 套）</h2>
+      <p className="docs-muted">先挑一套参照开项目；都不合适再走「找参考 → 提炼 token → 入 themes」。去 <a href="#/themes" style={{ color: "var(--uh-brand)" }}>主题</a> 页看并排对比。</p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {themeNames.map((t) => <Badge key={t} tone="info">{t}</Badge>)}
+      </div>
+    </>
+  );
+}
+
+function Themes({ theme, onPick }: { theme: string; onPick: (t: string) => void }) {
+  return (
+    <>
+      <h1 className="docs-h1">主题 · 风格参照</h1>
+      <p className="docs-sub">同一套组件，只换 theme 文件（token 覆盖）。点卡片可把站点切到那套主题。</p>
+      <div className="theme-grid">
+        {themeNames.map((t) => (
+          <div key={t} className="theme-card" data-active={theme === t} onClick={() => onPick(t)}>
+            <div className="theme-card__cap">
+              <strong>{t}</strong>
+              <span style={{ color: "var(--uh-fg-muted)" }}>{Object.keys(themeMeta[t].overrides).length} 个覆盖</span>
+            </div>
+            <div className="theme-card__stage" data-uh-theme={t}>
+              <ThemeStrip />
+            </div>
+            <div className="theme-card__cap" style={{ borderTop: "1px solid var(--uh-border-subtle)", borderBottom: 0 }}>
+              {themeMeta[t].description}
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Tokens() {
+  const entries = Object.entries(semantic);
+  return (
+    <>
+      <h1 className="docs-h1">令牌（semantic 层，{entries.length} 个）</h1>
+      <p className="docs-sub">生成器产物在 packages/tokens/dist/*.css；组件只用 --uh-* 语义令牌。</p>
+      <table className="docs-table">
+        <thead><tr><th>键</th><th>CSS 变量</th><th>默认值</th></tr></thead>
+        <tbody>
+          {entries.map(([k, v]) => (
+            <tr key={k}>
+              <td>{k}</td>
+              <td><code>--uh-{k.replace(/\./g, "-")}</code></td>
+              <td>{/^#|^rgb|^var\(/.test(v) ? <span className="theme-swatch" style={{ background: v.replace(/^var\((.+)\)$/, "var($1)") }} /> : null} <code>{v}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
+function Lexicon() {
+  return (
+    <>
+      <h1 className="docs-h1">命名语言</h1>
+      <p className="docs-sub">说得出部位，改得准。格式 <code>区域.组件.变体</code>，如 <code>数据表.表头.冻结第一列</code>。</p>
+      <table className="docs-table">
+        <thead><tr><th>语法名</th><th>你说的</th><th>mtc 里的落点</th></tr></thead>
+        <tbody>
+          {LEXICON.map(([a, b, c]) => <tr key={a}><td><code>{a}</code></td><td>{b}</td><td><code>{c}</code></td></tr>)}
+        </tbody>
+      </table>
+      <h2 className="docs-h2">四个句式</h2>
+      <pre className="docs-pre">{`1. [区域.组件.部位] → 改成 [什么]
+2. 只动 X，别碰 Y
+3. 给我看 X 的 demo
+4. 打开标注模式（?inspect=1）`}</pre>
+    </>
+  );
+}
+
+function Migrate() {
+  return (
+    <>
+      <h1 className="docs-h1">迁移映射（mtc 试点）</h1>
+      <p className="docs-sub">完整版见 docs/design/08-migration-mtc.md；这里是一张速查表。</p>
+      <table className="docs-table">
+        <thead><tr><th>旧</th><th>新</th></tr></thead>
+        <tbody>
+          {MIGRATE.map(([a, b]) => <tr key={a}><td><code>{a}</code></td><td><code>{b}</code></td></tr>)}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
+function ComponentPage({ slug }: { slug: string }) {
+  const comp = comps.find((c) => c.id === slug);
+  const demo = demos[slug];
+  if (!comp) return <p>未找到组件 {slug}</p>;
+  const implemented = !!demo;
+  return (
+    <>
+      <h1 className="docs-h1">{comp.zh} <span style={{ fontSize: "var(--uh-text-md)", color: "var(--uh-fg-subtle)", fontFamily: "var(--uh-font-mono)" }}>{comp.name}</span></h1>
+      <div className="docs-meta">
+        <Badge tone={implemented ? "success" : "neutral"}>{implemented ? "已实现 · beta" : "草稿 · 未实现"}</Badge>
+        <Badge tone="info">{comp.layer}</Badge>
+        {comp.zhAliases?.length ? <span className="docs-muted">也叫：{comp.zhAliases.join(" / ")}</span> : null}
+      </div>
+
+      <h2 className="docs-h2">Demo</h2>
+      {implemented ? (
+        <div className="docs-demo">{demo()}</div>
+      ) : (
+        <div className="docs-demo docs-muted">这个组件还在 registry 草稿里，等 Phase 2.5 补实现。</div>
+      )}
+
+      <h2 className="docs-h2">API / 元信息</h2>
+      <table className="docs-table">
+        <tbody>
+          {comp.variants?.length ? <tr><th>variant</th><td>{comp.variants.map((v) => <code key={v} style={{ marginRight: 6 }}>{v}</code>)}</td></tr> : null}
+          {comp.tones?.length ? <tr><th>tone</th><td>{comp.tones.map((v) => <code key={v} style={{ marginRight: 6 }}>{v}</code>)}</td></tr> : null}
+          {comp.sizes?.length ? <tr><th>size</th><td>{comp.sizes.map((v) => <code key={v} style={{ marginRight: 6 }}>{v}</code>)}</td></tr> : null}
+          {comp.parts?.length ? <tr><th>parts</th><td>{comp.parts.map((v) => <code key={v} style={{ marginRight: 6 }}>{v}</code>)}</td></tr> : null}
+          <tr><th>源码</th><td><code>{comp.source}</code></td></tr>
+          {comp.replaces?.length ? <tr><th>替换</th><td>{comp.replaces.map((v) => <div key={v}><code>{v}</code></div>)}</td></tr> : null}
+        </tbody>
+      </table>
+
+      <h2 className="docs-h2">谁在用</h2>
+      <p className="docs-muted">{comp.replaces?.length ? `已登记替换 ${comp.replaces.length} 处旧实现；mtc 尚未切换（Phase 3）。` : "尚未登记使用方。"}</p>
+    </>
+  );
+}

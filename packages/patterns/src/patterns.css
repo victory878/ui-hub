@@ -1,0 +1,68 @@
+/* @ui-hub/patterns — page-level compositions built only from ui-layer parts + tokens. */
+
+/* ---------- PageHeader ---------- */
+.uh-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--uh-space-4);
+  padding-bottom: var(--uh-space-4);
+  border-bottom: var(--uh-border-width) solid var(--uh-border-subtle);
+  margin-bottom: var(--uh-space-4);
+}
+.uh-page-header__main { display: flex; flex-direction: column; gap: var(--uh-space-1-5, 6px); min-width: 0; }
+.uh-page-header__row { display: flex; align-items: center; gap: var(--uh-gap-inline); flex-wrap: wrap; }
+.uh-page-header__title { margin: 0; font-size: var(--uh-text-xl); font-weight: var(--uh-weight-semibold); color: var(--uh-fg); line-height: var(--uh-leading-tight); }
+.uh-page-header__desc { margin: 0; font-size: var(--uh-text-sm); color: var(--uh-fg-muted); line-height: var(--uh-leading-normal); max-width: 720px; }
+.uh-page-header__actions { display: flex; align-items: center; gap: var(--uh-gap-inline); flex: none; }
+
+/* ---------- FilterBar ---------- */
+.uh-filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--uh-space-3);
+  flex-wrap: wrap;
+  padding: var(--uh-space-3) var(--uh-pad-card);
+  background: var(--uh-bg-surface);
+  border: var(--uh-border-width) solid var(--uh-border);
+  border-radius: var(--uh-radius-card);
+}
+.uh-filter-bar__item { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+.uh-filter-bar__label { font-size: var(--uh-text-xs); color: var(--uh-fg-muted); }
+.uh-filter-bar__actions { display: flex; gap: var(--uh-gap-inline); margin-left: auto; }
+
+/* ---------- Toolbar ---------- */
+.uh-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uh-gap-inline);
+  padding: var(--uh-space-2) 0;
+}
+.uh-toolbar__left, .uh-toolbar__right { display: flex; align-items: center; gap: var(--uh-gap-inline); flex-wrap: wrap; }
+
+/* ---------- DataTable ---------- */
+.uh-dt-wrap { overflow: auto; border: var(--uh-border-width) solid var(--uh-border); border-radius: var(--uh-radius-card); background: var(--uh-bg-surface); }
+.uh-dt { width: 100%; border-collapse: collapse; font-size: var(--uh-text-sm); }
+.uh-dt th, .uh-dt td { padding: var(--uh-space-2-5, 10px) var(--uh-space-3); text-align: left; border-bottom: var(--uh-border-width) solid var(--uh-border-subtle); white-space: nowrap; }
+.uh-dt thead th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--uh-bg-subtle); color: var(--uh-fg-muted);
+  font-size: var(--uh-text-xs); font-weight: var(--uh-weight-semibold);
+  border-bottom-color: var(--uh-border);
+}
+.uh-dt tbody tr:hover { background: var(--uh-bg-subtle); }
+.uh-dt tbody tr:last-child td { border-bottom: 0; }
+.uh-dt td[data-align="right"], .uh-dt th[data-align="right"] { text-align: right; }
+.uh-dt__empty { padding: var(--uh-space-8) var(--uh-space-4); color: var(--uh-fg-muted); text-align: center; }
+.uh-dt__num { font-variant-numeric: tabular-nums; }
+
+/* ---------- BulkBar ---------- */
+.uh-bulk-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--uh-gap-inline);
+  padding: var(--uh-space-2) var(--uh-space-4);
+  background: var(--uh-brand-soft);
+  border: var(--uh-border-width) solid var(--uh-brand);
+  border-radius: var(--uh-radius-control);
+  font-size: var(--uh-text-sm); color: var(--uh-brand);
+}

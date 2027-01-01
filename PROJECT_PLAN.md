@@ -1,0 +1,72 @@
+# PROJECT_PLAN — ui-hub（前端总站）
+
+**一句话定位**：跨项目前端资产的唯一真相源与集中管理站——组件规则先定好、各项目用主题变形、文档站即总站。
+
+## 已实现（带证据）
+- 2027-01-01：立项。目录 `C:\coding\AAA_Project\ui-hub`，`git init`；本文件 + `AGENTS.md` + `TEAM.md`。
+- 2027-01-01：Paseo 工作区「前端总站 ui-hub」已建（local 隔离）。
+- 2027-01-01：**Phase 1 设计包已产出**（由本工作区直接撰写，未用 Gemini——三次派单 quota/权限失败后改由己方落笔）：
+  - `docs/design/00-charter.md` 立项与成功标准
+  - `docs/design/01-inventory.md` mtc 四套资产盘点 + 重复项 + 问题清单
+  - `docs/design/02-tokens.md` 三层令牌（primitive → semantic → component）
+  - `docs/design/03-theme.md` 主题机制（token 覆盖，不改组件）
+  - `docs/design/04-layers.md` 分层与目录结构
+  - `docs/design/05-api-conventions.md` 组件 API 约定与冲突口径
+  - `docs/design/06-registry-docs.md` 注册表 schema + 文档站 IA
+  - `docs/design/07-naming-dialogue.md` UI 命名语言 `区域.组件.变体` + 对话句式 + `?inspect=1`
+  - `docs/design/08-migration-mtc.md` mtc 迁移映射与 M0–M4 步骤
+  - `docs/design/09-governance.md` 治理
+  - `packages/tokens/tokens.json`（三主题：default / lumen / caliber）
+  - `registry/components.json`（57 个组件条目）
+  - `apps/docs/src/ia.json`（7 组导航 + 同义词表）
+  - 校验：三个 JSON 解析通过；57 个 id 无重复、registry 与 ia 双向一致；`themeContract`/主题 overrides 键全在 semantic 中；zh 无重复。
+  - `docs/design/_web-brief.md` 为网页版 Gemini 的粘贴用任务书（未用）。
+
+- 2027-01-01：**Phase 2 首版可跑**（pnpm workspaces，自研 + @radix-ui/react-dialog，Vite 文档站，默认 lumen）：
+  - `packages/tokens/`：`tokens.json`（74 semantic；主题扩到 **6 套参照** default / lumen / caliber / console / editorial / nocturne）+ `build.mjs` → `dist/tokens.css`（103 primitive）、`dist/themes.css`（6 theme 块 + 3 density 块）、`dist/manifest.json`。
+  - `packages/core/`：`cn.ts`、`Slot.tsx`（asChild + mergeProps/mergeRefs/withDataAttributes）、`useControllableState.ts`。
+  - `packages/ui/`：`Button.tsx`（Button / IconButton）、`Input.tsx`（Input / Textarea / Select / Field）、`Badge.tsx`（Badge / Tag / StatusBadge）、`Layout.tsx`（Surface / Card / Stack / Row / Divider）、`Feedback.tsx`（Spinner / Skeleton / Alert / EmptyState）、`Dialog.tsx`（Radix Dialog 封装）、`ui.css`。
+  - `packages/patterns/`：`index.tsx`（PageHeader / FilterBar / FilterItem / Toolbar / DataTable<T> / BulkBar）、`patterns.css`。
+  - `apps/docs/`：Vite React 站（端口 5175）——hash 路由 `#/`、`#/themes`（6 参照并排）、`#/tokens`、`#/lexicon`、`#/migrate`、`#/components/<slug>`（demo + props 表 + 源码路径）；顶栏主题/密度切换、侧栏来自 `ia.json`、标注模式 `?inspect=1`。21 个已实现组件有 demo。
+  - `registry/components.json`：24 个组件标 beta 并指向源文件，其余 33 个 draft；`docs/design/10-style-references.md` 风格参照库（6 参照对比 + 找新参考流程 + 外部参照源）。
+  - 验证：`pnpm install` ✔；`pnpm typecheck` ✔（0 error）；`pnpm build` ✔（vite 110 modules / css 24.77kB / js 337.34kB）。
+
+## 进行中
+- **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
+- 等待 nb master 回答：先看 `#/themes` 6 套参照拍方向，还是直接把组件从 24 补到 57。
+- Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；`check-tokens` / `check-layers` / `check-registry` / `check-themes` 四个脚本未写；仓库 0 commit、无 `README.md`；docs 站只做过 preview + 无头 dump，没做 dev 长跑目检。
+
+## 下一步
+- Phase 2 剩余组件（dialog 家族之外的 overlay：drawer/toast/tooltip/popover；data：pagination/stat-card……）按 registry 顺序补齐，组件数 24 → 57。
+- 先写四个 check 脚本 + `_inventory-mtc.json`（Phase 3 硬前置）。
+- Phase 3 mtc 试点切片：先 `app-admin` 的 `sandbox` + workbench 两页群，再铺开（严格按 `08-migration-mtc.md` M0→M4）。
+- Phase 4 删旧：mtc 内 `components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线并记 deprecation 映射（打 tag `pre-uihub-delete`）。
+- Phase 5 其它项目接入（ldr / music-study / 新项目模板）。
+
+## 未来计划
+- CLI：`ui-hub add <component>` / `ui-hub theme init`。
+- 主题游乐场（token 调参 → 导出 theme 文件）。
+- 视觉回归（每个组件 demo 截图快照）与草稿/稳定状态流转。
+- UI 命名语言接进 Paseo 的 UI 对话（`?inspect` 标注模式）。
+
+## 关键决策与边界
+- 组件层用 React + TypeScript + CSS 变量（不锁 Tailwind 类名在组件公共 API 上）。
+- 主题 = token 覆盖，不是组件变体分支。
+- 文档站是「总站」本体：目录 + 可交互 demo + 注册表可视化。
+- 项目不拥有组件实现；项目只拥有页面组合 + 主题文件。
+- 分层：`pages → patterns → ui → core → tokens`，只向下。
+- 边界：不承接业务数据逻辑；不接管 mtc 的页面路由。
+
+## 真相源入口
+- 交接文档：`docs/HANDOFF.md`
+- 设计文档：`docs/design/00–10`
+- 组件注册表：`registry/components.json`
+- 令牌：`packages/tokens/tokens.json`
+- 文档站导航：`apps/docs/src/ia.json`
+- 全局规则：`~/.agents/AGENTS.md`
+
+## 更新日志
+- 2027-01-01 立项，建仓、建 Paseo 工作区，派 Phase 1 设计（Gemini 三次派单失败：429 额度 0 / 403 模型未开 / 503 high demand）。
+- 2027-01-01 改用网页版 Gemini 任务书 `docs/design/_web-brief.md`；用户改口「你直接去帮我做」后，本会话直接产出 Phase 1 全包（10 md + 3 JSON）并校验通过。
+- 2027-01-01 nb master「按推荐来」：建 pnpm 工作区 + tokens 生成器 + core/ui/patterns 首版 + Vite 文档站；主题扩 6 套参照并写 `10-style-references.md`；typecheck/build 通过。
+- 2027-01-01 nb master 指示后续工作全部落在 ui-hub 工作区；写 `docs/HANDOFF.md` 并同步本文件；已扫描 agent-fusion，无 ui-hub 残留草稿需搬迁（零搬迁）。

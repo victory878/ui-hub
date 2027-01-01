@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "paths": {
+      "@ui-hub/core": [
+        "./packages/core/src/index.ts"
+      ],
+      "@ui-hub/ui": [
+        "./packages/ui/src/index.ts"
+      ],
+      "@ui-hub/patterns": [
+        "./packages/patterns/src/index.tsx"
+      ]
+    },
+    "baseUrl": "."
+  },
+  "include": [
+    "packages/*/src",
+    "apps/docs/src"
+  ]
+}

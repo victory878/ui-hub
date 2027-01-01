@@ -1,0 +1,198 @@
+# HANDOFF — ui-hub（前端总站）交接文档
+
+> 更新：2027-01-01 · 交接人：lead（Paseo 工作区「前端总站 ui-hub」，wks_66b12ee6fe25f276 / 项目 prj_ad296fdac94303ed；该 agent 即将归档）
+> 本文自包含：新接手的人只读这一个文件 + `PROJECT_PLAN.md`，就知道做到哪、怎么跑、还剩什么。
+> 不写任何 secrets / token / 凭据。本仓库没有这些。
+
+---
+
+## 0. 一句话 & 入口
+
+**ui-hub = 跨项目前端资产的唯一真相源与集中管理站**：组件规则先定、各项目只做主题变形、文档站就是总站。
+
+| 入口 | 路径 |
+|---|---|
+| 项目根 | `C:\coding\AAA_Project\ui-hub` |
+| 规划线（先读） | `PROJECT_PLAN.md` |
+| 项目约定 | `AGENTS.md` / `TEAM.md` |
+| 设计文档 | `docs/design/00-charter.md` … `10-style-references.md` |
+| 组件注册表 | `registry/components.json`（57 条） |
+| 令牌真相源 | `packages/tokens/tokens.json` |
+| 文档站导航 | `apps/docs/src/ia.json` |
+| 全局规则 | `C:\Users\ASUS\.agents\AGENTS.md` |
+
+**新会话开场顺序**：`PROJECT_PLAN.md` → 本文件 → 要改的那份 `docs/design/NN-*.md` → 对应源码。
+
+---
+
+## 1. 现状（已完成且已验证）
+
+### 1.1 设计包 Phase 1（已完成，2027-01-01）
+10 篇文档 + 3 个 JSON，均已落盘并在上一轮校验通过（57 个 id 无重复；registry ↔ ia 双向一致，missing=[] extra=[]；`themeContract` 74 键与主题 overrides 全在 semantic 中；zh 无重复）。
+
+- `00-charter.md` 立项/目标/非目标/成功标准/P1–P5/待拍板项
+- `01-inventory.md` mtc 四套前端资产盘点（A `app-frontend/src/components/ui` 18 个 shadcn；B `app-frontend/src/mtc-design-system` 29 个 `Mtc*`；C `app-frontend/src/design-system` 12 primitives；D `app-style/` v0.2）+ 重复项 + 问题清单
+- `02-tokens.md` 三层令牌（primitive → semantic → component），前缀 `--uh-`
+- `03-theme.md` 主题 = 语义 token 覆盖（`[data-uh-theme="<id>"]`），不改组件
+- `04-layers.md` 分层 `pages → patterns → ui → core → tokens`，只向下
+- `05-api-conventions.md` 公共 props / 枚举 / asChild / data-slot / a11y
+- `06-registry-docs.md` 注册表 schema + 文档站 IA（7 组）
+- `07-naming-dialogue.md` UI 命名语言 `区域.组件.变体`（Shell.* / Region.* / Comp.*）+ 对话句式 + `?inspect=1`
+- `08-migration-mtc.md` mtc 四套 → ui-hub 的对应表 + M0–M4 步骤
+- `09-governance.md` 新增/变更流程、SemVer、PR 清单
+- `10-style-references.md` 6 套风格参照对比表 + 找新参考流程 + 外部参照源清单
+- `_web-brief.md` 给网页版 Gemini 的备用任务书（**未使用**，Phase 1 由本会话直接写完）
+
+### 1.2 Phase 2 可跑代码（已完成，2027-01-01）
+
+- **tokens 生成器** `packages/tokens/build.mjs` → `packages/tokens/dist/`
+  - `tokens.css`（103 primitive + 74 semantic）、`themes.css`（6 个 `[data-uh-theme]` 块 + 3 个 `[data-uh-density]` 块）、`manifest.json`
+  - 6 套主题：`default` / `lumen`（默认）/ `caliber` / `console` / `editorial` / `nocturne`
+- **core** `packages/core/src/`：`cn.ts`、`Slot.tsx`（asChild + mergeProps/mergeRefs/withDataAttributes）、`useControllableState.ts`、`index.ts`
+- **ui** `packages/ui/src/`：`ui.css` + `components/`
+  - `Button.tsx`（Button / IconButton：variant solid|soft|outline|ghost|link，size sm|md|lg|icon，tone，loading）
+  - `Input.tsx`（Input / Textarea / Select / Field）
+  - `Badge.tsx`（Badge / Tag / StatusBadge：6 tone）
+  - `Layout.tsx`（Surface / Card / Stack / Row / Divider）
+  - `Feedback.tsx`（Spinner / Skeleton / Alert / EmptyState）
+  - `Dialog.tsx`（Radix Dialog 封装：Dialog/Trigger/Close/Title/Description/Content/Footer）
+- **patterns** `packages/patterns/src/`：`index.tsx`（PageHeader / FilterBar / FilterItem / Toolbar / DataTable<T> / BulkBar）+ `patterns.css`
+- **docs 站** `apps/docs/`：Vite React 站，端口 5175
+  - hash 路由：`#/`、`#/themes`（6 参照并排）、`#/tokens`、`#/lexicon`、`#/migrate`、`#/components/<slug>`
+  - 顶栏主题/密度下拉 + 组件搜索；`?inspect=1` 开标注模式（鼠标悬停看 data-slot）
+  - 21 个已实现组件有 demo（`apps/docs/src/demos.tsx`）
+- **registry**：57 条；24 个已实现组件标 `beta` 并指向真实源文件，其余 33 个 `draft`。
+
+### 1.3 验证证据（可复跑）
+```
+cd C:\coding\AAA_Project\ui-hub
+pnpm install      # 已通过；esbuild postinstall 通过（依赖 pnpm-workspace.yaml 的 allowBuilds: esbuild: true）
+pnpm typecheck    # 通过，0 error
+pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77kB，js 337.34kB
+```
+- 无头 Chrome（`chrome.exe --headless=new --dump-dom`）对 `vite preview` 实测：`#/`、`#/themes`、`#/components/button`、`#/tokens`、`#/lexicon`、`#/migrate` 六页均为真实渲染（`#/themes` 命中 lumen/caliber/console/editorial/nocturne 与 `data-slot="button"`；`#/lexicon` 命中 `Shell.Sidebar`、`PageHeader`）。
+
+---
+
+## 2. 怎么跑（环境与命令）
+
+- 环境：Node v24.21.0 · pnpm 12.23.0（**Rust 版 pnpm**）· npm registry 可达
+- **pnpm 12 注意**：不再读 `package.json` 的 `pnpm` 字段；构建脚本批准写在 `pnpm-workspace.yaml` 的 `allowBuilds:`（不是 `onlyBuiltDependencies`）
+- 根 `package.json` scripts：
+  - `pnpm tokens` → 重生成 tokens 产物
+  - `pnpm dev` → 起文档站（http://localhost:5175）
+  - `pnpm build` → tokens + docs 生产构建
+  - `pnpm typecheck` → `tsc -p tsconfig.base.json --noEmit`
+- 改主题/令牌后必须跑 `pnpm tokens`（或 `pnpm build`）重生 CSS 再刷新文档站
+
+---
+
+## 3. 关键决策与边界（已定，别回头重议）
+
+1. **组件底座**：自研 React + TypeScript + CSS 变量；只在 Dialog 这类复杂交互上包 `@radix-ui/react-dialog`；**不把 Tailwind 类名放进组件公共 API**。
+2. **主题 = token 覆盖**，不是组件 variant 分支；一套产品一个主题 id；密度 `data-uh-density` 与主题正交。
+3. **文档站就是总站本体**（目录 + 可交互 demo + 注册表 + 词表），Vite 可跑；`apps/docs/src/ia.json` 是导航真相源。
+4. **包管理**：pnpm workspaces（`packages/*` + `apps/*`）。
+5. **默认主题**：`lumen`。
+6. **分层**：`pages → patterns → ui → core → tokens`，只向下引用；项目不拥有组件实现，只拥有页面组合 + 主题覆盖。
+7. **命名语言**：`区域.组件.变体`（如 `Region.PageHeader`、`Comp.Button.primary`），`data-slot` 做标注锚点。
+8. **边界**：ui-hub 不承接任何业务数据逻辑、不接管 mtc 路由、不放密钥。
+9. **不改的东西**：不动 `C:\coding\AAA_Project\agent-fusion`（编排工作区只放日志/证据）；不自动 commit/push/deploy；不写 secrets。
+10. **mtc 是试点**，做法是先设计定规则再**统一切换**，不是逐页顺手改。
+
+---
+
+## 4. 未完成 / 待办（按优先级）
+
+### P0（接手即可做）
+- [ ] **组件补齐 24 → 57**：按 `registry/components.json` 的 `draft` 条目逐个做。缺口包括：overlay 家族（drawer / toast / tooltip / popover / confirm-dialog / command）、数据类（pagination / stat-card / kpi / readout-strip / tree / timeline / breadcrumb / toc / pagination）、导航类（sidebar / topbar / tabs / app-shell）、模式类（detail / form-shell / queue / workbench-panel / section / source-badge / status-badge 之外的 status 系）。每做一个：`source` 指向真实文件、`status` 改 `beta`、补 `apps/docs/src/demos.tsx` 的 demo。
+- [ ] **`docs/design/_inventory-mtc.json`** 未产出：B 套 29 个 `Mtc*` 逐组件 props 盘点（`01-inventory.md` 只有摘要，Phase 3 迁移需要逐组件明细）。
+- [ ] **校验脚本未写**：`check-tokens`（禁止写死色值）、`check-layers`（禁止跨层反向依赖）、`check-registry`（registry ↔ 源码 ↔ demo 三向一致）、`check-themes`（主题键必须在 semantic 中）。
+
+### P1（Phase 3：mtc 试点）
+- [ ] 按 `08-migration-mtc.md` 走：**M0 基线** → **M1 接入不替换**（mtc 装 `@ui-hub/ui`，两套并存）→ **M2 切片替换**（先 `app-admin/src/admin/sandbox/`：`SandboxPage.tsx` + `SidebarEditor` + `PreviewShell` + `PermissionPreview` + `MockApiPanel`；再 workbench 页群）→ **M3 其余 admin 27 个 tsx 铺开** → **M4 删旧**（`app-frontend/src/components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线，打 tag `pre-uihub-delete`）。
+- [ ] 每步保留视觉对照（改前/改后截图）与回归证据。
+
+### P2（Phase 4/5）
+- [ ] 其它项目接入：`mtc-lead-radar`（ldr）、`music-study`、新项目模板。
+- [ ] CLI：`ui-hub add <component>` / `ui-hub theme init`。
+- [ ] 主题游乐场（调 token → 导出 theme 覆盖）。
+- [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
+
+### 文档/卫生
+- [ ] 仓库还没有 commit（`git init` 过但 0 commit）；接手后由 nb master 决定何时首次提交。
+- [ ] 没有 `README.md`（根执行说明目前只在本文 §2 与 `PROJECT_PLAN.md`）。
+- [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只做过 preview + 无头 dump。
+
+---
+
+## 5. 已知问题 / 坑
+
+1. **pnpm 12 配置键**：`onlyBuiltDependencies` 已废弃，会报 `ERR_PNPM_IGNORED_BUILDS`；必须用 `pnpm-workspace.yaml` 的 `allowBuilds: { esbuild: true }`。
+2. **含 JSX 的入口文件不能用 `.ts`**：`packages/patterns/src/index.tsx` 原名 `index.ts`，vite 报 `Expected ">" but found "data"`。`tsconfig.base.json` 的 paths 与 `packages/patterns/package.json` 的 `exports` 都指向 `.tsx`，改名时三处要同步。
+3. **令牌键里不能有小数点**：`tokens.json` 的 `space` 键 `0.5 / 1.5` 在 CSS 里非法；`build.mjs` 已把 `.` 换成 `-`（生成 `--uh-space-0-5`、`--uh-space-1-5`）。今后加键避免点号。
+4. **`title` 与 `HTMLAttributes` 冲突**：`AlertProps` / `EmptyStateProps` / `PageHeaderProps` 都要 `extends Omit<..., "title">`。
+5. **tsconfig**：`paths` 必须配 `baseUrl: "."`，否则 `TS5090: Non-relative paths are not allowed`。
+6. **本会话的沙箱**：工作目录在 agent-fusion，改 `C:\coding\AAA_Project\ui-hub` 需要 `sandbox_permissions: danger-full-access`（自动批准）。若接手会话的工作目录直接在 ui-hub，则不需要。
+7. **Paseo 的浏览器能力**：`browser_list_hosts` 返回「No browser hosts are connected」，所以本会话用 `chrome.exe --headless=new --dump-dom` 做页面冒烟，而不是 Paseo 浏览器。Chrome 路径：`C:\Program Files\Google\Chrome\Application\chrome.exe`。
+8. **`docs/design/_web-brief.md` 是废弃路径**：当初准备让网页版 Gemini 写 Phase 1，后由本会话直接完成；保留作参考，不要再照它派单。
+9. **6 套主题里 `nocturne` 是唯一暗色**：它覆盖了全套 `success/warning/danger/info` 五件套；新增浅色主题别动这些键。
+10. **未覆盖的风格类型**：品牌营销页、移动端/小程序（触控 44px 起）、打印讲义——需要按 `10-style-references.md` §4 新开参照，别硬套现有 6 套。
+
+---
+
+## 6. 下一步建议（给接手的人）
+
+1. **先跑一遍验证**（`pnpm install && pnpm typecheck && pnpm build`，再 `pnpm dev` 开 http://localhost:5175）确认现状。
+2. **问 nb master 一个二选一**：A) 继续把组件从 24 补到 57；B) 先让他看 `/themes` 6 套参照拍方向。上一轮我已把这个问题抛给他，**还没得到回答**。
+3. 无论选哪个，**优先写四个 check 脚本 + `_inventory-mtc.json`**——这两件事是 Phase 3 的硬前置。
+4. 做 mtc 替换时严格按 `08-migration-mtc.md` 的 M0→M4，**先切片（sandbox 页群）再铺开**，每步留对照证据；不要一次全量替换。
+
+---
+
+## 7. 关键文件路径清单（全在 `C:\coding\AAA_Project\ui-hub\`）
+
+**根**
+- `PROJECT_PLAN.md` · `AGENTS.md` · `TEAM.md` · `package.json` · `pnpm-workspace.yaml` · `tsconfig.base.json` · `.gitignore`
+
+**文档**
+- `docs/HANDOFF.md`（本文）
+- `docs/design/00-charter.md` · `01-inventory.md` · `02-tokens.md` · `03-theme.md` · `04-layers.md` · `05-api-conventions.md` · `06-registry-docs.md` · `07-naming-dialogue.md` · `08-migration-mtc.md` · `09-governance.md` · `10-style-references.md` · `_web-brief.md`
+
+**tokens**
+- `packages/tokens/tokens.json` · `packages/tokens/build.mjs` · `packages/tokens/package.json` · `packages/tokens/dist/{tokens.css,themes.css,manifest.json}`（生成物）
+
+**core**
+- `packages/core/src/{cn.ts,Slot.tsx,useControllableState.ts,index.ts}` · `packages/core/package.json`
+
+**ui**
+- `packages/ui/src/index.ts` · `packages/ui/src/ui.css` · `packages/ui/src/components/{Button.tsx,Input.tsx,Badge.tsx,Layout.tsx,Feedback.tsx,Dialog.tsx}` · `packages/ui/package.json`
+
+**patterns**
+- `packages/patterns/src/index.tsx` · `packages/patterns/src/patterns.css` · `packages/patterns/package.json`
+
+**docs 站**
+- `apps/docs/index.html` · `apps/docs/vite.config.ts` · `apps/docs/package.json` · `apps/docs/src/{main.tsx,App.tsx,demos.tsx,docs.css,ia.json}`
+
+**注册表**
+- `registry/components.json`（57 条；24 beta / 33 draft）
+
+**被迁移对象（只读，Phase 3 才动）**
+- `C:\coding\AAA_Project\math-teacher-clean\app-frontend\src\components\ui\`
+- `C:\coding\AAA_Project\math-teacher-clean\app-frontend\src\mtc-design-system\`
+- `C:\coding\AAA_Project\math-teacher-clean\app-frontend\src\design-system\`
+- `C:\coding\AAA_Project\math-teacher-clean\app-style\`
+- `C:\coding\AAA_Project\math-teacher-clean\app-admin\src\`（27 个 tsx，试点入口 `app-admin\src\admin\sandbox\SandboxPage.tsx`）
+- `C:\coding\AAA_Project\math-teacher-clean\app-docs\`（零依赖静态站生成器 `src/generate.mjs`）
+
+**未搬入任何东西**：已扫描 `C:\coding\AAA_Project\agent-fusion`，没有任何 ui-hub 的草稿/脚本/临时产物（只有 Paseo 数据库与日志里出现过 ui-hub 字样，不属于项目资产）。故本次交接**没有文件搬迁**。
+
+---
+
+## 8. 会话史（为什么是这样）
+
+- 用户给两条抖音（AI 浏览器；UI 参考站）→ 先评估 Lightpanda（结论：暂不接入，触发条件写在 `~/.agents/learning/inbox.md`）。
+- 用户指出真正要的是：**组件库 + 组件文档站 + 前端「语言」**，且**不只 MTC，要跨项目总站**，MTC 试点。
+- 原计划用 Gemini 写 Phase 1：三次派单全失败（antigravity API key 免费额度 0 / 20 请求一天用完；opencode-go 模型未开通 403；thinking 参数 400）。用户说「你直接去帮我做」→ 本会话直接写完 Phase 1。
+- 用户「按推荐来」→ 本会话建 workspace + 4 个包 + 文档站 + 6 套风格参照。
+- 本任务：交接。

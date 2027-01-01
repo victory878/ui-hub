@@ -9,7 +9,12 @@
     "build": "pnpm tokens && pnpm --filter @ui-hub/docs build",
     "typecheck": "tsc -p tsconfig.base.json --noEmit",
     "check:docs": "node scripts/check-docs.mjs",
-    "deploy:pages": "node scripts/deploy-pages.mjs"
+    "deploy:pages": "node scripts/deploy-pages.mjs",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check:themes": "node scripts/check-themes.mjs",
+    "check:layers": "node scripts/check-layers.mjs",
+    "check:registry": "node scripts/check-registry.mjs",
+    "check": "pnpm check:tokens && pnpm check:themes && pnpm check:layers && pnpm check:registry"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

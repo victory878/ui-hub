@@ -1,0 +1,87 @@
+// check-registry: registry/components.json ↔ ia.json ↔ 源文件 ↔ demo 的一致性
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+const errors = [];
+const fail = (msg) => errors.push(msg);
+
+const reg = JSON.parse(read("registry/components.json"));
+const ia = JSON.parse(read("apps/docs/src/ia.json"));
+const tokens = JSON.parse(read("packages/tokens/tokens.json"));
+const semantic = tokens.tiers.semantic;
+const demoTs = read("apps/docs/src/demos.tsx");
+const demoExtraPath = path.join(root, "apps/docs/src/demos-extra.tsx");
+const demoExtra = fs.existsSync(demoExtraPath) ? fs.readFileSync(demoExtraPath, "utf8") : "";
+
+const comps = reg.components || [];
+const ids = comps.map((c) => c.id);
+const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+if (dup.length) fail(`registry 重复 id: ${[...new Set(dup)].join(", ")}`);
+
+const REQUIRED = ["id", "name", "zh", "layer", "status", "source", "demo", "owner"];
+const ARR = ["variants", "tones", "sizes", "parts", "replaces", "zhAliases", "usedBy"];
+const LAYERS = new Set(["ui", "pattern", "layout"]);
+const STATUS = new Set(["beta", "draft"]);
+
+const idset = new Set(ids);
+for (const c of comps) {
+  for (const f of REQUIRED) if (!(f in c)) fail(`${c.id}: 缺字段 ${f}`);
+  for (const f of ARR) if (f in c && !Array.isArray(c[f])) fail(`${c.id}: ${f} 必须是数组`);
+  if (!LAYERS.has(c.layer)) fail(`${c.id}: 非法 layer ${c.layer}`);
+  if (!STATUS.has(c.status)) fail(`${c.id}: 非法 status ${c.status}`);
+  if (c.demo !== `/components/${c.id}`) fail(`${c.id}: demo 应为 /components/${c.id}，实际 ${c.demo}`);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id)) fail(`${c.id}: id 应为 kebab-case`);
+  for (const r of c.replaces || []) if (typeof r !== "string" || !r) fail(`${c.id}: replaces 项非法`);
+  // 源文件存在
+  const srcPath = path.join(root, c.source);
+  if (!fs.existsSync(srcPath)) fail(`${c.id}: source 不存在 ${c.source}`);
+  else if (!/\.(tsx?|jsx?)$/.test(c.source)) fail(`${c.id}: source 应指向组件源文件 ${c.source}`);
+  // beta 必须有 demo 实现
+  if (c.status === "beta") {
+    const keyRe = new RegExp(`^\\s{2}["']?${c.id.replace(/[-]/g, "\\-")}["']?\\s*:`, "m");
+    if (!keyRe.test(demoTs) && !keyRe.test(demoExtra)) fail(`${c.id}: beta 但 demos 中无对应条目`);
+  }
+}
+
+// ia.json 覆盖检查
+const iaSlugs = ia.groups.flatMap((g) => g.pages.map((p) => p.slug));
+const iaDup = iaSlugs.filter((s, i) => iaSlugs.indexOf(s) !== i);
+if (iaDup.length) fail(`ia.json 重复 slug: ${[...new Set(iaDup)].join(", ")}`);
+for (const s of iaSlugs) if (!idset.has(s)) fail(`ia.json slug 不在 registry: ${s}`);
+for (const id of ids) if (!iaSlugs.includes(id)) fail(`registry id 不在 ia.json: ${id}`);
+for (const g of ia.groups) for (const p of g.pages) {
+  const c = comps.find((x) => x.id === p.slug);
+  if (c && p.comp !== c.id) fail(`ia.json ${p.slug} 的 comp 字段应为 ${c.id}，实际 ${p.comp}`);
+  if (c && c.zh !== p.zh) fail(`${p.slug}: ia.zh(${p.zh}) 与 registry.zh(${c.zh}) 不一致`);
+}
+
+// materialContract（12-liquid-glass.md）
+const mc = reg.materialContract;
+if (!mc || !mc.glass) fail("registry 缺 materialContract.glass（Phase A 同步项）");
+else {
+  for (const k of mc.glass.tokens || []) if (!(k in semantic)) fail(`materialContract.glass.tokens 引用了不存在的 semantic 键: ${k}`);
+  const glassTokens = Object.keys(semantic).filter((k) => k.startsWith("glass."));
+  for (const k of glassTokens) if (!(mc.glass.tokens || []).includes(k)) fail(`materialContract.glass.tokens 缺 ${k}`);
+  for (const t of mc.glass.tier1 || []) if (!idset.has(t)) fail(`materialContract.glass.tier1 引用了不存在的组件 id: ${t}`);
+  const specPath = mc.glass.spec && path.join(root, mc.glass.spec);
+  if (!specPath || !fs.existsSync(specPath)) fail(`materialContract.glass.spec 不存在: ${mc.glass.spec}`);
+  const lim = mc.glass.limits || {};
+  if (lim.maxConcurrent !== 2) fail("materialContract.glass.limits.maxConcurrent 应为 2");
+  if (lim.dprCap !== 1.5) fail("materialContract.glass.limits.dprCap 应为 1.5");
+  for (const n of ["glass-tab-bar", "glass-slide-to-confirm", "glass-action-button"]) {
+    if (!(mc.glass.plannedNew || []).includes(n)) fail(`materialContract.glass.plannedNew 缺 ${n}`);
+  }
+}
+
+const beta = comps.filter((c) => c.status === "beta").length;
+if (comps.length !== 57) fail(`registry 应有 57 个组件，实际 ${comps.length}`);
+
+if (errors.length) {
+  console.error(`check-registry: ${errors.length} 个错误`);
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+console.log(`check-registry: OK — ${comps.length} 组件（beta ${beta} / draft ${comps.length - beta}），ia ${iaSlugs.length} slug 对齐，materialContract.glass 已登记`);

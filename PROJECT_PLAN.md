@@ -39,10 +39,13 @@
 
 ## 进行中
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
-- Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；`check-tokens` / `check-layers` / `check-registry` / `check-themes` 四个脚本未写；docs 站只做过 preview + 无头 dump，没做 dev 长跑目检。
+- **液态玻璃**：Phase A 的 tokens + 六主题 + 四个 check 已完成（见上）；Phase A 剩余（core 弹簧闭式解 / WebGL2 单 context 渲染器 / CSS 回退 / docs 调试面板）→ Phase B 第一梯队 8 个 `material="glass"` 变体 → Phase C 第二梯队 + 压测。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 未建。
+- Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；docs 站只做过 preview + 无头 CDP 验收，没做 dev 长跑目检。
+- 未 commit/push：Phase A 改动 + `docs/design/12-liquid-glass.md` 等 nb master 拍板。
 
 ## 下一步
-- 写四个 check 脚本 + `_inventory-mtc.json`（Phase 3 硬前置）。
+- 液态玻璃 Phase A 剩余（core 弹簧 / 渲染器 / 能力检测 / 调试面板）→ Phase B（第一梯队 8 个玻璃变体 + 独立新增最多 3 个，先注册再实现再 demo）。
+- `_inventory-mtc.json`（Phase 3 硬前置）。
 - Phase 3 mtc 试点切片：先 `app-admin` 的 `sandbox` + workbench 两页群，再铺开（严格按 `08-migration-mtc.md` M0→M4）。
 - Phase 4 删旧：mtc 内 `components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线并记 deprecation 映射（打 tag `pre-uihub-delete`）。
 - Phase 5 其它项目接入（ldr / music-study / 新项目模板）。
@@ -63,7 +66,7 @@
 
 ## 真相源入口
 - 交接文档：`docs/HANDOFF.md`
-- 设计文档：`docs/design/00–10`
+- 设计文档：`docs/design/00–12`（12 = 液态玻璃研究）
 - 组件注册表：`registry/components.json`
 - 令牌：`packages/tokens/tokens.json`
 - 文档站导航：`apps/docs/src/ia.json`
@@ -75,6 +78,7 @@
 - 2027-01-01 nb master「按推荐来」：建 pnpm 工作区 + tokens 生成器 + core/ui/patterns 首版 + Vite 文档站；主题扩 6 套参照并写 `10-style-references.md`；typecheck/build 通过。
 - 2027-01-01 nb master 指示后续工作全部落在 ui-hub 工作区；写 `docs/HANDOFF.md` 并同步本文件；已扫描 agent-fusion，无 ui-hub 残留草稿需搬迁（零搬迁）。
 - 2027-01-01 nb master 指示上云：建 GitHub public 仓库 `victory878/ui-hub`、推送 `master`、发布 `gh-pages`、Pages 上线 <https://victory878.github.io/ui-hub/>；补 `README.md`、`scripts/deploy-pages.mjs`、`base: "./"`；交接子 agent `1f507fe0-…` 已归档。
+- 2027-01-01 **液态玻璃 Phase A（tokens 底座）**：8 个 `glass.*` semantic + 六主题覆盖 + 四个 check 脚本（`pnpm check`）+ registry `materialContract.glass`；`pnpm tokens` → 106 primitive / 85 semantic；`pnpm check`、`typecheck`、`build`、`check:docs` 全过；未 commit。
 - 2027-01-01 **组件补齐 24 → 57（全部 beta）+ 动效融入**（nb master「可以，然后补吧，顺便把动效也融入进来」）：
   - ui 新增 `FormControl.tsx`（Checkbox / Switch / RadioGroup / Radio / Segmented / Slider / Progress）、`Avatar.tsx`（Avatar / AvatarGroup）、`Overlay.tsx`（Tooltip / Popover / Drawer / usePresence）、`Toast.tsx`（ToastProvider / Toaster / useToast）、`Command.tsx`、`Data.tsx`（Grid / Pagination / Tree / Timeline / SourceBadge）、`Nav.tsx`（Tabs* / Breadcrumb）；样式新文件 `packages/ui/src/ui-ext.css`（只用 `--uh-*`，含 keyframes 与 prefers-reduced-motion 兜底）。
   - patterns 新增 `shell.tsx`（Sidebar / Topbar / AppShell）、`metrics.tsx`（Kpi / StatCard / ReadoutStrip / Section / Toc）、`states.tsx`（PageState / ConfirmDialog / Detail / FormShell / Queue / WorkbenchPanel）+ `patterns-ext.css`，`index.tsx` re-export。
@@ -83,3 +87,8 @@
   - `scripts/check-docs.mjs`（`pnpm check:docs`）：无头 Chrome + CDP 逐条验收 64 条路由。实测 `checked 64 routes (registry 57 components), 0 failed`；`pnpm typecheck` ✔；`pnpm build` ✔（css 82.09kB / js 401.80kB）。
   - registry：57 条全 `beta`，source 指向真实文件。
   - 上云：`master` `ec95e2c`；`pnpm deploy:pages` → `gh-pages 864a619`；线上 64 路由验收 0 失败。
+- 2027-01-01 **液态玻璃 Phase A（tokens 底座）**（需求确认官转派，依据 `docs/design/12-liquid-glass.md`）：
+  - `packages/tokens/tokens.json` 增 8 个 `glass.*` semantic 键（tint / frost / edge / refraction / dispersion / highlight / spring.stiffness / spring.damping，均进 `themeContract`）；六主题按文档 §4 覆盖（default 空过载；console/editorial 折射归 0/低值；弹簧不进主题）。
+  - 四个 check 脚本落盘：`scripts/check-tokens.mjs`（glass 键与范围 + 零硬编码色值 + 令牌可解析 + 无自引用）、`check-themes.mjs`（§4 逐项断言）、`check-layers.mjs`（分层方向 + 禁 `@ui-sdk`/tailwind）、`check-registry.mjs`（registry ↔ source ↔ demo ↔ ia.json + `materialContract.glass`）；`package.json` 加 `check:tokens/themes/layers/registry` 与 `check`。
+  - 顺带修存量：`ui.css` 的 `#fff` → `var(--uh-fg-on-brand)`；两处不存在的 `--uh-space-2-5`/`--uh-space-7` 改用已定义令牌；registry 5 条 `source` 指向 `packages/patterns/src/index.tsx`；registry `version` 0.2.0 + `materialContract.glass`。
+  - 验证：`pnpm tokens` → `106 primitive + 85 semantic, 5 theme blocks, 3 density blocks`；`pnpm check` 四项全过；`pnpm typecheck` 0 error；`pnpm build` css 82.76kB / js 402.47kB；`pnpm check:docs` 64 路由 0 失败。**未 commit/push**（等 nb master 拍板）。

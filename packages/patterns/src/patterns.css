@@ -44,7 +44,7 @@
 /* ---------- DataTable ---------- */
 .uh-dt-wrap { overflow: auto; border: var(--uh-border-width) solid var(--uh-border); border-radius: var(--uh-radius-card); background: var(--uh-bg-surface); }
 .uh-dt { width: 100%; border-collapse: collapse; font-size: var(--uh-text-sm); }
-.uh-dt th, .uh-dt td { padding: var(--uh-space-2-5, 10px) var(--uh-space-3); text-align: left; border-bottom: var(--uh-border-width) solid var(--uh-border-subtle); white-space: nowrap; }
+.uh-dt th, .uh-dt td { padding: var(--uh-space-2) var(--uh-space-3); text-align: left; border-bottom: var(--uh-border-width) solid var(--uh-border-subtle); white-space: nowrap; }
 .uh-dt thead th {
   position: sticky; top: 0; z-index: 1;
   background: var(--uh-bg-subtle); color: var(--uh-fg-muted);

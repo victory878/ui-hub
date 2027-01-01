@@ -5,6 +5,7 @@
 > 不写任何 secrets / token / 凭据。本仓库没有这些。
 > 2027-01-01 接手更新：仓库已首次提交并推送 GitHub `victory878/ui-hub`（public）；文档站已上线 <https://victory878.github.io/ui-hub/>（`gh-pages` 分支，改完跑 `pnpm deploy:pages` 重发；`apps/docs/vite.config.ts` 已是 `base: "./"`）；根目录已补 `README.md`。原「0 commit、无 README」两条已过期。
 > 2027-01-01 续作：nb master 拍板主题方向并要求「把 33 个草稿组件补齐，顺便把动效也融入进来」。组件已 **57/57 beta**、动效已入 token/组件/文档（详见 §1.4）；验收脚本 `pnpm check:docs`。
+> 2027-01-01 液态玻璃 Phase A（tokens 底座）：按需求确认官转派落 `docs/design/12-liquid-glass.md`；`tokens.json` 加 8 个 `glass.*` semantic 键 + 六主题覆盖；四个 check 脚本已写（`pnpm check`，详见 §1.5）。Phase B 组件变体未开始，**改动未 commit/push**。
 
 ---
 
@@ -89,6 +90,24 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 
 ---
 
+### 1.5 液态玻璃 Phase A（tokens 底座，2027-01-01，未 commit）
+
+研究文档 `docs/design/12-liquid-glass.md`（上游 `bilalgursen/liquid-glass`，MIT；原始材料在 `C:\coding\AAA_Project\personal-materials-raw\douyin-uihub-20270101\`）。本次只做 §9 的 **Phase A 的 tokens 部分**：
+
+- **8 个 semantic 键（默认值，`--uh-glass-*`）**：`glass.tint` `rgba(255, 255, 255, 0.12)` → `--uh-glass-tint` · `glass.frost` `12px` · `glass.edge` `0.35` · `glass.refraction` `0.08` · `glass.dispersion` `0.40` · `glass.highlight` `0.50` · `glass.spring.stiffness` `420` → `--uh-glass-spring-stiffness` · `glass.spring.damping` `26` → `--uh-glass-spring-damping`。primitive 层不新增任何色值。8 键全部进入 `themeContract`。
+- **六主题覆盖（只覆盖 §4 的这几项）**：`lumen` tint α .22 / edge .50 / refraction .10；`caliber` dispersion .65 / tint α .10；`console` tint α .07 / frost 16px / highlight .25 / refraction 0；`editorial` frost 8px / refraction .04 / dispersion .15 / edge .50；`nocturne` tint α .09 / dispersion .55 / highlight .30；`default` 保持空 overrides（基线在 semantic）。弹簧 k/c 不进主题。
+- **四个 check 脚本**（`scripts/check-*.mjs`，`pnpm check` 串跑）：
+  - `check-tokens`：glass 8 键存在/默认值/取值范围、primitive 无 glass、themeContract ↔ semantic 双向、主题只覆盖契约键、dist 变量齐全且无自引用、manifest 对齐、组件 CSS 零硬编码色值（hex/rgb/hsl/oklch）且 `var(--uh-*)` 可解析（局部变量由 TSX 注入的允许）。
+  - `check-themes`：六主题 glass 覆盖键集合与数值逐项等于 §4；console refraction=0、editorial refraction<0.05；themes.css 有对应声明；弹簧键不被主题覆盖。
+  - `check-layers`：解析 `packages/*/src` 与 `apps/docs/src` 的 import/@import，反向依赖即失败；禁 `@ui-sdk/*` 与 `tailwind`（含根 package.json 依赖）。
+  - `check-registry`：57 条字段/唯一 id/kebab-case/demo 路径、`source` 真实存在、beta 必有 demo 条目、ia.json 57 slug ↔ registry 双向且 zh 一致、`materialContract.glass`（tokens/tier1/plannedNew/limits/spec）合法。
+- **顺带修掉的存量问题**：`ui.css` 的 `#fff` → `var(--uh-fg-on-brand)`；`var(--uh-space-2-5, 10px)`/`var(--uh-space-7, 28px)` 两个不存在的令牌 → `--uh-space-2` / `--uh-space-6`；registry 5 条 `source: packages/patterns/src/index.ts` → `index.tsx`。
+- **registry 同步**：`version` 0.2.0；顶层新增 `materialContract.glass`（spec、tokens 8 键、limits `maxConcurrent 2 / maxSide 480 / maxViewportRatio .25 / dprCap 1.5 / minDeviceMemory 4 / minHardwareConcurrency 4`、fallback 列表、`tier1: button/slider/tabs/switch/popover/card/dialog/input`、`plannedNew: glass-tab-bar/glass-slide-to-confirm/glass-action-button`、`excluded`）。
+- **验证**：`pnpm tokens` → `106 primitive + 85 semantic, 5 theme blocks, 3 density blocks`；`pnpm check` 四项全 OK；`pnpm typecheck` 0 error；`pnpm build` → css 82.76kB / js 402.47kB；`pnpm check:docs` → `checked 64 routes (registry 57 components), 0 failed`。
+- **Phase A 剩余**：`packages/core` 弹簧闭式解 + WebGL2 渲染器/单一 context 单例 + 能力检测与媒体查询 + CSS 回退类；docs 站调试面板。**Phase B**：第一梯队 8 个组件加 `material="glass"` 变体 + 最多 3 个独立新组件（先注册再实现再 demo）。**Phase C**：第二梯队 + 低端机压测 + 页脚 MIT 署名（`NOTICE` / `third_party/liquid-glass/LICENSE` 未建）。
+
+---
+
 ## 2. 怎么跑（环境与命令）
 
 - 环境：Node v24.21.0 · pnpm 12.23.0（**Rust 版 pnpm**）· npm registry 可达
@@ -99,6 +118,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
   - `pnpm build` → tokens + docs 生产构建
   - `pnpm typecheck` → `tsc -p tsconfig.base.json --noEmit`
   - `pnpm check:docs` → 无头 Chrome（CDP）逐路由验收（先 `pnpm build`）
+  - `pnpm check` → `check:tokens` + `check:themes` + `check:layers` + `check:registry`（改 tokens/registry/CSS 后必跑）
   - `pnpm deploy:pages` → 重发 gh-pages
 - 改主题/令牌后必须跑 `pnpm tokens`（或 `pnpm build`）重生 CSS 再刷新文档站
 
@@ -125,7 +145,9 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [x] **组件补齐 24 → 57（2027-01-01 完成）**：57/57 beta，demo 全覆盖，`pnpm check:docs` 64 路由 0 失败。
 - [ ] **动效收尾可选项**：目前 motion 只覆盖过渡/入场/循环动画；若后续要「列表错峰 / 页面级切换」，按 `11-motion.md` §2 加，不要写裸毫秒。
 - [ ] **`docs/design/_inventory-mtc.json`** 未产出：B 套 29 个 `Mtc*` 逐组件 props 盘点（`01-inventory.md` 只有摘要，Phase 3 迁移需要逐组件明细）。
-- [ ] **校验脚本未写**：`check-tokens`（禁止写死色值）、`check-layers`（禁止跨层反向依赖）、`check-registry`（registry ↔ 源码 ↔ demo 三向一致）、`check-themes`（主题键必须在 semantic 中）。
+- [x] **四个校验脚本（2027-01-01 已写）**：`scripts/check-tokens.mjs` / `check-themes.mjs` / `check-layers.mjs` / `check-registry.mjs`，`pnpm check` 全过（见 §1.5）。
+- [ ] **液态玻璃 Phase A 剩余**：`packages/core` 弹簧闭式解 + WebGL2 单 context 渲染器 + 能力检测 + CSS 回退类；docs 站性能/无障碍调试开关。随后 Phase B（第一梯队 8 个 `material="glass"` 变体）与 Phase C（第二梯队 + 压测）。
+- [ ] **MIT 署名**：`NOTICE` 与 `third_party/liquid-glass/LICENSE` 未建（Phase B 复制上游代码前必须先建）。
 
 ### P1（Phase 3：mtc 试点）
 - [ ] 按 `08-migration-mtc.md` 走：**M0 基线** → **M1 接入不替换**（mtc 装 `@ui-hub/ui`，两套并存）→ **M2 切片替换**（先 `app-admin/src/admin/sandbox/`：`SandboxPage.tsx` + `SidebarEditor` + `PreviewShell` + `PermissionPreview` + `MockApiPanel`；再 workbench 页群）→ **M3 其余 admin 27 个 tsx 铺开** → **M4 删旧**（`app-frontend/src/components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线，打 tag `pre-uihub-delete`）。
@@ -138,9 +160,9 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [ ] 仓库还没有 commit（`git init` 过但 0 commit）；接手后由 nb master 决定何时首次提交。
-- [ ] 没有 `README.md`（根执行说明目前只在本文 §2 与 `PROJECT_PLAN.md`）。
-- [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只做过 preview + 无头 dump。
+- [x] 仓库已提交推送（`master` 现到 `72669e0`，上云记录见 §1.4）；本次 Phase A 改动按指派**等 nb master 拍板 commit/push**。
+- [x] `README.md` 已补（根执行说明）。
+- [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 
 ---
 
@@ -159,16 +181,19 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 11. **`file://` 打不开文档站**：`index.html` 用 ES module，Chrome 对 `file://` 直接 CORS 拦截，页面空白。验收要走 http（`pnpm check:docs` 会自起静态服务器，或传线上 base）。
 12. **`--dump-dom` 在重页面上会挂**：`#/verify` 一次性渲染 57 个 demo 时 `--dump-dom` + `--virtual-time-budget` 不返回；改用 CDP（`scripts/check-docs.mjs`：`Page.navigate` → `Runtime.evaluate`）。
 13. **浮层没有 portal**：Tooltip / Popover / Drawer / Toast / Command 用 `position: fixed` 内联定位，不引入 `react-dom` portal，避免新增依赖；嵌套在 `overflow:hidden` 容器里时注意 z-index（`--uh-z-index-overlay/modal`）。
-14. **tokens 自引用检查**：改 `build.mjs` / `tokens.json` 后跑 `Select-String -Path packages\tokens\dist\tokens.css -Pattern '(--uh-[a-z0-9-]+):\s*var\(\1\)'`，必须为空；semantic 键不要和 primitive 生成出来的变量同名。
+14. **tokens 自引用检查**：改 `build.mjs` / `tokens.json` 后跑 `pnpm check:tokens`（内含自引用扫描）；semantic 键不要和 primitive 生成出来的变量同名。
+15. **glass 键的变量名**：`glass.spring.stiffness` → `--uh-glass-spring-stiffness`（点换横线）；新增任何 semantic 键必须同时进 `themeContract`，否则 `check-tokens` 报错。玻璃数值只能走 `getComputedStyle` 读 `--uh-glass-*`，不许在组件/shader 里写常量。
+16. **组件 CSS 里的局部自定义属性**（`--uh-switch-w`、`--uh-slider-pct`、`--uh-seg-index` 等）由 TSX 的 `style` 注入，不是令牌；`check-tokens` 通过扫描 `.tsx` 里的 `--uh-*` 字面量放行它们。新加这类变量记得在 TSX 里出现，否则检查会报未定义。
 
 ---
 
 ## 6. 下一步建议（给接手的人）
 
-1. **先跑一遍验证**（`pnpm install && pnpm typecheck && pnpm build`，再 `pnpm dev` 开 http://localhost:5175）确认现状。
-2. **问 nb master 一个二选一**：A) 继续把组件从 24 补到 57；B) 先让他看 `/themes` 6 套参照拍方向。上一轮我已把这个问题抛给他，**还没得到回答**。
-3. 无论选哪个，**优先写四个 check 脚本 + `_inventory-mtc.json`**——这两件事是 Phase 3 的硬前置。
+1. **先跑一遍验证**（`pnpm install && pnpm check && pnpm typecheck && pnpm build`，再 `pnpm dev` 开 http://localhost:5175）确认现状。
+2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A 剩余（core 弹簧/WebGL2 单 context/CSS 回退）→ Phase B 第一梯队 8 个组件的 `material="glass"` 变体（+ 最多 3 个独立新组件）→ Phase C 压测。先建 `NOTICE` 与 `third_party/liquid-glass/LICENSE` 再动上游代码。
+3. **`_inventory-mtc.json` 仍未产出**（B 套 29 个 `Mtc*` 逐组件 props），是 Phase 3 迁移的硬前置。
 4. 做 mtc 替换时严格按 `08-migration-mtc.md` 的 M0→M4，**先切片（sandbox 页群）再铺开**，每步留对照证据；不要一次全量替换。
+5. commit/push 与 `pnpm deploy:pages` 必须等 nb master 拍板。
 
 ---
 
@@ -179,7 +204,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 
 **文档**
 - `docs/HANDOFF.md`（本文）
-- `docs/design/00-charter.md` · `01-inventory.md` · `02-tokens.md` · `03-theme.md` · `04-layers.md` · `05-api-conventions.md` · `06-registry-docs.md` · `07-naming-dialogue.md` · `08-migration-mtc.md` · `09-governance.md` · `10-style-references.md` · `11-motion.md` · `_web-brief.md`
+- `docs/design/00-charter.md` · `01-inventory.md` · `02-tokens.md` · `03-theme.md` · `04-layers.md` · `05-api-conventions.md` · `06-registry-docs.md` · `07-naming-dialogue.md` · `08-migration-mtc.md` · `09-governance.md` · `10-style-references.md` · `11-motion.md` · `12-liquid-glass.md` · `_web-brief.md`
 
 **tokens**
 - `packages/tokens/tokens.json` · `packages/tokens/build.mjs` · `packages/tokens/package.json` · `packages/tokens/dist/{tokens.css,themes.css,manifest.json}`（生成物）
@@ -197,7 +222,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - `apps/docs/index.html` · `apps/docs/vite.config.ts` · `apps/docs/package.json` · `apps/docs/src/{main.tsx,App.tsx,demos.tsx,demos-extra.tsx,docs.css,ia.json}`
 
 **脚本**
-- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）
+- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）· `scripts/check-tokens.mjs` · `scripts/check-themes.mjs` · `scripts/check-layers.mjs` · `scripts/check-registry.mjs`（`pnpm check`）
 
 **注册表**
 - `registry/components.json`（57 条，全 beta）

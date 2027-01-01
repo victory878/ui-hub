@@ -1,7 +1,68 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "updatedAt": "2027-01-01",
   "scheme": "id=目录名=demo路由段；zh 为唯一首选中文名；zhAliases 仅进搜索",
+  "materialContract": {
+    "glass": {
+      "spec": "docs/design/12-liquid-glass.md",
+      "upstream": "bilalgursen/liquid-glass (MIT)",
+      "tokens": [
+        "glass.tint",
+        "glass.frost",
+        "glass.edge",
+        "glass.refraction",
+        "glass.dispersion",
+        "glass.highlight",
+        "glass.spring.stiffness",
+        "glass.spring.damping"
+      ],
+      "limits": {
+        "maxConcurrent": 2,
+        "maxSide": 480,
+        "maxViewportRatio": 0.25,
+        "dprCap": 1.5,
+        "minDeviceMemory": 4,
+        "minHardwareConcurrency": 4
+      },
+      "fallback": [
+        "css-backdrop-filter",
+        "prefers-reduced-motion",
+        "prefers-reduced-transparency",
+        "forced-colors",
+        "no-webgl2",
+        "webglcontextlost",
+        "save-data"
+      ],
+      "tier1": [
+        "button",
+        "slider",
+        "tabs",
+        "switch",
+        "popover",
+        "card",
+        "dialog",
+        "input"
+      ],
+      "tier2": [
+        "checkbox",
+        "select",
+        "input",
+        "badge",
+        "toast",
+        "button"
+      ],
+      "plannedNew": [
+        "glass-tab-bar",
+        "glass-slide-to-confirm",
+        "glass-action-button"
+      ],
+      "excluded": [
+        "date-reel",
+        "sweep-page",
+        "badge-refraction"
+      ]
+    }
+  },
   "components": [
     {
       "id": "button",
@@ -616,7 +677,7 @@
         "empty",
         "bulk"
       ],
-      "source": "packages/patterns/src/index.ts",
+      "source": "packages/patterns/src/index.tsx",
       "demo": "/components/data-table",
       "replaces": [
         "mtc:app-frontend/src/mtc-design-system/MtcDataTable.tsx"
@@ -1211,7 +1272,7 @@
         "actions",
         "meta"
       ],
-      "source": "packages/patterns/src/index.ts",
+      "source": "packages/patterns/src/index.tsx",
       "demo": "/components/page-header",
       "replaces": [
         "mtc:app-frontend/src/design-system/primitives/PageHeader.tsx",
@@ -1241,7 +1302,7 @@
         "apply",
         "extra"
       ],
-      "source": "packages/patterns/src/index.ts",
+      "source": "packages/patterns/src/index.tsx",
       "demo": "/components/filter-bar",
       "replaces": [
         "mtc:app-frontend/src/design-system/primitives/FilterBar.tsx",
@@ -1266,7 +1327,7 @@
         "end",
         "actions"
       ],
-      "source": "packages/patterns/src/index.ts",
+      "source": "packages/patterns/src/index.tsx",
       "demo": "/components/toolbar",
       "replaces": [
         "mtc:app-frontend/src/mtc-design-system/MtcPageToolbar.tsx"
@@ -1289,7 +1350,7 @@
         "actions",
         "clear"
       ],
-      "source": "packages/patterns/src/index.ts",
+      "source": "packages/patterns/src/index.tsx",
       "demo": "/components/bulk-bar",
       "replaces": [
         "mtc:app-style patterns/bulkbar.css"

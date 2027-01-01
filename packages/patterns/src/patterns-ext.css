@@ -219,8 +219,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--uh-space-7, 28px);
-  height: var(--uh-space-7, 28px);
+  width: var(--uh-space-6);
+  height: var(--uh-space-6);
   border-radius: var(--uh-radius-control);
   background: var(--uh-bg-muted);
   color: var(--uh-fg-muted);

@@ -134,10 +134,36 @@ else {
     const c = comps.find((x) => x.id === t);
     if (c && !(c.materials || []).includes("glass")) fail(`${t}: tier1 组件 materials 应含 "glass"`);
   }
+  // Phase C：glass.brand 第 9 键 + 第二梯队 6 个 + DropdownMenu
+  const pc = mc.glass.phaseC || {};
+  for (const k of ["brand", "brandToken", "css"]) {
+    if (!pc[k]) fail(`materialContract.glass.phaseC 缺 ${k}`);
+  }
+  if (pc.brand && !(pc.brand in semantic)) fail(`materialContract.glass.phaseC.brand 不在 semantic: ${pc.brand}`);
+  if (pc.brandToken && pc.brand !== "glass.brand") fail("materialContract.glass.phaseC.brand 应为 glass.brand");
+  if (pc.css && !fs.existsSync(path.join(root, pc.css))) fail(`materialContract.glass.phaseC.css 不存在: ${pc.css}`);
+  if ((mc.glass.tokens || []).indexOf("glass.brand") === -1) fail("materialContract.glass.tokens 缺 glass.brand");
+  for (const t of mc.glass.tier2 || []) {
+    const c = comps.find((x) => x.id === t);
+    if (!c) { fail(`materialContract.glass.tier2 引用了不存在的组件 id: ${t}`); continue; }
+    if (!(c.materials || []).includes("glass")) fail(`${t}: tier2 组件 materials 应含 "glass"`);
+  }
+  for (const id of pc.newComponents || []) {
+    const c = comps.find((x) => x.id === id);
+    if (!c) { fail(`registry 缺 Phase C 新组件 ${id}`); continue; }
+    if (c.status !== "beta") fail(`${id}: Phase C 新组件应为 beta`);
+    if (!(c.materials || []).includes("glass")) fail(`${id}: materials 应含 "glass"`);
+    if (!(c.source || "").startsWith("packages/ui/src/components/")) fail(`${id}: source 应指向 packages/ui/src/components/`);
+  }
+  if (!(pc.newComponents || []).includes("dropdown-menu")) fail("materialContract.glass.phaseC.newComponents 缺 dropdown-menu");
+  const buttonSel = (comps.find((x) => x.id === "button") || {}).source || "";
+  const inputSel = (comps.find((x) => x.id === "input") || {}).source || "";
+  if (!buttonSel.includes("Button.tsx")) fail("ButtonGroup 应登记在 packages/ui/src/components/Button.tsx");
+  if (!inputSel.includes("Input.tsx")) fail("Search 应登记在 packages/ui/src/components/Input.tsx");
 }
 
 const beta = comps.filter((c) => c.status === "beta").length;
-if (comps.length !== 60) fail(`registry 应有 60 个组件，实际 ${comps.length}`);
+if (comps.length !== 61) fail(`registry 应有 61 个组件，实际 ${comps.length}`);
 
 if (errors.length) {
   console.error(`check-registry: ${errors.length} 个错误`);

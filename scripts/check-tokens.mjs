@@ -1,5 +1,5 @@
 // check-tokens: tokens.json / dist 产物 / CSS 零硬编码 断言（pnpm check:tokens）
-// 涵盖 12-liquid-glass.md §3 的 8 个 glass 键与生成物完整性。
+// 涵盖 12-liquid-glass.md §3 的 9 个 glass 键（含 Phase C 的 glass.brand）与生成物完整性。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,9 +14,10 @@ const semantic = tokens.tiers.semantic;
 const contract = tokens.themeContract;
 const themes = tokens.themes;
 
-// ---------- 1. glass 八键：存在 + 默认值 + 合法范围 ----------
+// ---------- 1. glass 九键：存在 + 默认值 + 合法范围 ----------
 const GLASS_DEFAULTS = {
   "glass.tint": "rgba(255, 255, 255, 0.12)",
+  "glass.brand": "#2563eb",
   "glass.frost": "12px",
   "glass.edge": "0.35",
   "glass.refraction": "0.08",
@@ -31,7 +32,8 @@ for (const [k, val] of Object.entries(GLASS_DEFAULTS)) {
   if (!contract.includes(k)) fail(`themeContract 缺 glass 键: ${k}`);
 }
 const glassKeys = Object.keys(semantic).filter((k) => k.startsWith("glass."));
-if (glassKeys.length !== 8) fail(`glass semantic 键应恰好 8 个，实际 ${glassKeys.length}: ${glassKeys.join(", ")}`);
+if (glassKeys.length !== 9) fail(`glass semantic 键应恰好 9 个，实际 ${glassKeys.length}: ${glassKeys.join(", ")}`);
+if (!/^#[0-9a-f]{6}$/i.test(String(semantic["glass.brand"]))) fail(`glass.brand 必须是 6 位 hex，实际 ${semantic["glass.brand"]}`);
 const primGlass = JSON.stringify(tokens.tiers.primitive).match(/glass/i);
 if (primGlass) fail("primitive 层不应出现 glass（glass 只进 semantic，见 12-liquid-glass.md §3）");
 
@@ -49,6 +51,65 @@ for (const k of ["glass.edge", "glass.highlight"]) {
   if (!(d >= 0 && d <= 1)) fail(`glass.dispersion 应在 0–1，实际 ${semantic["glass.dispersion"]}`);
   if (!(num("glass.spring.stiffness") > 0)) fail("glass.spring.stiffness 必须 > 0");
   if (!(num("glass.spring.damping") > 0)) fail("glass.spring.damping 必须 > 0");
+}
+
+// ---------- 1b. glass.brand：六主题逐主题覆盖 + 玻璃表层对比度 ≥ 4.5（Phase C, 1B） ----------
+{
+  const prim = tokens.tiers.primitive.color;
+  const parseColor = (s) => {
+    s = String(s).trim();
+    let m = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (m) {
+      let h = m[1];
+      if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+      return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(1);
+    }
+    m = s.match(/^rgba?\(([^)]+)\)$/i);
+    if (m) {
+      const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+      return [p[0], p[1], p[2], p[3] ?? 1];
+    }
+    m = s.match(/^var\(--uh-color-([a-z0-9-]+)-(\d+)\)$/);
+    if (m && prim[m[1]] && prim[m[1]][m[2]]) {
+      const h = prim[m[1]][m[2]].replace("#", "");
+      return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(1);
+    }
+    return null;
+  };
+  const over = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3]));
+  const lum = (rgb) => {
+    const [r, g, b] = rgb.map((v) => {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+  const themeNames = Object.keys(themes);
+  for (const name of themeNames) {
+    const th = themes[name];
+    const o = th.overrides || {};
+    if (!o["glass.brand"]) fail(`主题 ${name} 未覆盖 glass.brand（六主题逐主题覆盖）`);
+    const brand = parseColor(o["glass.brand"] ?? semantic["glass.brand"]);
+    const bg = parseColor(o["bg.canvas"] ?? semantic["bg.canvas"]);
+    const tint = parseColor(o["glass.tint"] ?? semantic["glass.tint"]);
+    if (!brand || !bg || !tint) {
+      fail(`主题 ${name}: glass.brand 对比度无法解析（brand=${o["glass.brand"]} bg=${o["bg.canvas"]} tint=${o["glass.tint"]}）`);
+      continue;
+    }
+    const surface = over(tint, bg);
+    const ratio = contrast(brand, surface);
+    if (ratio < 4.5) fail(`主题 ${name}: glass.brand 在玻璃表层对比度 ${ratio.toFixed(2)} < 4.5`);
+    // 原 brand 不得被玻璃需求改动（1B：玻璃专用 token，不动全站 brand）
+  }
+  const lockedBrand = { lumen: "#0f8f7a", console: "#1f6feb" };
+  for (const [name, expected] of Object.entries(lockedBrand)) {
+    const actual = themes[name]?.overrides?.brand;
+    if (String(actual).toLowerCase() !== expected) fail(`主题 ${name} 的 brand 被改动：应为 ${expected}，实际 ${actual}`);
+  }
 }
 
 // ---------- 2. themeContract 与 semantic 对齐 ----------
@@ -135,11 +196,31 @@ for (const rel of cssFiles) {
   }
 }
 
+// ---------- 6. glass.brand 使用边界（Phase C, 1B）：玻璃表皮才用 --uh-glass-brand ----------
+const glassScopedCss = ["packages/ui/src/ui-glass.css", "packages/core/src/glass.css"].filter((p) => fs.existsSync(path.join(root, p)));
+const nonGlassScopedCss = ["packages/ui/src/ui.css", "packages/ui/src/ui-ext.css", "packages/patterns/src/patterns.css", "packages/patterns/src/patterns-ext.css"].filter((p) => fs.existsSync(path.join(root, p)));
+for (const rel of glassScopedCss) {
+  const css = read(rel).replace(/\/\*[\s\S]*?\*\//g, "");
+  if (/var\(\s*--uh-brand(?![a-z0-9-])/.test(css)) fail(`${rel} 玻璃表皮不得直接引用 --uh-brand（应用 --uh-glass-brand）`);
+}
+for (const rel of nonGlassScopedCss) {
+  const css = read(rel).replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const n of ["--uh-glass-brand", "--uh-glass-tint", "--uh-glass-frost", "--uh-glass-edge", "--uh-glass-refraction", "--uh-glass-dispersion", "--uh-glass-highlight"]) {
+    if (new RegExp(`var\\(\\s*${n}\\s*[,)]`).test(css)) fail(`${rel} 非玻璃样式不得引用玻璃令牌: ${n}`);
+  }
+}
+for (const dir of ["packages/ui/src", "packages/patterns/src"]) {
+  for (const f of walk(path.join(root, dir))) {
+    const code = fs.readFileSync(f, "utf8");
+    if (/(===|!==|==|!=)\s*["'`][^"'`]*data-uh-theme|data-uh-theme\s*=(?!=)|getAttribute\(\s*["']data-uh-theme/.test(code)) fail(`${path.relative(root, f)} 禁止按主题写条件分支（差异只能回主题覆盖）`);
+  }
+}
+
 if (errors.length) {
   console.error(`check-tokens: ${errors.length} 个错误`);
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
 console.log(
-  `check-tokens: OK — ${Object.keys(semantic).length} semantic（含 8 glass），themeContract ${contract.length}，${cssFiles.length} 份组件 CSS 零硬编码`
+  `check-tokens: OK — ${Object.keys(semantic).length} semantic（含 9 glass），themeContract ${contract.length}，${cssFiles.length} 份组件 CSS 零硬编码`
 );

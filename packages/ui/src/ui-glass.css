@@ -26,7 +26,7 @@
 }
 
 .uh-glass.uh-btn[data-material="glass"][data-tone="brand"] {
-  color: var(--uh-brand);
+  color: var(--uh-glass-brand);
 }
 
 .uh-glass.uh-btn[data-material="glass"][data-tone="danger"] {
@@ -123,10 +123,32 @@
 }
 
 .uh-tabs[data-material="glass"] .uh-tabs__trigger[data-state="active"] {
-  color: var(--uh-fg);
+  color: var(--uh-glass-brand);
   font-weight: var(--uh-weight-semibold);
   background: color-mix(in srgb, var(--uh-fg) 12%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-highlight) * 45%), transparent);
+}
+
+.uh-tabs[data-material="glass"][data-orientation="horizontal"] .uh-tabs__trigger[data-state="active"]::after {
+  content: "";
+  position: absolute;
+  left: var(--uh-space-2);
+  right: var(--uh-space-2);
+  bottom: var(--uh-space-1);
+  height: 2px;
+  border-radius: var(--uh-radius-pill);
+  background: var(--uh-glass-brand);
+}
+
+.uh-tabs[data-material="glass"][data-orientation="vertical"] .uh-tabs__trigger[data-state="active"]::after {
+  content: "";
+  position: absolute;
+  top: var(--uh-space-2);
+  bottom: var(--uh-space-2);
+  left: var(--uh-space-1);
+  width: 2px;
+  border-radius: var(--uh-radius-pill);
+  background: var(--uh-glass-brand);
 }
 
 .uh-tabs[data-material="glass"][data-variant="line"] .uh-tabs__trigger[data-state="active"]::after,
@@ -148,8 +170,8 @@
 }
 
 .uh-switch[data-material="glass"] .uh-switch__input:checked + .uh-switch__track.uh-glass {
-  background: color-mix(in srgb, var(--uh-brand) 42%, var(--uh-glass-tint));
-  border-color: color-mix(in srgb, var(--uh-brand) 65%, transparent);
+  background: color-mix(in srgb, var(--uh-glass-brand) 42%, var(--uh-glass-tint));
+  border-color: color-mix(in srgb, var(--uh-glass-brand) 65%, transparent);
 }
 
 .uh-switch[data-material="glass"] .uh-switch__thumb {
@@ -196,8 +218,8 @@
 .uh-slider[data-material="glass"] .uh-slider__input::-webkit-slider-runnable-track {
   background: linear-gradient(
     to right,
-    var(--uh-brand) 0%,
-    var(--uh-brand) var(--uh-slider-pct, 0%),
+    var(--uh-glass-brand) 0%,
+    var(--uh-glass-brand) var(--uh-slider-pct, 0%),
     color-mix(in srgb, var(--uh-fg) 16%, transparent) var(--uh-slider-pct, 0%),
     color-mix(in srgb, var(--uh-fg) 16%, transparent) 100%
   );
@@ -208,12 +230,12 @@
 }
 
 .uh-slider[data-material="glass"] .uh-slider__input::-moz-range-progress {
-  background: var(--uh-brand);
+  background: var(--uh-glass-brand);
 }
 
 .uh-slider[data-material="glass"] .uh-slider__input::-webkit-slider-thumb {
   background: var(--uh-bg-surface);
-  border-color: var(--uh-brand);
+  border-color: var(--uh-glass-brand);
 }
 
 /* ------------------------------------------------------------------ */
@@ -260,7 +282,7 @@
 }
 
 .uh-glass-tab-bar__item[data-state="active"] {
-  color: var(--uh-fg);
+  color: var(--uh-glass-brand);
   font-weight: var(--uh-weight-semibold);
   background: color-mix(in srgb, var(--uh-fg) 14%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-highlight) * 45%), transparent);
@@ -300,7 +322,7 @@
   height: var(--uh-space-4);
   padding: 0 var(--uh-space-1);
   border-radius: var(--uh-radius-pill);
-  background: var(--uh-brand);
+  background: var(--uh-glass-brand);
   color: var(--uh-fg-on-brand);
   font-size: var(--uh-text-xs);
   font-weight: var(--uh-weight-semibold);
@@ -339,14 +361,14 @@
   left: var(--uh-space-1);
   width: calc((100% - var(--uh-space-2)) * var(--uh-slide-progress, 0));
   border-radius: var(--uh-radius-pill);
-  background: color-mix(in srgb, var(--uh-brand) 32%, transparent);
+  background: color-mix(in srgb, var(--uh-glass-brand) 32%, transparent);
   pointer-events: none;
   transition: width var(--uh-motion-fast) var(--uh-motion-ease-out);
 }
 
 .uh-glass-slide[data-state="confirmed"] .uh-glass-slide__fill {
   width: calc(100% - var(--uh-space-2));
-  background: color-mix(in srgb, var(--uh-brand) 28%, transparent);
+  background: color-mix(in srgb, var(--uh-glass-brand) 28%, transparent);
 }
 
 .uh-glass-slide__label {
@@ -366,7 +388,7 @@
 }
 
 .uh-glass-slide[data-state="confirmed"] .uh-glass-slide__label {
-  color: var(--uh-brand);
+  color: var(--uh-glass-brand);
   font-weight: var(--uh-weight-semibold);
 }
 
@@ -409,7 +431,7 @@
 }
 
 .uh-glass-slide[data-state="confirmed"] .uh-glass-slide__thumb {
-  background: var(--uh-brand);
+  background: var(--uh-glass-brand);
   color: var(--uh-fg-on-brand);
   cursor: default;
 }
@@ -474,7 +496,7 @@
 }
 
 .uh-glass-action.uh-glass[data-tone="brand"] {
-  color: var(--uh-brand);
+  color: var(--uh-glass-brand);
 }
 
 .uh-glass-action.uh-glass[data-tone="danger"] {
@@ -499,6 +521,95 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Phase C · 第二梯队：Checkbox / Select / Search / Toast / ButtonGroup / DropdownMenu */
+/* ------------------------------------------------------------------ */
+.uh-checkbox[data-material="glass"] .uh-checkbox__indicator.uh-glass {
+  border-radius: var(--uh-radius-control);
+  background: var(--uh-glass-tint);
+  border-color: color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-edge) * 100%), transparent);
+}
+
+.uh-checkbox[data-material="glass"] .uh-checkbox__input:checked + .uh-checkbox__indicator.uh-glass,
+.uh-checkbox[data-material="glass"] .uh-checkbox__input:indeterminate + .uh-checkbox__indicator.uh-glass {
+  background: var(--uh-glass-brand);
+  border-color: var(--uh-glass-brand);
+  color: var(--uh-fg-on-brand);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--uh-fg-on-brand) calc(var(--uh-glass-highlight) * 55%), transparent),
+    var(--uh-shadow-card);
+}
+
+.uh-checkbox[data-material="glass"] .uh-checkbox__input:focus-visible + .uh-checkbox__indicator.uh-glass {
+  box-shadow: 0 0 0 2px var(--uh-bg-canvas), 0 0 0 4px var(--uh-focus-ring);
+}
+
+.uh-glass.uh-select[data-material="glass"] {
+  border-radius: var(--uh-radius-control);
+  background: var(--uh-glass-tint);
+  color: var(--uh-fg);
+  border-color: color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-edge) * 100%), transparent);
+  -webkit-backdrop-filter: blur(var(--uh-glass-frost)) saturate(140%);
+  backdrop-filter: blur(var(--uh-glass-frost)) saturate(140%);
+}
+
+.uh-glass.uh-select[data-material="glass"]:hover {
+  border-color: color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-edge) * 140%), transparent);
+}
+
+.uh-glass.uh-select[data-material="glass"]:focus {
+  border-color: var(--uh-focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--uh-focus-ring) 22%, transparent);
+}
+
+.uh-glass.uh-select[data-material="glass"]:disabled {
+  background: var(--uh-bg-subtle);
+  color: var(--uh-fg-disabled);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.uh-search[data-material="glass"] .uh-search__icon {
+  color: var(--uh-fg-muted);
+}
+
+.uh-search[data-material="glass"] .uh-search__clear {
+  color: var(--uh-glass-brand);
+}
+
+.uh-glass.uh-toast[data-material="glass"] {
+  border-radius: var(--uh-radius-card);
+  background: var(--uh-glass-tint);
+  color: var(--uh-fg);
+  border-color: color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-edge) * 100%), transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-highlight) * 55%), transparent),
+    var(--uh-shadow-popover);
+}
+
+.uh-glass.uh-toast[data-material="glass"][data-tone="success"] { border-color: var(--uh-success-border); }
+.uh-glass.uh-toast[data-material="glass"][data-tone="warning"] { border-color: var(--uh-warning-border); }
+.uh-glass.uh-toast[data-material="glass"][data-tone="danger"] { border-color: var(--uh-danger-border); }
+.uh-glass.uh-toast[data-material="glass"][data-tone="info"] { border-color: var(--uh-info-border); }
+
+.uh-dropdown-menu__menu.uh-glass[data-material="glass"] {
+  border-radius: var(--uh-radius-popover);
+  background: var(--uh-glass-tint);
+  border-color: color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-edge) * 100%), transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-highlight) * 55%), transparent),
+    var(--uh-shadow-popover);
+}
+
+.uh-dropdown-menu__menu.uh-glass .uh-dropdown-menu__check {
+  color: var(--uh-glass-brand);
+}
+
+.uh-dropdown-menu__menu.uh-glass .uh-dropdown-menu__item:hover,
+.uh-dropdown-menu__menu.uh-glass .uh-dropdown-menu__item:focus-visible {
+  background: color-mix(in srgb, var(--uh-fg) 10%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
 /* 动态 / 透明 / 高对比媒体兜底（与 ui.css / ui-ext.css 覆盖同特异性）    */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-transparency: reduce) {
@@ -515,7 +626,13 @@
   .uh-slider__glass,
   .uh-glass-tab-bar.uh-glass,
   .uh-glass-slide.uh-glass,
-  .uh-glass-action.uh-glass {
+  .uh-glass-action.uh-glass,
+  .uh-checkbox[data-material="glass"] .uh-checkbox__indicator.uh-glass,
+  .uh-checkbox[data-material="glass"] .uh-checkbox__input:checked + .uh-checkbox__indicator.uh-glass,
+  .uh-checkbox[data-material="glass"] .uh-checkbox__input:indeterminate + .uh-checkbox__indicator.uh-glass,
+  .uh-glass.uh-select[data-material="glass"],
+  .uh-glass.uh-toast[data-material="glass"],
+  .uh-dropdown-menu__menu.uh-glass[data-material="glass"] {
     background: var(--uh-bg-elevated);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -536,7 +653,11 @@
   .uh-slider__glass,
   .uh-glass-tab-bar.uh-glass,
   .uh-glass-slide.uh-glass,
-  .uh-glass-action.uh-glass {
+  .uh-glass-action.uh-glass,
+  .uh-checkbox[data-material="glass"] .uh-checkbox__indicator.uh-glass,
+  .uh-glass.uh-select[data-material="glass"],
+  .uh-glass.uh-toast[data-material="glass"],
+  .uh-dropdown-menu__menu.uh-glass[data-material="glass"] {
     background: Canvas;
     color: CanvasText;
     border: 1px solid CanvasText;
@@ -545,6 +666,8 @@
     backdrop-filter: none;
   }
 
+  .uh-checkbox[data-material="glass"] .uh-checkbox__input:checked + .uh-checkbox__indicator.uh-glass,
+  .uh-checkbox[data-material="glass"] .uh-checkbox__input:indeterminate + .uh-checkbox__indicator.uh-glass,
   .uh-tabs[data-material="glass"] .uh-tabs__trigger[data-state="active"],
   .uh-glass-tab-bar__item[data-state="active"],
   .uh-switch[data-material="glass"][data-state="checked"] .uh-switch__thumb,

@@ -15,13 +15,16 @@ export interface CheckboxProps
   size?: ControlSize;
   indeterminate?: boolean;
   onCheckedChange?: (checked: boolean) => void;
+  /** 材质：solid（默认）| glass（玻璃勾选框，自动降级 CSS） */
+  material?: GlassMaterialProp;
 }
 
 export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { label, description, size = "md", indeterminate = false, onCheckedChange, onChange, className, disabled, id, ...rest },
+  { label, description, size = "md", indeterminate = false, onCheckedChange, onChange, material = "solid", className, disabled, id, ...rest },
   ref
 ) {
   const innerRef = React.useRef<HTMLInputElement | null>(null);
+  const glass = useGlassMaterial<HTMLSpanElement>({ material, radius: 8 });
   const setRef = React.useCallback(
     (node: HTMLInputElement | null) => {
       innerRef.current = node;
@@ -43,6 +46,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
       data-size={size}
       data-disabled={disabled || undefined}
       data-indeterminate={indeterminate || undefined}
+      data-material={material !== "solid" ? material : undefined}
       htmlFor={inputId}
     >
       <input
@@ -58,7 +62,13 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
         }}
         {...rest}
       />
-      <span className="uh-checkbox__indicator" data-slot="checkbox-indicator" aria-hidden="true">
+      <span
+        ref={glass.ref}
+        className={cn("uh-checkbox__indicator", glass.className)}
+        data-slot="checkbox-indicator"
+        aria-hidden="true"
+        {...glass.attrs}
+      >
         {indeterminate ? (
           <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 6h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" /></svg>
         ) : (

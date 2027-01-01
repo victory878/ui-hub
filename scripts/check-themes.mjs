@@ -14,16 +14,16 @@ const prefix = tokens.prefix || "uh";
 const semantic = tokens.tiers.semantic;
 const themesCss = fs.existsSync(path.join(root, "packages/tokens/dist/themes.css")) ? read("packages/tokens/dist/themes.css") : "";
 
-// §4 规定的 glass 覆盖（alpha / 数值 / px）
+// §4 规定的 glass 覆盖（alpha / 数值 / px）；Phase C 1B：glass.brand 六主题逐主题覆盖
 const EXPECTED = {
-  default: {},
-  lumen: { tint: 0.22, edge: 0.5, refraction: 0.1 },
-  caliber: { dispersion: 0.65, tint: 0.1 },
-  console: { tint: 0.07, frost: "16px", highlight: 0.25, refraction: 0 },
-  editorial: { frost: "8px", refraction: 0.04, dispersion: 0.15, edge: 0.5 },
-  nocturne: { tint: 0.09, dispersion: 0.55, highlight: 0.3 },
+  default: { brand: "#2563eb" },
+  lumen: { tint: 0.22, edge: 0.5, refraction: 0.1, brand: "#0d7f6d" },
+  caliber: { dispersion: 0.65, tint: 0.1, brand: "#1d4ed8" },
+  console: { tint: 0.07, frost: "16px", highlight: 0.25, refraction: 0, brand: "#1465e2" },
+  editorial: { frost: "8px", refraction: 0.04, dispersion: 0.15, edge: 0.5, brand: "#b45309" },
+  nocturne: { tint: 0.09, dispersion: 0.55, highlight: 0.3, brand: "#5b8def" },
 };
-const GLASS_SHORT = ["tint", "frost", "edge", "refraction", "dispersion", "highlight", "spring.stiffness", "spring.damping"];
+const GLASS_SHORT = ["tint", "frost", "edge", "refraction", "dispersion", "highlight", "brand", "spring.stiffness", "spring.damping"];
 
 for (const name of ["default", "lumen", "caliber", "console", "editorial", "nocturne"]) {
   if (!themes[name]) fail(`缺主题: ${name}`);
@@ -62,6 +62,10 @@ for (const [name, exp] of Object.entries(EXPECTED)) {
       else if (Math.abs(a - wantVal) > 1e-9) fail(`主题 ${name} glass.tint α 应为 ${wantVal}，实际 ${a}`);
     } else if (short === "frost") {
       if (val !== wantVal) fail(`主题 ${name} glass.frost 应为 ${wantVal}，实际 ${val}`);
+    } else if (short === "brand") {
+      if (String(val).toLowerCase() !== String(wantVal).toLowerCase()) {
+        fail(`主题 ${name} glass.brand 应为 ${wantVal}，实际 ${val}`);
+      }
     } else {
       if (Math.abs(Number(val) - wantVal) > 1e-9) fail(`主题 ${name} glass.${short} 应为 ${wantVal}，实际 ${val}`);
     }
@@ -102,8 +106,16 @@ for (const [name, exp] of Object.entries(EXPECTED)) {
   }
 }
 
-// 5) 硬性规则：console / editorial 的 refraction 归 0 或低位；default 无覆盖；spring 不进主题
-if (themes.default && Object.keys(themes.default.overrides || {}).length) fail("default 主题应保持空 overrides（基线来自 semantic）");
+// 5) 硬性规则：console / editorial 的 refraction 归 0 或低位；default 仅可覆盖 glass.brand 且与 semantic 基线一致；spring 不进主题
+if (themes.default) {
+  const dKeys = Object.keys(themes.default.overrides || {});
+  const extra = dKeys.filter((k) => k !== "glass.brand");
+  if (extra.length) fail(`default 主题除 glass.brand 外不应有覆盖: ${extra.join(", ")}`);
+  if (semantic["glass.brand"] && themes.default.overrides?.["glass.brand"] !== semantic["glass.brand"]) {
+    fail("default 的 glass.brand 应与 semantic glass.brand 基线一致");
+  }
+  if (dKeys.length === 0) fail("default 主题需显式覆盖 glass.brand（与 semantic 基线一致）");
+}
 if (Number(themes.console?.overrides?.["glass.refraction"]) !== 0) fail("console 的 glass.refraction 必须为 0");
 if (Number(themes.editorial?.overrides?.["glass.refraction"]) >= 0.05) fail("editorial 的 glass.refraction 应 < 0.05（纸面不做折射）");
 for (const [name, theme] of Object.entries(themes)) {

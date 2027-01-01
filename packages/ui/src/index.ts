@@ -3,10 +3,17 @@ import "./ui-ext.css";
 import "@ui-hub/core/glass.css";
 import "./ui-glass.css";
 
-export { Button, IconButton } from "./components/Button";
-export type { ButtonProps, IconButtonProps, ButtonVariant, ButtonSize, ButtonTone } from "./components/Button";
-export { Input, Textarea, Select, Field } from "./components/Input";
-export type { InputProps, SelectProps, FieldProps } from "./components/Input";
+export { Button, IconButton, ButtonGroup } from "./components/Button";
+export type {
+  ButtonProps,
+  IconButtonProps,
+  ButtonGroupProps,
+  ButtonVariant,
+  ButtonSize,
+  ButtonTone,
+} from "./components/Button";
+export { Input, Textarea, Select, Field, Search } from "./components/Input";
+export type { InputProps, SelectProps, FieldProps, SearchProps } from "./components/Input";
 export { Badge, Tag, StatusBadge } from "./components/Badge";
 export type { BadgeProps, TagProps, StatusBadgeProps, Tone } from "./components/Badge";
 export { Surface, Card, Stack, Row, Divider } from "./components/Layout";
@@ -77,6 +84,10 @@ export type {
   BreadcrumbItem,
   BreadcrumbProps,
 } from "./components/Nav";
+
+/* dropdown menu（Phase C 新增） */
+export { DropdownMenu } from "./components/DropdownMenu";
+export type { DropdownMenuProps, DropdownMenuItem } from "./components/DropdownMenu";
 
 /* liquid glass（第一梯队材质变体见各组件 material 属性；以下为 Phase B 独立组件） */
 export { GlassTabBar } from "./components/GlassTabBar";

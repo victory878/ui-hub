@@ -1,10 +1,14 @@
 import * as React from "react";
 import {
   Button,
+  ButtonGroup,
   IconButton,
   Card,
+  Checkbox,
   Field,
   Input,
+  Search,
+  Select,
   Switch,
   Slider,
   Tabs,
@@ -12,6 +16,7 @@ import {
   TabsTrigger,
   TabsContent,
   Popover,
+  DropdownMenu,
   Dialog,
   DialogTrigger,
   DialogContent,
@@ -25,6 +30,7 @@ import {
   Badge,
   Stack,
   Row,
+  useToast,
 } from "@ui-hub/ui";
 
 function Stage({ children }: { children: React.ReactNode }) {
@@ -59,18 +65,150 @@ function ButtonGlassDemo() {
           ⚙
         </IconButton>
       </Row>
+      <Row gap={10} style={{ flexWrap: "wrap" }}>
+        <ButtonGroup material="glass" aria-label="视图切换">
+          <Button size="sm" variant="soft">
+            日视图
+          </Button>
+          <Button size="sm" variant="ghost">
+            周视图
+          </Button>
+          <Button size="sm" variant="ghost">
+            月视图
+          </Button>
+        </ButtonGroup>
+        <ButtonGroup material="glass" orientation="vertical" aria-label="排序">
+          <Button size="sm" variant="ghost">
+            按时间
+          </Button>
+          <Button size="sm" variant="ghost">
+            按姓名
+          </Button>
+        </ButtonGroup>
+      </Row>
     </Stage>
   );
 }
 
 function InputGlassDemo() {
+  const [q, setQ] = React.useState("张同学");
   return (
     <Stage>
-      <div style={{ maxWidth: 320, width: "100%" }}>
+      <Stack gap={3} style={{ maxWidth: 320, width: "100%" }}>
         <Field label="检索学员" hint="无 WebGL2 时自动退回 CSS 毛玻璃，不报错">
           <Input material="glass" placeholder="输入姓名 / 学号" defaultValue="七年级 3 班" />
         </Field>
+        <Field label="搜索（Search 承载在 Input 体系上）">
+          <Search material="glass" value={q} onChange={(e) => setQ(e.target.value)} placeholder="姓名 / 学号 / 班级" />
+        </Field>
+      </Stack>
+    </Stage>
+  );
+}
+
+function CheckboxGlassDemo() {
+  const [checked, setChecked] = React.useState(true);
+  return (
+    <Stage>
+      <Stack gap={3}>
+        <Checkbox material="glass" label="推送课堂提醒" checked={checked} onCheckedChange={setChecked} />
+        <Checkbox material="glass" label="同时抄送家长" defaultChecked />
+        <Checkbox material="glass" label="部分选中（indeterminate）" indeterminate />
+        <Checkbox material="glass" label="禁用态" disabled />
+      </Stack>
+    </Stage>
+  );
+}
+
+function SelectGlassDemo() {
+  return (
+    <Stage>
+      <div style={{ maxWidth: 320, width: "100%" }}>
+        <Field label="所属班级">
+          <Select
+            material="glass"
+            defaultValue="g7c3"
+            options={[
+              { value: "g7c3", label: "七年级 3 班" },
+              { value: "g7c5", label: "七年级 5 班" },
+              { value: "g8c1", label: "八年级 1 班" },
+            ]}
+          />
+        </Field>
       </div>
+    </Stage>
+  );
+}
+
+function ToastGlassDemo() {
+  const { toast } = useToast();
+  return (
+    <Stage>
+      <Row gap={8} style={{ flexWrap: "wrap" }}>
+        <Button
+          material="glass"
+          onClick={() =>
+            toast({ message: "已保存", description: "学生档案已更新", tone: "success", material: "glass" })
+          }
+        >
+          保存成功提示
+        </Button>
+        <Button
+          material="glass"
+          tone="brand"
+          onClick={() =>
+            toast({ message: "已同步到课表", description: "本周 3 节课时已生效", tone: "info", material: "glass" })
+          }
+        >
+          同步提示
+        </Button>
+        <Button
+          material="glass"
+          tone="danger"
+          onClick={() =>
+            toast({ message: "同步失败", tone: "danger", material: "glass", action: { label: "重试", onClick: () => undefined } })
+          }
+        >
+          失败提示
+        </Button>
+      </Row>
+    </Stage>
+  );
+}
+
+function DropdownGlassDemo() {
+  const [selected, setSelected] = React.useState<string | null>("assign");
+  const [showArchived, setShowArchived] = React.useState(false);
+  return (
+    <Stage>
+      <Row gap={10} style={{ flexWrap: "wrap", alignItems: "center" }}>
+        <DropdownMenu
+          material="glass"
+          ariaLabel="学员操作"
+          trigger={<Button material="glass">学员操作 ▾</Button>}
+          onSelect={(id) => setSelected(id)}
+          items={[
+            { id: "assign", label: "分配班级", icon: "▤", shortcut: "⌘1" },
+            { id: "plan", label: "生成讲义", icon: "✎", shortcut: "⌘2" },
+            { id: "archive", label: "移到归档", icon: "▣", separatorBefore: true, danger: true },
+          ]}
+        />
+        <DropdownMenu
+          material="glass"
+          ariaLabel="筛选"
+          align="end"
+          closeOnSelect={false}
+          trigger={<Button material="glass" variant="outline">筛选 ▾</Button>}
+          items={[
+            { id: "archived", label: "显示已归档", checked: showArchived },
+            { id: "active", label: "仅在读", checked: !showArchived },
+          ]}
+          onSelect={(id) => setShowArchived(id === "archived")}
+        />
+        <span style={{ color: "var(--uh-fg-muted)", fontSize: "var(--uh-text-xs)" }}>
+          最近选择：{selected ?? "—"}；归档：{showArchived ? "显示" : "隐藏"}
+        </span>
+      </Row>
     </Stage>
   );
 }
@@ -249,6 +387,10 @@ function GlassActionDemo() {
 const glassDemos: Record<string, () => React.ReactNode> = {
   button: ButtonGlassDemo,
   input: InputGlassDemo,
+  checkbox: CheckboxGlassDemo,
+  select: SelectGlassDemo,
+  toast: ToastGlassDemo,
+  "dropdown-menu": DropdownGlassDemo,
   switch: SwitchGlassDemo,
   slider: SliderGlassDemo,
   tabs: TabsGlassDemo,

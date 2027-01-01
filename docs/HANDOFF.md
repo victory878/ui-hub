@@ -8,6 +8,7 @@
 > 2027-01-01 液态玻璃 Phase A（tokens 底座）：按需求确认官转派落 `docs/design/12-liquid-glass.md`；`tokens.json` 加 8 个 `glass.*` semantic 键 + 六主题覆盖；四个 check 脚本已写（`pnpm check`，详见 §1.5）。
 > 2027-01-01 nb master 按序拍板三项：① Phase A token 底座先提交推送（`fe8385b`）；② 建 `NOTICE` 与 `third_party/liquid-glass/LICENSE`（MIT 原文）；③ Phase A 剩余 core + 调试台。②③ 与本轮 core 一起提交（详见 §1.6）。
 > 2027-01-01 nb master 拍板 Phase B 确认卡（REQ-20270101-01 v2 CONFIRMED，`.agents/memory/reports/REQ-20270101-01-phase-b-glass.md`）：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件全部落地（**60/60 beta**，详见 §1.7）。**Phase B 完成后不自动 deploy / 不推 gh-pages，等 nb master 点名。**
+> 2027-01-02 nb master 拍板 Phase C 确认卡（REQ-20270101-02 v2 CONFIRMED，`.agents/memory/reports/REQ-20270101-02-phase-c-glass.md`，口径 1B + 2A）：`glass.brand` 第 9 键（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu）→ **61/61 beta**（详见 §1.8）。Phase C 完成后执行 `pnpm deploy:pages` 并线上验收。
 
 ---
 
@@ -21,7 +22,7 @@
 | 规划线（先读） | `PROJECT_PLAN.md` |
 | 项目约定 | `AGENTS.md` / `TEAM.md` |
 | 设计文档 | `docs/design/00-charter.md` … `10-style-references.md` |
-| 组件注册表 | `registry/components.json`（57 条） |
+| 组件注册表 | `registry/components.json`（61 条，全 beta） |
 | 令牌真相源 | `packages/tokens/tokens.json` |
 | 文档站导航 | `apps/docs/src/ia.json` |
 | 全局规则 | `C:\Users\ASUS\.agents\AGENTS.md` |
@@ -133,6 +134,16 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **对比度（WCAG，按主题 glass tint 叠 bg.canvas 实算）**：`fg` 13.10–16.67（最低 nocturne 13.10）；`fg-muted` 6.00–7.10；`brand` 3.85（lumen）– 6.30（caliber）——lumen/console 的 brand 文本在玻璃面上低于 4.5，Phase C 需要调 brand 或玻璃上 brand 文本走深一档色。
 - **提交**：见本文件更新注记 / `git log`（Phase B 一次 commit，push 到 `master`，**未 deploy**）。
 
+### 1.8 液态玻璃 Phase C（`glass.brand` 1B + 第二梯队 6 个，2027-01-02）
+- **范围（确认卡 REQ-20270101-02 v2，口径 1B + 2A）**：① 新增 `glass.brand` → `--uh-glass-brand` 第 9 个 glass semantic 并进 `themeContract`，六主题逐主题覆盖（只调明度不换色相），玻璃表层（`bg.canvas` + `glass.tint` 合成背景）对比度 ≥ 4.5:1；lumen / console 原 `brand` 不动，非玻璃仍用 `--uh-brand`，组件内不按主题分支。② 第二梯队 6 个：`Checkbox` / `Select` / `Search`（承载在 `Input.tsx`）/ `Toast` / `ButtonGroup`（承载在 `Button.tsx`）加 `material="glass"`；新增 `DropdownMenu`。**不做** DateReel / sweepPage / Accordion 深嵌套 / Badge 折射 / mtc / `@ui-sdk/*` / tailwind / 不改 core 接口。
+- **tokens**：`glass.brand` 默认 `#2563eb`；主题覆盖 default `#2563eb` / lumen `#0d7f6d`（4.70）/ caliber `#1d4ed8`（6.30）/ console `#1465e2`（4.70）/ editorial `#b45309`（4.73）/ nocturne `#5b8def`（4.79）；`pnpm tokens` → `106 primitive + 86 semantic, 6 theme blocks, 3 density blocks`。
+- **校验**：`check-tokens` 锁九键 + 六主题 ≥4.5:1 对比度 + 玻璃 CSS 禁裸 `--uh-brand` + 非玻璃 CSS 禁引用 `--uh-glass-*` + TSX 禁按 `data-uh-theme` 条件分支；`check-themes` 断言每主题 `glass.brand` 值与 default 只可覆盖 `glass.brand`；`check-registry` 组件数 61 + `phaseC` 断言（brand 键、css 文件、`tier2` 均含 materials glass、`dropdown-menu` 为 beta 且 source 在 `components/`）+ search/buttonGroup host 校验。
+- **第二梯队实现**：`Checkbox`（indicator 接 `useGlassMaterial({radius:8})`，checked/indeterminate 填 `--uh-glass-brand`）、`Select`（css-only，`surface:false`）、`Search`（`Input.tsx` 新增，wrap `.uh-search` + `.uh-search__icon` + `Input` + `.uh-search__clear`，受控/非受控均有值态）、`Toast`（`ToastInput/ToastItem/ToastProvider` 可带 `material`，`ToastRow` 用 `useGlassMaterial({radius:14})`）、`ButtonGroup`（`Button.tsx` 新增 + context，子 `Button` 未显式传 `material` 时继承组材质）、`DropdownMenu`（`packages/ui/src/components/DropdownMenu.tsx`：`items[{id,label,icon,shortcut,disabled,danger,checked,separatorBefore}]`、`trigger`、`open/defaultOpen/onOpenChange`、`onSelect`、`align start|end`、`material`、`ariaLabel`、`closeOnSelect`；`role=menu/menuitem/menuitemcheckbox`、ArrowUp/Down 循环 / Home / End / Esc / 外点关闭、fixed 定位 + 视口夹紧、翻转到触发器上方）。
+- **样式**：`packages/ui/src/ui-glass.css` 追加 Phase C 段（checkbox / select / search / toast / dropdown 的玻璃表面与状态，reduced-transparency / forced-colors 兜底同步加选择器），品牌相关规则由 `--uh-brand` 全部改 `--uh-glass-brand`（Tabs active 文字 + 2px 指示块、tab-bar 选中、slide 确认态/填充/thumb、actions brand、slider/checkbox/switch checked）；`ui-ext.css` 追加 `.uh-btn-group*` / `.uh-search*` / `.uh-dropdown-menu*` 基础类。
+- **docs / registry**：`demos-glass.tsx` 新增 checkbox / select / toast / dropdown-menu demo（button demo 加 ButtonGroup、input demo 加 Search）；`ia.json` navigation 组加 `dropdown-menu`（zh 下拉菜单）；`registry` 61 条（`version 0.4.0`，`materials:["solid","glass"]` 加在 checkbox/select/toast/dropdown-menu/button 等，`materialContract.glass.tokens` 加 `glass.brand`、`tier2` 改 `checkbox/select/input/toast/button/dropdown-menu`、新增 `phaseC`）。
+- **实测（2027-01-02，本机）**：`pnpm check` 四项 OK（86 semantic 含 9 glass / themeContract 86 / 6 份 CSS 零硬编码 · 6 主题覆盖 · 46 文件 109 依赖 / 61 组件 beta 61，ia 61 slug 对齐）；`pnpm typecheck` 0 error；`pnpm build` → 106 primitive + 86 semantic，135 modules，css 109.57kB（gzip 15.38）/ js 462.71kB（gzip 139.28）；`pnpm check:docs` → `checked 69 routes (registry 61 components), 0 failed`；`git push` + `pnpm deploy:pages` 后线上验收（见更新日志 / 交付汇报）。
+- **CDP 探针（临时，已删）**：checkbox 玻璃材质 8 处、checked indicator 背景 lumen `rgb(13,127,109)`、切 console 后 `rgb(20,101,226)`（等过渡结束再读）；select / toast / dropdown 菜单 `data-material="glass"` 且走 `css`（无 WebGL2 的 headless 环境）；Search 清除按钮出现并清空；ButtonGroup 3 个玻璃按钮；DropdownMenu 打开后菜单在视口内、焦点进菜单首项、ArrowDown→plan、End→archive、Esc 关闭回 `aria-expanded=false`；`#/verify` 61 个 demo、38 个 `.uh-glass`、canvas 仅 2 个；reduced-motion 下 38 个玻璃面全 `css`、0 canvas；异常 0。
+
 ---
 
 ## 2. 怎么跑（环境与命令）
@@ -176,6 +187,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [x] **液态玻璃 Phase A 剩余（2027-01-01 已写）**：`packages/core/src/{spring.ts,glass.ts,glass-renderer.ts,glass.css}`、`apps/docs/src/GlassLab.tsx`（`#/glass` 调试台）；后续 Phase B（第一梯队 8 个 `material="glass"` 变体）与 Phase C（第二梯队 + 压测）仍待拍板。
 - [x] **液态玻璃 Phase B（2027-01-01 完成，§1.7）**：8 个 `material="glass"` 变体 + 3 个独立玻璃组件、`ui-glass.css`、`demos-glass.tsx`、registry 60 全 beta；`pnpm check/typecheck/build/check:docs` 全过。**未 deploy**（按确认卡等 nb master 点名）。
 - [x] **MIT 署名**：根 `NOTICE` 与 `third_party/liquid-glass/LICENSE`（上游原文，1080B）已建；任何引入上游代码/素材前先确认两文件在库。
+- [x] **液态玻璃 Phase C（2027-01-02 完成，§1.8）**：`glass.brand` 第 9 键（六主题覆写，玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup / 新 DropdownMenu），registry 61/61 beta；`pnpm check/typecheck/build/check:docs` 全过（69 路由 0 失败）；已按确认卡 commit/push + `pnpm deploy:pages`。
+- [ ] **液态玻璃 Phase C 之后**：低端机（deviceMemory 4 / 2 核）与长列表压测；范围变化先出确认卡。
 
 ### P1（Phase 3：mtc 试点）
 - [ ] 按 `08-migration-mtc.md` 走：**M0 基线** → **M1 接入不替换**（mtc 装 `@ui-hub/ui`，两套并存）→ **M2 切片替换**（先 `app-admin/src/admin/sandbox/`：`SandboxPage.tsx` + `SidebarEditor` + `PreviewShell` + `PermissionPreview` + `MockApiPanel`；再 workbench 页群）→ **M3 其余 admin 27 个 tsx 铺开** → **M4 删旧**（`app-frontend/src/components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线，打 tag `pre-uihub-delete`）。
@@ -188,7 +201,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [x] 仓库已提交推送：`master` 到 `fe8385b`（Phase A 底座）后又提交了 Phase A core + 署名（见 §1.6 与 git log）；线上站点未同步本次刷新（要上线跑 `pnpm deploy:pages`）。
+- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B，未部署）→ Phase C 提交（见 git log）；`gh-pages` 随 Phase C 收尾重发，线上为最新。
 - [x] `README.md` 已补（根执行说明）。
 - [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 
@@ -215,14 +228,18 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 17. **玻璃变体需要 ref 的组件必须 forwardRef**：`Card`/`Surface` 原先不是 forwardRef，Phase B 已改；加新组件带 `material` 时记得传 `composeRefs`。
 18. **媒体兜底选择器特异性**：`ui-glass.css` 末尾的 `@media (prefers-reduced-transparency)` / `(forced-colors)` 规则必须带 `[data-material="glass"]`，否则被前面的 `.uh-glass.uh-btn[data-material="glass"]`（0,3,0）压掉，降级不生效（实测曾复现：背景仍是玻璃 tint）。新加玻璃组件时同选择器两边一起补。
 19. **`--uh-glass` 核心层 z-index**：canvas 是 `z-index:-2`、`::before` 高光是 `z-index:-1`，依赖 `.uh-glass { isolation:isolate }` 把负层级压在组件背景之上、子内容之下；不要再给 `.uh-glass > *` 统一设 `position:relative`（会破坏内部绝对定位子元素）。
-20. **玻璃上的 brand 文本对比度**：lumen 下 `--uh-brand` 叠玻璃底只有 3.85:1（console 4.13），低于 4.5；Phase C 要么把玻璃上的 brand 文本改用 `--uh-brand` 的深一档，要么按主题覆盖 `brand` 在玻璃表层的色。`fg` / `fg-muted` 均达标（最低 13.10 / 6.00）。
+20. **玻璃上的 brand 文本对比度（Phase C 已解决）**：lumen 原 `--uh-brand` 叠玻璃底只有 3.85:1（console 4.13）→ 新增 `glass.brand`（`--uh-glass-brand`）第 9 键，六主题逐主题覆写（lumen `#0d7f6d` 4.70 / caliber `#1d4ed8` 6.30 / console `#1465e2` 4.70 / editorial `#b45309` 4.73 / nocturne `#5b8def` 4.79 / default `#2563eb` 4.98），非玻璃仍用 `--uh-brand`；`check-tokens` 已锁 ≥4.5:1，玻璃 CSS 不许出现裸 `var(--uh-brand)`，非玻璃 CSS 不许引用 `--uh-glass-*`，组件里不许按主题写分支。
+21. **读 computed 样式前要等过渡**：`.uh-glass` 有 120ms 背景过渡，切换 `data-uh-theme` 后立刻 `getComputedStyle` 读到的是过渡起始值；CDP 探针/验收至少 `sleep(300+)` 再读（Phase C 探针曾因此误判 console 下 checkbox 颜色未变）。
+22. **DropdownMenu 的 fixed 定位与视口夹紧**：菜单用 `useLayoutEffect` 读触发器 `getBoundingClientRect()` 与菜单自身尺寸，`align="end"` 右对齐、左右各留 8px、下方放不下且上方放得下时翻到上方，并在 `resize` / `scroll`（capture）重算；新增浮层组件照此办理，别只靠 `top: rect.bottom`。
+23. **Checkbox / Select 与 `surface:false`**：`input`/`select` 是 void 元素不能塞 canvas，玻璃走纯 CSS（`useGlassMaterial({ surface: false })` → `data-glass-mode="css"`）；`Search` 的玻璃在 wrapper 上，玻璃勾选态用 `--uh-glass-brand`。
+24. **测试复跑需要重开 headless Chrome**：`check-docs` 与探针会起独立 user-data-dir 的 headless Chrome，端口随机（9300+），跑完需等其 exit；远程验收走 `CHROME_PROXY=http://127.0.0.1:11080`。
 
 ---
 
 ## 6. 下一步建议（给接手的人）
 
 1. **先跑一遍验证**（`pnpm install && pnpm check && pnpm typecheck && pnpm build`，再 `pnpm dev` 开 http://localhost:5175）确认现状。
-2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）与 Phase B（§1.7）已完成，60/60 beta。下一步 **Phase C**：第二梯队组件（checkbox / select / badge / toast / button 的其余变体）+ 低端机/长列表压测 + 玻璃上 brand 对比度修正（§5.20）；范围变化先出确认卡。线上站点仍是 Phase A 版本，**部署等 nb master 点名** `pnpm deploy:pages`。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
+2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）已完成，61/61 beta，线上已同步（`pnpm deploy:pages` 后验收 69 路由 0 失败）；剩余只有低端机/长列表压测与 Phase 3 迁移。范围变化先出确认卡；`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
 3. **`_inventory-mtc.json` 仍未产出**（B 套 29 个 `Mtc*` 逐组件 props），是 Phase 3 迁移的硬前置。
 4. 做 mtc 替换时严格按 `08-migration-mtc.md` 的 M0→M4，**先切片（sandbox 页群）再铺开**，每步留对照证据；不要一次全量替换。
 5. commit/push 与 `pnpm deploy:pages` 必须等 nb master 拍板。
@@ -245,7 +262,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - `packages/core/src/{cn.ts,Slot.tsx,useControllableState.ts,spring.ts,glass.ts,glass-renderer.ts,glass.css,index.ts}` · `packages/core/package.json`
 
 **ui**
-- `packages/ui/src/index.ts` · `packages/ui/src/{ui.css,ui-ext.css,ui-glass.css}` · `packages/ui/src/components/{Button.tsx,Input.tsx,Badge.tsx,Layout.tsx,Feedback.tsx,Dialog.tsx,FormControl.tsx,Avatar.tsx,Overlay.tsx,Toast.tsx,Command.tsx,Data.tsx,Nav.tsx,glass-material.ts,GlassTabBar.tsx,GlassSlideToConfirm.tsx,GlassActionButton.tsx}` · `packages/ui/package.json`
+- `packages/ui/src/index.ts` · `packages/ui/src/{ui.css,ui-ext.css,ui-glass.css}` · `packages/ui/src/components/{Button.tsx,Input.tsx,Badge.tsx,Layout.tsx,Feedback.tsx,Dialog.tsx,FormControl.tsx,Avatar.tsx,Overlay.tsx,Toast.tsx,Command.tsx,Data.tsx,Nav.tsx,DropdownMenu.tsx,glass-material.ts,GlassTabBar.tsx,GlassSlideToConfirm.tsx,GlassActionButton.tsx}` · `packages/ui/package.json`
 
 **patterns**
 - `packages/patterns/src/{index.tsx,patterns.css,patterns-ext.css,shell.tsx,metrics.tsx,states.tsx}` · `packages/patterns/package.json`
@@ -257,7 +274,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）· `scripts/check-tokens.mjs` · `scripts/check-themes.mjs` · `scripts/check-layers.mjs` · `scripts/check-registry.mjs`（`pnpm check`）
 
 **注册表**
-- `registry/components.json`（60 条，全 beta；含 `materialContract.glass` Phase A + Phase B）
+- `registry/components.json`（61 条，全 beta；含 `materialContract.glass` Phase A + Phase B + Phase C）
 
 **被迁移对象（只读，Phase 3 才动）**
 - `C:\coding\AAA_Project\math-teacher-clean\app-frontend\src\components\ui\`
@@ -280,4 +297,4 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - 用户「可以，然后补吧，顺便把动效也融入进来」→ 补齐 33 个 draft 组件（57/57 beta）+ 动效 token/样式/文档 + `check-docs.mjs`，上云验收 64 路由 0 失败。
 - 抖音液态玻璃研究落 `12-liquid-glass.md`；nb master 按序拍板三项 → Phase A tokens（`fe8385b`）→ core + 调试台 + MIT 署名（`0617e40`），上云 65 路由 0 失败。
 - nb master 对 Phase B 确认卡（REQ-20270101-01 v2）回「可以」→ 第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件，60/60 beta；`pnpm check/typecheck/build/check:docs` 全过（68 路由 0 失败）；按确认卡**不自动 deploy**，线上仍是 Phase A 版本。
-- 本任务：交接。
+- nb master 对 Phase C 确认卡（REQ-20270101-02 v2，口径「2再1」）放行 → `glass.brand` 第 9 键 + 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup + 新 DropdownMenu），61/61 beta；`pnpm check/typecheck/build/check:docs` 全过（69 路由 0 失败）；按确认卡 commit/push 后 `pnpm deploy:pages` 上云并线上复验（见更新注记）。

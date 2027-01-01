@@ -1,6 +1,6 @@
 {
-  "version": "0.3.0",
-  "updatedAt": "2027-01-01",
+  "version": "0.4.0",
+  "updatedAt": "2027-01-02",
   "scheme": "id=目录名=demo路由段；zh 为唯一首选中文名；zhAliases 仅进搜索",
   "materialContract": {
     "glass": {
@@ -8,6 +8,7 @@
       "upstream": "bilalgursen/liquid-glass (MIT)",
       "tokens": [
         "glass.tint",
+        "glass.brand",
         "glass.frost",
         "glass.edge",
         "glass.refraction",
@@ -47,9 +48,9 @@
         "checkbox",
         "select",
         "input",
-        "badge",
         "toast",
-        "button"
+        "button",
+        "dropdown-menu"
       ],
       "plannedNew": [
         "glass-tab-bar",
@@ -104,6 +105,22 @@
           "glass-action-button"
         ],
         "docs": "docs/design/12-liquid-glass.md"
+      },
+      "phaseC": {
+        "status": "done",
+        "brand": "glass.brand",
+        "brandToken": "--uh-glass-brand",
+        "brandScope": "玻璃上的 brand 文字/图标、Tabs active 文本与指示块、GlassSlideToConfirm 确认态、brand 进度/填充条、GlassTabBar 选中态；非玻璃组件仍用 --uh-brand",
+        "minContrast": 4.5,
+        "surfaceFormula": "bg.canvas + glass.tint 合成背景上实测",
+        "hosts": {
+          "search": "input",
+          "buttonGroup": "button"
+        },
+        "newComponents": [
+          "dropdown-menu"
+        ],
+        "css": "packages/ui/src/ui-glass.css"
       }
     }
   },
@@ -260,6 +277,10 @@
       ],
       "source": "packages/ui/src/components/Input.tsx",
       "demo": "/components/select",
+      "materials": [
+        "solid",
+        "glass"
+      ],
       "replaces": [
         "mtc:app-frontend/src/components/ui/select.tsx",
         "mtc:app-frontend/src/mtc-design-system/MtcSelect.tsx"
@@ -289,6 +310,10 @@
       ],
       "source": "packages/ui/src/components/FormControl.tsx",
       "demo": "/components/checkbox",
+      "materials": [
+        "solid",
+        "glass"
+      ],
       "replaces": [
         "mtc:app-frontend/src/components/ui/checkbox.tsx"
       ],
@@ -1053,6 +1078,10 @@
       ],
       "source": "packages/ui/src/components/Toast.tsx",
       "demo": "/components/toast",
+      "materials": [
+        "solid",
+        "glass"
+      ],
       "replaces": [
         "mtc:app-frontend/src/components/ui/sonner.tsx"
       ],
@@ -1658,6 +1687,42 @@
         "玻璃动作按钮",
         "玻璃悬浮按钮",
         "GlassActionButton"
+      ],
+      "usedBy": [],
+      "owner": "ui-hub"
+    },
+    {
+      "id": "dropdown-menu",
+      "name": "DropdownMenu",
+      "zh": "下拉菜单",
+      "layer": "ui",
+      "status": "beta",
+      "materials": [
+        "solid",
+        "glass"
+      ],
+      "tones": [],
+      "sizes": [],
+      "parts": [
+        "root",
+        "trigger",
+        "menu",
+        "item",
+        "check",
+        "icon",
+        "label",
+        "shortcut",
+        "separator"
+      ],
+      "source": "packages/ui/src/components/DropdownMenu.tsx",
+      "demo": "/components/dropdown-menu",
+      "replaces": [],
+      "zhAliases": [
+        "下拉",
+        "菜单",
+        "上下文菜单",
+        "DropdownMenu",
+        "dropdown"
       ],
       "usedBy": [],
       "owner": "ui-hub"

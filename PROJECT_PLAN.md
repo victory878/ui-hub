@@ -30,11 +30,17 @@
   - `apps/docs/`：Vite React 站（端口 5175）——hash 路由 `#/`、`#/themes`（6 参照并排）、`#/tokens`、`#/lexicon`、`#/migrate`、`#/components/<slug>`（demo + props 表 + 源码路径）；顶栏主题/密度切换、侧栏来自 `ia.json`、标注模式 `?inspect=1`。21 个已实现组件有 demo。
   - `registry/components.json`：24 个组件标 beta 并指向源文件，其余 33 个 draft；`docs/design/10-style-references.md` 风格参照库（6 参照对比 + 找新参考流程 + 外部参照源）。
   - 验证：`pnpm install` ✔；`pnpm typecheck` ✔（0 error）；`pnpm build` ✔（vite 110 modules / css 24.77kB / js 337.34kB）。
+- 2027-01-01：**上云（GitHub Pages）**：
+  - GitHub 仓库 `victory878/ui-hub`（public）已建并推送 `master`（首提交 `66e4ba6`，52 文件）。
+  - 站点：<https://victory878.github.io/ui-hub/>，由 `gh-pages` 分支（根目录 = `apps/docs/dist`）发布；Pages 源已切为 legacy + gh-pages。
+  - 发布脚本 `scripts/deploy-pages.mjs`（`pnpm deploy:pages`）：构建 → 用临时 index 把 dist 写成单提交 → 强推 `gh-pages`。不用 GitHub Actions（gh CLI token 无 `workflow` scope）。
+  - `apps/docs/vite.config.ts` 加 `base: "./"` 适配子路径；新增 `README.md`。
+  - 验证：`https://victory878.github.io/ui-hub/` HTTP 200；`./assets/index-DJglKHFe.js`（337341B）与 `./assets/index-CmqmrE_u.css`（24770B）均 200；无头 Chrome 打开 `#/themes` 命中 lumen/caliber/console/editorial/nocturne 与 `data-slot="button"`。
 
 ## 进行中
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
 - 等待 nb master 回答：先看 `#/themes` 6 套参照拍方向，还是直接把组件从 24 补到 57。
-- Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；`check-tokens` / `check-layers` / `check-registry` / `check-themes` 四个脚本未写；仓库 0 commit、无 `README.md`；docs 站只做过 preview + 无头 dump，没做 dev 长跑目检。
+- Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；`check-tokens` / `check-layers` / `check-registry` / `check-themes` 四个脚本未写；docs 站只做过 preview + 无头 dump，没做 dev 长跑目检。（已补 `README.md`、首次提交与上云，见上。）
 
 ## 下一步
 - Phase 2 剩余组件（dialog 家族之外的 overlay：drawer/toast/tooltip/popover；data：pagination/stat-card……）按 registry 顺序补齐，组件数 24 → 57。
@@ -70,3 +76,4 @@
 - 2027-01-01 改用网页版 Gemini 任务书 `docs/design/_web-brief.md`；用户改口「你直接去帮我做」后，本会话直接产出 Phase 1 全包（10 md + 3 JSON）并校验通过。
 - 2027-01-01 nb master「按推荐来」：建 pnpm 工作区 + tokens 生成器 + core/ui/patterns 首版 + Vite 文档站；主题扩 6 套参照并写 `10-style-references.md`；typecheck/build 通过。
 - 2027-01-01 nb master 指示后续工作全部落在 ui-hub 工作区；写 `docs/HANDOFF.md` 并同步本文件；已扫描 agent-fusion，无 ui-hub 残留草稿需搬迁（零搬迁）。
+- 2027-01-01 nb master 指示上云：建 GitHub public 仓库 `victory878/ui-hub`、推送 `master`、发布 `gh-pages`、Pages 上线 <https://victory878.github.io/ui-hub/>；补 `README.md`、`scripts/deploy-pages.mjs`、`base: "./"`；交接子 agent `1f507fe0-…` 已归档。

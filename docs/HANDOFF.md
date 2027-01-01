@@ -3,6 +3,7 @@
 > 更新：2027-01-01 · 交接人：lead（Paseo 工作区「前端总站 ui-hub」，wks_66b12ee6fe25f276 / 项目 prj_ad296fdac94303ed；该 agent 即将归档）
 > 本文自包含：新接手的人只读这一个文件 + `PROJECT_PLAN.md`，就知道做到哪、怎么跑、还剩什么。
 > 不写任何 secrets / token / 凭据。本仓库没有这些。
+> 2027-01-01 接手更新：仓库已首次提交并推送 GitHub `victory878/ui-hub`（public）；文档站已上线 <https://victory878.github.io/ui-hub/>（`gh-pages` 分支，改完跑 `pnpm deploy:pages` 重发；`apps/docs/vite.config.ts` 已是 `base: "./"`）；根目录已补 `README.md`。原「0 commit、无 README」两条已过期。
 
 ---
 

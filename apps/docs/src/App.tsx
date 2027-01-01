@@ -3,7 +3,7 @@ import ia from "./ia.json";
 import registry from "../../../registry/components.json";
 import tokens from "../../../packages/tokens/tokens.json";
 import demos from "./demos";
-import { Badge, Button, Card, Input, Row, Stack, StatusBadge } from "@ui-hub/ui";
+import { Badge, Button, Card, Input, Progress, Row, Skeleton, Spinner, Stack, StatusBadge } from "@ui-hub/ui";
 
 type Comp = {
   id: string; name: string; zh: string; layer: string; status: string;
@@ -22,7 +22,11 @@ type Route =
   | { kind: "tokens" }
   | { kind: "lexicon" }
   | { kind: "migrate" }
+  | { kind: "motion" }
+  | { kind: "verify" }
   | { kind: "component"; slug: string };
+
+const implementedCount = comps.filter((c) => !!demos[c.id]).length;
 
 function parseRoute(hash: string): Route {
   const h = hash.replace(/^#\/?/, "");
@@ -31,6 +35,8 @@ function parseRoute(hash: string): Route {
   if (h === "tokens") return { kind: "tokens" };
   if (h === "lexicon") return { kind: "lexicon" };
   if (h === "migrate") return { kind: "migrate" };
+  if (h === "motion") return { kind: "motion" };
+  if (h === "verify") return { kind: "verify" };
   const m = h.match(/^components\/(.+)$/);
   if (m) return { kind: "component", slug: m[1] };
   return { kind: "home" };
@@ -40,6 +46,7 @@ const EXTRA = [
   { slug: "", zh: "总览", path: "#/" },
   { slug: "themes", zh: "主题 · 风格参照", path: "#/themes" },
   { slug: "tokens", zh: "令牌", path: "#/tokens" },
+  { slug: "motion", zh: "动效 · Motion", path: "#/motion" },
   { slug: "lexicon", zh: "命名语言", path: "#/lexicon" },
   { slug: "migrate", zh: "迁移映射", path: "#/migrate" },
 ];
@@ -188,6 +195,8 @@ export function App() {
           {route.kind === "tokens" && <Tokens />}
           {route.kind === "lexicon" && <Lexicon />}
           {route.kind === "migrate" && <Migrate />}
+          {route.kind === "motion" && <Motion />}
+          {route.kind === "verify" && <Verify />}
           {route.kind === "component" && <ComponentPage slug={route.slug} />}
         </div>
       </main>
@@ -199,11 +208,37 @@ export function App() {
 
 function itemsIncludes(arr: string[], x: string) { return arr.includes(x); }
 
+class DemoBoundary extends React.Component<{ name: string; children: React.ReactNode }, { err: string | null }> {
+  state: { err: string | null } = { err: null };
+  static getDerivedStateFromError(e: unknown) { return { err: String((e as Error)?.message ?? e) }; }
+  render() {
+    if (this.state.err) return <div data-demo-fail={this.props.name}>{this.state.err}</div>;
+    return this.props.children;
+  }
+}
+
+/** 自动化验收入口：#/verify 一次性渲染全部组件 demo；scripts/check-docs.mjs 读 data 属性判定。 */
+function Verify() {
+  const missing = comps.filter((c) => !demos[c.id]).map((c) => c.id);
+  return (
+    <div id="verify-results" data-total={comps.length} data-missing={missing.length ? missing.join(",") : "none"}>
+      {comps.map((c) => {
+        const demo = demos[c.id];
+        return (
+          <div key={c.id} className="docs-demo" data-verify-id={c.id}>
+            <DemoBoundary name={c.id}>{demo ? demo() : <span data-demo-missing={c.id} />}</DemoBoundary>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function Home() {
   return (
     <>
       <h1 className="docs-h1">ui-hub · 跨项目前端总站</h1>
-      <p className="docs-sub">组件规则先定好，各项目用 theme 变形。左侧 57 个条目里当前 24 个已实现（beta），其余为草稿。</p>
+      <p className="docs-sub">组件规则先定好，各项目用 theme 变形。左侧 {comps.length} 个条目里当前 {implementedCount} 个已实现（beta），其余为草稿。</p>
       <div className="docs-demo">
         <ThemeStrip />
       </div>
@@ -237,6 +272,54 @@ function Themes({ theme, onPick }: { theme: string; onPick: (t: string) => void 
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+function Motion() {
+  const primRaw = (tokens as unknown as { tiers?: { primitive?: { motion?: Record<string, Record<string, string>> } } }).tiers?.primitive?.motion ?? {};
+  const rows = Object.entries(primRaw).flatMap(([group, map]) =>
+    Object.entries(map || {}).map(([k, v]) => [`motion.${group}.${k}`, `--uh-motion-${group}-${k}`, String(v)] as [string, string, string])
+  );
+  const semanticMotion = Object.entries(semantic).filter(([k]) => k.startsWith("motion."));
+  return (
+    <>
+      <h1 className="docs-h1">动效 · Motion</h1>
+      <p className="docs-sub">动效是 token 不是手感：时长与缓动来自 <code>packages/tokens/tokens.json</code>，组件只引用 <code>--uh-motion-*</code>；设计说明见 <code>docs/design/11-motion.md</code>。</p>
+      <div className="docs-demo">
+        <Stack gap={3}>
+          <Row gap={3}>
+            <Spinner />
+            <Skeleton width="8rem" />
+            <Badge tone="brand">徽章</Badge>
+          </Row>
+          <Progress indeterminate label="不定进度条" />
+        </Stack>
+      </div>
+      <h2 className="docs-h2">时长与缓动（primitive，{rows.length} 个）</h2>
+      <table className="docs-table">
+        <thead><tr><th>键</th><th>CSS 变量</th><th>值</th></tr></thead>
+        <tbody>
+          {rows.map(([k, v, val]) => (
+            <tr key={k}><td>{k}</td><td><code>{v}</code></td><td><code>{val}</code></td></tr>
+          ))}
+        </tbody>
+      </table>
+      <h2 className="docs-h2">语义别名（{semanticMotion.length} 个）</h2>
+      <table className="docs-table">
+        <thead><tr><th>键</th><th>CSS 变量</th><th>默认值</th></tr></thead>
+        <tbody>
+          {semanticMotion.map(([k, v]) => (
+            <tr key={k}><td>{k}</td><td><code>--uh-{k.replace(/\./g, "-")}</code></td><td><code>{v}</code></td></tr>
+          ))}
+        </tbody>
+      </table>
+      <h2 className="docs-h2">约定</h2>
+      <ul className="docs-muted">
+        <li>进入用 fade/scale/slide，退出更快（120ms）；浮层（Popover/Tooltip/Drawer/Toast）统一走 <code>--uh-motion-fast</code> 与 <code>--uh-motion-ease-out</code>。</li>
+        <li>进度、骨架屏、Spinner 用循环动画；加载态动画在 <code>prefers-reduced-motion: reduce</code> 下只保留静态形态。</li>
+        <li>移焦、按压等交互态用 <code>--uh-motion-base</code> + <code>--uh-motion-ease</code>；不允许在组件里写死毫秒数。</li>
+      </ul>
     </>
   );
 }

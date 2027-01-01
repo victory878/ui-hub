@@ -164,7 +164,7 @@
       "name": "Checkbox",
       "zh": "复选框",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "sizes": [
         "sm",
         "md"
@@ -174,7 +174,7 @@
         "indicator",
         "label"
       ],
-      "source": "packages/ui/src/checkbox/Checkbox.tsx",
+      "source": "packages/ui/src/components/FormControl.tsx",
       "demo": "/components/checkbox",
       "replaces": [
         "mtc:app-frontend/src/components/ui/checkbox.tsx"
@@ -191,7 +191,7 @@
       "name": "Switch",
       "zh": "开关",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "sizes": [
         "sm",
         "md"
@@ -200,7 +200,7 @@
         "root",
         "thumb"
       ],
-      "source": "packages/ui/src/switch/Switch.tsx",
+      "source": "packages/ui/src/components/FormControl.tsx",
       "demo": "/components/switch",
       "replaces": [
         "mtc:app-frontend/src/components/ui/switch.tsx"
@@ -216,7 +216,7 @@
       "name": "Radio",
       "zh": "单选",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "sizes": [
         "sm",
         "md"
@@ -226,7 +226,7 @@
         "indicator",
         "label"
       ],
-      "source": "packages/ui/src/radio/Radio.tsx",
+      "source": "packages/ui/src/components/FormControl.tsx",
       "demo": "/components/radio",
       "zhAliases": [
         "单选框"
@@ -239,7 +239,7 @@
       "name": "Segmented",
       "zh": "分段控制",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "sizes": [
         "sm",
         "md"
@@ -249,7 +249,7 @@
         "item",
         "indicator"
       ],
-      "source": "packages/ui/src/segmented/Segmented.tsx",
+      "source": "packages/ui/src/components/FormControl.tsx",
       "demo": "/components/segmented",
       "zhAliases": [
         "分段",
@@ -339,7 +339,7 @@
       "name": "Avatar",
       "zh": "头像",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "sizes": [
         "sm",
         "md",
@@ -350,7 +350,7 @@
         "image",
         "fallback"
       ],
-      "source": "packages/ui/src/avatar/Avatar.tsx",
+      "source": "packages/ui/src/components/Avatar.tsx",
       "demo": "/components/avatar",
       "usedBy": [],
       "owner": "ui-hub"
@@ -384,14 +384,14 @@
       "name": "Slider",
       "zh": "滑块",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "track",
         "range",
         "thumb"
       ],
-      "source": "packages/ui/src/slider/Slider.tsx",
+      "source": "packages/ui/src/components/FormControl.tsx",
       "demo": "/components/slider",
       "replaces": [
         "mtc:app-frontend/src/components/ui/slider.tsx"
@@ -404,7 +404,7 @@
       "name": "Progress",
       "zh": "进度条",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "tones": [
         "brand",
         "success",
@@ -416,7 +416,7 @@
         "indicator",
         "label"
       ],
-      "source": "packages/ui/src/progress/Progress.tsx",
+      "source": "packages/ui/src/components/FormControl.tsx",
       "demo": "/components/progress",
       "replaces": [
         "mtc:app-frontend/src/components/ui/progress.tsx"
@@ -490,7 +490,7 @@
       "name": "Command",
       "zh": "命令面板",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "input",
@@ -499,7 +499,7 @@
         "item",
         "empty"
       ],
-      "source": "packages/ui/src/command/Command.tsx",
+      "source": "packages/ui/src/components/Command.tsx",
       "demo": "/components/command",
       "replaces": [
         "mtc:app-frontend/src/components/ui/command.tsx"
@@ -545,8 +545,8 @@
       "name": "Grid",
       "zh": "网格",
       "layer": "ui",
-      "status": "draft",
-      "source": "packages/ui/src/grid/Grid.tsx",
+      "status": "beta",
+      "source": "packages/ui/src/components/Data.tsx",
       "demo": "/components/grid",
       "zhAliases": [
         "栅格"
@@ -634,7 +634,7 @@
       "name": "Pagination",
       "zh": "分页",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "page",
@@ -642,7 +642,7 @@
         "next",
         "info"
       ],
-      "source": "packages/ui/src/pagination/Pagination.tsx",
+      "source": "packages/ui/src/components/Data.tsx",
       "demo": "/components/pagination",
       "zhAliases": [
         "页码"
@@ -655,7 +655,7 @@
       "name": "Kpi",
       "zh": "指标卡",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "label",
@@ -663,7 +663,7 @@
         "delta",
         "icon"
       ],
-      "source": "packages/patterns/src/kpi/Kpi.tsx",
+      "source": "packages/patterns/src/metrics.tsx",
       "demo": "/components/kpi",
       "replaces": [
         "mtc:app-frontend/src/mtc-design-system/MtcKpi.tsx"
@@ -680,14 +680,14 @@
       "name": "StatCard",
       "zh": "统计卡",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "label",
         "value",
         "hint"
       ],
-      "source": "packages/patterns/src/stat-card/StatCard.tsx",
+      "source": "packages/patterns/src/metrics.tsx",
       "demo": "/components/stat-card",
       "replaces": [
         "mtc:app-frontend/src/design-system/primitives/StatCard.tsx"
@@ -733,7 +733,7 @@
       "name": "ReadoutStrip",
       "zh": "读数列",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "item",
@@ -741,7 +741,7 @@
         "value",
         "delta"
       ],
-      "source": "packages/patterns/src/readout-strip/ReadoutStrip.tsx",
+      "source": "packages/patterns/src/metrics.tsx",
       "demo": "/components/readout-strip",
       "replaces": [
         "mtc:app-style patterns/readout-strip.css"
@@ -757,7 +757,7 @@
       "name": "Tree",
       "zh": "树",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "item",
@@ -765,7 +765,7 @@
         "label",
         "children"
       ],
-      "source": "packages/ui/src/tree/Tree.tsx",
+      "source": "packages/ui/src/components/Data.tsx",
       "demo": "/components/tree",
       "replaces": [
         "mtc:app-frontend/src/mtc-design-system/MtcTree.tsx"
@@ -781,14 +781,14 @@
       "name": "Timeline",
       "zh": "时间线",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "item",
         "dot",
         "content"
       ],
-      "source": "packages/ui/src/timeline/Timeline.tsx",
+      "source": "packages/ui/src/components/Data.tsx",
       "demo": "/components/timeline",
       "zhAliases": [
         "时间轴"
@@ -801,13 +801,13 @@
       "name": "SourceBadge",
       "zh": "来源徽章",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "icon",
         "label"
       ],
-      "source": "packages/ui/src/source-badge/SourceBadge.tsx",
+      "source": "packages/ui/src/components/Data.tsx",
       "demo": "/components/source-badge",
       "replaces": [
         "mtc:app-frontend/src/design-system/primitives/SourceBadge.tsx"
@@ -854,7 +854,7 @@
       "name": "ConfirmDialog",
       "zh": "确认框",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "tones": [
         "brand",
         "danger"
@@ -865,7 +865,7 @@
         "description",
         "actions"
       ],
-      "source": "packages/patterns/src/confirm-dialog/ConfirmDialog.tsx",
+      "source": "packages/patterns/src/states.tsx",
       "demo": "/components/confirm-dialog",
       "zhAliases": [
         "二次确认"
@@ -878,7 +878,7 @@
       "name": "Drawer",
       "zh": "抽屉",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "trigger",
@@ -890,7 +890,7 @@
         "footer",
         "close"
       ],
-      "source": "packages/ui/src/drawer/Drawer.tsx",
+      "source": "packages/ui/src/components/Overlay.tsx",
       "demo": "/components/drawer",
       "replaces": [
         "mtc:app-frontend/src/components/ui/sheet.tsx"
@@ -907,7 +907,7 @@
       "name": "Toast",
       "zh": "轻提示",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "tones": [
         "neutral",
         "success",
@@ -922,7 +922,7 @@
         "action",
         "close"
       ],
-      "source": "packages/ui/src/toast/Toast.tsx",
+      "source": "packages/ui/src/components/Toast.tsx",
       "demo": "/components/toast",
       "replaces": [
         "mtc:app-frontend/src/components/ui/sonner.tsx"
@@ -939,13 +939,13 @@
       "name": "Tooltip",
       "zh": "提示气泡",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "trigger",
         "content"
       ],
-      "source": "packages/ui/src/tooltip/Tooltip.tsx",
+      "source": "packages/ui/src/components/Overlay.tsx",
       "demo": "/components/tooltip",
       "replaces": [
         "mtc:app-frontend/src/mtc-design-system/MtcTooltip.tsx"
@@ -961,13 +961,13 @@
       "name": "Popover",
       "zh": "气泡卡",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "trigger",
         "content"
       ],
-      "source": "packages/ui/src/popover/Popover.tsx",
+      "source": "packages/ui/src/components/Overlay.tsx",
       "demo": "/components/popover",
       "replaces": [
         "mtc:app-frontend/src/components/ui/popover.tsx"
@@ -1041,7 +1041,7 @@
       "name": "PageState",
       "zh": "页状态",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "loading",
@@ -1049,7 +1049,7 @@
         "empty",
         "forbidden"
       ],
-      "source": "packages/patterns/src/page-state/PageState.tsx",
+      "source": "packages/patterns/src/states.tsx",
       "demo": "/components/page-state",
       "replaces": [
         "mtc:app-frontend/src/mtc-design-system/MtcPageState.tsx"
@@ -1065,14 +1065,14 @@
       "name": "Tabs",
       "zh": "标签页",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "list",
         "trigger",
         "content"
       ],
-      "source": "packages/ui/src/tabs/Tabs.tsx",
+      "source": "packages/ui/src/components/Nav.tsx",
       "demo": "/components/tabs",
       "replaces": [
         "mtc:app-frontend/src/components/ui/tabs.tsx"
@@ -1088,7 +1088,7 @@
       "name": "Sidebar",
       "zh": "侧栏",
       "layer": "layout",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "header",
@@ -1098,7 +1098,7 @@
         "footer",
         "collapse"
       ],
-      "source": "packages/patterns/src/sidebar/Sidebar.tsx",
+      "source": "packages/patterns/src/shell.tsx",
       "demo": "/components/sidebar",
       "replaces": [
         "mtc:app-admin/src/admin/layout/AdminSidebar.tsx"
@@ -1115,7 +1115,7 @@
       "name": "Topbar",
       "zh": "顶栏",
       "layer": "layout",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "title",
@@ -1123,7 +1123,7 @@
         "actions",
         "user"
       ],
-      "source": "packages/patterns/src/topbar/Topbar.tsx",
+      "source": "packages/patterns/src/shell.tsx",
       "demo": "/components/topbar",
       "replaces": [
         "mtc:app-admin/src/admin/layout/AdminTopbar.tsx"
@@ -1139,13 +1139,13 @@
       "name": "Breadcrumb",
       "zh": "面包屑",
       "layer": "ui",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "item",
         "separator"
       ],
-      "source": "packages/ui/src/breadcrumb/Breadcrumb.tsx",
+      "source": "packages/ui/src/components/Nav.tsx",
       "demo": "/components/breadcrumb",
       "zhAliases": [
         "路径导航"
@@ -1158,13 +1158,13 @@
       "name": "Toc",
       "zh": "页内目录",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "item",
         "level"
       ],
-      "source": "packages/patterns/src/toc/Toc.tsx",
+      "source": "packages/patterns/src/metrics.tsx",
       "demo": "/components/toc",
       "replaces": [
         "mtc:app-style patterns/toc.css"
@@ -1180,14 +1180,14 @@
       "name": "AppShell",
       "zh": "应用外壳",
       "layer": "layout",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "sidebar",
         "topbar",
         "content"
       ],
-      "source": "packages/patterns/src/app-shell/AppShell.tsx",
+      "source": "packages/patterns/src/shell.tsx",
       "demo": "/components/app-shell",
       "zhAliases": [
         "外壳",
@@ -1305,7 +1305,7 @@
       "name": "Detail",
       "zh": "详情栏",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "header",
@@ -1313,7 +1313,7 @@
         "footer",
         "meta"
       ],
-      "source": "packages/patterns/src/detail/Detail.tsx",
+      "source": "packages/patterns/src/states.tsx",
       "demo": "/components/detail",
       "replaces": [
         "mtc:app-style patterns/detail.css"
@@ -1329,7 +1329,7 @@
       "name": "FormShell",
       "zh": "表单壳",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "header",
@@ -1337,7 +1337,7 @@
         "footer",
         "error-summary"
       ],
-      "source": "packages/patterns/src/form-shell/FormShell.tsx",
+      "source": "packages/patterns/src/states.tsx",
       "demo": "/components/form-shell",
       "zhAliases": [
         "表单页"
@@ -1350,7 +1350,7 @@
       "name": "Queue",
       "zh": "队列页",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "header",
@@ -1359,7 +1359,7 @@
         "detail",
         "pagination"
       ],
-      "source": "packages/patterns/src/queue/Queue.tsx",
+      "source": "packages/patterns/src/states.tsx",
       "demo": "/components/queue",
       "zhAliases": [
         "列表页"
@@ -1372,7 +1372,7 @@
       "name": "WorkbenchPanel",
       "zh": "工作台面板",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "header",
@@ -1380,7 +1380,7 @@
         "footer",
         "actions"
       ],
-      "source": "packages/patterns/src/workbench-panel/WorkbenchPanel.tsx",
+      "source": "packages/patterns/src/states.tsx",
       "demo": "/components/workbench-panel",
       "replaces": [
         "mtc:app-frontend/src/design-system/primitives/WorkbenchPanel.tsx"
@@ -1396,14 +1396,14 @@
       "name": "Section",
       "zh": "分节",
       "layer": "pattern",
-      "status": "draft",
+      "status": "beta",
       "parts": [
         "root",
         "header",
         "body",
         "footer"
       ],
-      "source": "packages/patterns/src/section/Section.tsx",
+      "source": "packages/patterns/src/metrics.tsx",
       "demo": "/components/section",
       "replaces": [
         "mtc:app-frontend/src/design-system/primitives/Section.tsx"

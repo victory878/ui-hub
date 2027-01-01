@@ -1,7 +1,12 @@
 import "./patterns.css";
+import "./patterns-ext.css";
 import * as React from "react";
 import { cn, withDataAttributes } from "@ui-hub/core";
 import { Button } from "@ui-hub/ui";
+
+export * from "./shell";
+export * from "./metrics";
+export * from "./states";
 
 /* ------------------------------------------------------------------ */
 /* PageHeader                                                          */

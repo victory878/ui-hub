@@ -22,7 +22,7 @@ function flatten(obj, prefix, out = []) {
 const prim = [];
 for (const [group, val] of Object.entries(src.tiers.primitive)) {
   if (group === "font") {
-    prim.push([`--${P}-font-sans`, val.sans], [`--${P}-font-mono`, val.mono]);
+    prim.push([`--${P}-font-family-sans`, val.sans], [`--${P}-font-family-mono`, val.mono]);
     for (const [k, x] of Object.entries(val.size)) prim.push([`--${P}-font-size-${k}`, x]);
     for (const [k, x] of Object.entries(val.weight)) prim.push([`--${P}-font-weight-${k}`, x]);
     for (const [k, x] of Object.entries(val.leading)) prim.push([`--${P}-font-leading-${k}`, x]);
@@ -33,7 +33,11 @@ for (const [group, val] of Object.entries(src.tiers.primitive)) {
     for (const [k, x] of Object.entries(val.ease)) prim.push([`--${P}-motion-ease-${k}`, x]);
     continue;
   }
-  if (group === "color" || group === "space" || group === "radius" || group === "shadow" || group === "z" || group === "size") {
+  if (group === "z") {
+    flatten(val, "z-index", prim);
+    continue;
+  }
+  if (group === "color" || group === "space" || group === "radius" || group === "shadow" || group === "size") {
     flatten(val, group, prim);
   }
 }

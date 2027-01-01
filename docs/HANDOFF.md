@@ -4,6 +4,7 @@
 > 本文自包含：新接手的人只读这一个文件 + `PROJECT_PLAN.md`，就知道做到哪、怎么跑、还剩什么。
 > 不写任何 secrets / token / 凭据。本仓库没有这些。
 > 2027-01-01 接手更新：仓库已首次提交并推送 GitHub `victory878/ui-hub`（public）；文档站已上线 <https://victory878.github.io/ui-hub/>（`gh-pages` 分支，改完跑 `pnpm deploy:pages` 重发；`apps/docs/vite.config.ts` 已是 `base: "./"`）；根目录已补 `README.md`。原「0 commit、无 README」两条已过期。
+> 2027-01-01 续作：nb master 拍板主题方向并要求「把 33 个草稿组件补齐，顺便把动效也融入进来」。组件已 **57/57 beta**、动效已入 token/组件/文档（详见 §1.4）；验收脚本 `pnpm check:docs`。
 
 ---
 
@@ -61,8 +62,8 @@
 - **docs 站** `apps/docs/`：Vite React 站，端口 5175
   - hash 路由：`#/`、`#/themes`（6 参照并排）、`#/tokens`、`#/lexicon`、`#/migrate`、`#/components/<slug>`
   - 顶栏主题/密度下拉 + 组件搜索；`?inspect=1` 开标注模式（鼠标悬停看 data-slot）
-  - 21 个已实现组件有 demo（`apps/docs/src/demos.tsx`）
-- **registry**：57 条；24 个已实现组件标 `beta` 并指向真实源文件，其余 33 个 `draft`。
+  - 21 个已实现组件有 demo（`apps/docs/src/demos.tsx`；续作后 57 个，见 §1.4）
+- **registry**：57 条；续作后 57 条全 `beta`（原来 24 beta / 33 draft）。
 
 ### 1.3 验证证据（可复跑）
 ```
@@ -75,6 +76,18 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 
 ---
 
+### 1.4 组件补齐 24 → 57 全部 beta + 动效（2027-01-01 续作）
+
+- **ui 新增**：`packages/ui/src/components/FormControl.tsx`（Checkbox / Switch / RadioGroup / Radio / Segmented / Slider / Progress）、`Avatar.tsx`（Avatar / AvatarGroup）、`Overlay.tsx`（Tooltip / Popover / Drawer / usePresence）、`Toast.tsx`（ToastProvider / Toaster / useToast / ToastItem）、`Command.tsx`、`Data.tsx`（Grid / Pagination / Tree / Timeline / SourceBadge）、`Nav.tsx`（Tabs / TabsList / TabsTrigger / TabsContent / Breadcrumb）；新样式 `packages/ui/src/ui-ext.css`（只用 `--uh-*`，含全部 keyframes 与 `prefers-reduced-motion` 兜底）；`index.ts` 统一导出并 import 两份 css。
+- **patterns 新增**：`packages/patterns/src/shell.tsx`（Sidebar / Topbar / AppShell）、`metrics.tsx`（Kpi / StatCard / ReadoutStrip / Section / Toc）、`states.tsx`（PageState / ConfirmDialog / Detail / FormShell / Queue / WorkbenchPanel）+ `patterns-ext.css`；`index.tsx` re-export。
+- **动效**：`tokens.json` primitive motion 增 `instant:0ms`、`xslow:420ms`、`ease.spring`；semantic 增 `motion.duration`（=base）/`motion.fast`/`motion.slow`/`motion.xslow`/`motion.ease`；`docs/design/11-motion.md` 记原则、keyframes 清单、reduced-motion 兜底。**修了两个老 bug**：生成器把 font/z 输出成自引用（`--uh-z-sticky: var(--uh-z-sticky)`、`--uh-font-sans: var(--uh-font-sans)`）→ 现在 primitive 为 `--uh-font-family-sans/mono` 与 `--uh-z-index-*`，semantic 引用它们；semantic 不再起 `motion.ease.out/spring` 这类与 primitive 同名的别名（否则又自引用）。
+- **docs 站**：`#/motion`（动效令牌表 + 现场 demo）、`#/verify`（一次性渲染全部 demo 的验收入口，`data-verify-id` / `data-demo-fail`）、首屏计数动态（不再写死 24）、`main.tsx` 包 `<ToastProvider>`；33 个新 demo 在 `apps/docs/src/demos-extra.tsx`，`demos.tsx` 合并导出（`allDemos = { ...demos, ...extraDemos }`）。
+- **registry**：57 条全 `beta`，`source` 改指真实文件（ui 组件 → `packages/ui/src/components/<File>.tsx`，patterns → `packages/patterns/src/<file>.tsx`），`updatedAt: 2027-01-01`。
+- **验收脚本** `scripts/check-docs.mjs`（`pnpm check:docs`）：Node 22+ 内置 WebSocket/fetch 直连 Chrome CDP；自己起静态服务器托管 `apps/docs/dist`（也可传 base 验线上；远程走代理加 `CHROME_PROXY=http://127.0.0.1:11080`）。逐条打开 57 个组件路由 + 6 个页面 + `#/verify`，检查 demo 渲染 / 标题 / 无「草稿 · 未实现」/ 无运行异常。
+- **实测证据（2027-01-01）**：`pnpm tokens` → `106 primitive + 77 semantic, 5 theme blocks, 3 density blocks`；`pnpm typecheck` 0 error；`pnpm build` → `css 82.09kB（gzip 12.13kB） / js 401.80kB（gzip 120.34kB）`；`pnpm check:docs` → `checked 64 routes (registry 57 components), 0 failed`。
+
+---
+
 ## 2. 怎么跑（环境与命令）
 
 - 环境：Node v24.21.0 · pnpm 12.23.0（**Rust 版 pnpm**）· npm registry 可达
@@ -84,6 +97,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
   - `pnpm dev` → 起文档站（http://localhost:5175）
   - `pnpm build` → tokens + docs 生产构建
   - `pnpm typecheck` → `tsc -p tsconfig.base.json --noEmit`
+  - `pnpm check:docs` → 无头 Chrome（CDP）逐路由验收（先 `pnpm build`）
+  - `pnpm deploy:pages` → 重发 gh-pages
 - 改主题/令牌后必须跑 `pnpm tokens`（或 `pnpm build`）重生 CSS 再刷新文档站
 
 ---
@@ -106,7 +121,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 ## 4. 未完成 / 待办（按优先级）
 
 ### P0（接手即可做）
-- [ ] **组件补齐 24 → 57**：按 `registry/components.json` 的 `draft` 条目逐个做。缺口包括：overlay 家族（drawer / toast / tooltip / popover / confirm-dialog / command）、数据类（pagination / stat-card / kpi / readout-strip / tree / timeline / breadcrumb / toc / pagination）、导航类（sidebar / topbar / tabs / app-shell）、模式类（detail / form-shell / queue / workbench-panel / section / source-badge / status-badge 之外的 status 系）。每做一个：`source` 指向真实文件、`status` 改 `beta`、补 `apps/docs/src/demos.tsx` 的 demo。
+- [x] **组件补齐 24 → 57（2027-01-01 完成）**：57/57 beta，demo 全覆盖，`pnpm check:docs` 64 路由 0 失败。
+- [ ] **动效收尾可选项**：目前 motion 只覆盖过渡/入场/循环动画；若后续要「列表错峰 / 页面级切换」，按 `11-motion.md` §2 加，不要写裸毫秒。
 - [ ] **`docs/design/_inventory-mtc.json`** 未产出：B 套 29 个 `Mtc*` 逐组件 props 盘点（`01-inventory.md` 只有摘要，Phase 3 迁移需要逐组件明细）。
 - [ ] **校验脚本未写**：`check-tokens`（禁止写死色值）、`check-layers`（禁止跨层反向依赖）、`check-registry`（registry ↔ 源码 ↔ demo 三向一致）、`check-themes`（主题键必须在 semantic 中）。
 
@@ -139,6 +155,10 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 8. **`docs/design/_web-brief.md` 是废弃路径**：当初准备让网页版 Gemini 写 Phase 1，后由本会话直接完成；保留作参考，不要再照它派单。
 9. **6 套主题里 `nocturne` 是唯一暗色**：它覆盖了全套 `success/warning/danger/info` 五件套；新增浅色主题别动这些键。
 10. **未覆盖的风格类型**：品牌营销页、移动端/小程序（触控 44px 起）、打印讲义——需要按 `10-style-references.md` §4 新开参照，别硬套现有 6 套。
+11. **`file://` 打不开文档站**：`index.html` 用 ES module，Chrome 对 `file://` 直接 CORS 拦截，页面空白。验收要走 http（`pnpm check:docs` 会自起静态服务器，或传线上 base）。
+12. **`--dump-dom` 在重页面上会挂**：`#/verify` 一次性渲染 57 个 demo 时 `--dump-dom` + `--virtual-time-budget` 不返回；改用 CDP（`scripts/check-docs.mjs`：`Page.navigate` → `Runtime.evaluate`）。
+13. **浮层没有 portal**：Tooltip / Popover / Drawer / Toast / Command 用 `position: fixed` 内联定位，不引入 `react-dom` portal，避免新增依赖；嵌套在 `overflow:hidden` 容器里时注意 z-index（`--uh-z-index-overlay/modal`）。
+14. **tokens 自引用检查**：改 `build.mjs` / `tokens.json` 后跑 `Select-String -Path packages\tokens\dist\tokens.css -Pattern '(--uh-[a-z0-9-]+):\s*var\(\1\)'`，必须为空；semantic 键不要和 primitive 生成出来的变量同名。
 
 ---
 
@@ -158,7 +178,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 
 **文档**
 - `docs/HANDOFF.md`（本文）
-- `docs/design/00-charter.md` · `01-inventory.md` · `02-tokens.md` · `03-theme.md` · `04-layers.md` · `05-api-conventions.md` · `06-registry-docs.md` · `07-naming-dialogue.md` · `08-migration-mtc.md` · `09-governance.md` · `10-style-references.md` · `_web-brief.md`
+- `docs/design/00-charter.md` · `01-inventory.md` · `02-tokens.md` · `03-theme.md` · `04-layers.md` · `05-api-conventions.md` · `06-registry-docs.md` · `07-naming-dialogue.md` · `08-migration-mtc.md` · `09-governance.md` · `10-style-references.md` · `11-motion.md` · `_web-brief.md`
 
 **tokens**
 - `packages/tokens/tokens.json` · `packages/tokens/build.mjs` · `packages/tokens/package.json` · `packages/tokens/dist/{tokens.css,themes.css,manifest.json}`（生成物）
@@ -167,16 +187,19 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - `packages/core/src/{cn.ts,Slot.tsx,useControllableState.ts,index.ts}` · `packages/core/package.json`
 
 **ui**
-- `packages/ui/src/index.ts` · `packages/ui/src/ui.css` · `packages/ui/src/components/{Button.tsx,Input.tsx,Badge.tsx,Layout.tsx,Feedback.tsx,Dialog.tsx}` · `packages/ui/package.json`
+- `packages/ui/src/index.ts` · `packages/ui/src/{ui.css,ui-ext.css}` · `packages/ui/src/components/{Button.tsx,Input.tsx,Badge.tsx,Layout.tsx,Feedback.tsx,Dialog.tsx,FormControl.tsx,Avatar.tsx,Overlay.tsx,Toast.tsx,Command.tsx,Data.tsx,Nav.tsx}` · `packages/ui/package.json`
 
 **patterns**
-- `packages/patterns/src/index.tsx` · `packages/patterns/src/patterns.css` · `packages/patterns/package.json`
+- `packages/patterns/src/{index.tsx,patterns.css,patterns-ext.css,shell.tsx,metrics.tsx,states.tsx}` · `packages/patterns/package.json`
 
 **docs 站**
-- `apps/docs/index.html` · `apps/docs/vite.config.ts` · `apps/docs/package.json` · `apps/docs/src/{main.tsx,App.tsx,demos.tsx,docs.css,ia.json}`
+- `apps/docs/index.html` · `apps/docs/vite.config.ts` · `apps/docs/package.json` · `apps/docs/src/{main.tsx,App.tsx,demos.tsx,demos-extra.tsx,docs.css,ia.json}`
+
+**脚本**
+- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）
 
 **注册表**
-- `registry/components.json`（57 条；24 beta / 33 draft）
+- `registry/components.json`（57 条，全 beta）
 
 **被迁移对象（只读，Phase 3 才动）**
 - `C:\coding\AAA_Project\math-teacher-clean\app-frontend\src\components\ui\`

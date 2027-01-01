@@ -1,4 +1,5 @@
 import "./ui.css";
+import "./ui-ext.css";
 
 export { Button, IconButton } from "./components/Button";
 export type { ButtonProps, IconButtonProps, ButtonVariant, ButtonSize, ButtonTone } from "./components/Button";
@@ -19,3 +20,58 @@ export {
   DialogContent,
   DialogFooter,
 } from "./components/Dialog";
+
+/* form controls */
+export { Checkbox, Switch, RadioGroup, Radio, Segmented, Slider, Progress } from "./components/FormControl";
+export type {
+  CheckboxProps,
+  SwitchProps,
+  RadioGroupProps,
+  RadioProps,
+  SegmentedProps,
+  SegmentedOption,
+  SliderProps,
+  ProgressProps,
+  ControlSize,
+  ProgressTone,
+} from "./components/FormControl";
+
+/* avatar */
+export { Avatar, AvatarGroup } from "./components/Avatar";
+export type { AvatarProps, AvatarGroupProps, AvatarSize, AvatarStatus } from "./components/Avatar";
+
+/* overlays */
+export { Tooltip, Popover, Drawer, usePresence } from "./components/Overlay";
+export type { TooltipProps, PopoverProps, PopoverSide, DrawerProps } from "./components/Overlay";
+
+/* toast */
+export { ToastProvider, Toaster, useToast } from "./components/Toast";
+export type { ToastInput, ToastItem, ToastTone, ToastPosition, ToasterProps, ToastProviderProps } from "./components/Toast";
+
+/* command */
+export { Command } from "./components/Command";
+export type { CommandProps, CommandItem } from "./components/Command";
+
+/* data display */
+export { Grid, Pagination, Tree, Timeline, SourceBadge } from "./components/Data";
+export type {
+  GridProps,
+  PaginationProps,
+  TreeNode,
+  TreeProps,
+  TimelineItem,
+  TimelineProps,
+  SourceBadgeProps,
+  SourceKind,
+} from "./components/Data";
+
+/* navigation */
+export { Tabs, TabsList, TabsTrigger, TabsContent, Breadcrumb } from "./components/Nav";
+export type {
+  TabsProps,
+  TabsListProps,
+  TabsTriggerProps,
+  TabsContentProps,
+  BreadcrumbItem,
+  BreadcrumbProps,
+} from "./components/Nav";

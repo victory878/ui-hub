@@ -8,6 +8,7 @@
     "dev": "pnpm --filter @ui-hub/docs dev",
     "build": "pnpm tokens && pnpm --filter @ui-hub/docs build",
     "typecheck": "tsc -p tsconfig.base.json --noEmit",
+    "check:docs": "node scripts/check-docs.mjs",
     "deploy:pages": "node scripts/deploy-pages.mjs"
   },
   "devDependencies": {

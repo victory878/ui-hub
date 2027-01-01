@@ -39,12 +39,10 @@
 
 ## 进行中
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
-- 等待 nb master 回答：先看 `#/themes` 6 套参照拍方向，还是直接把组件从 24 补到 57。
-- Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；`check-tokens` / `check-layers` / `check-registry` / `check-themes` 四个脚本未写；docs 站只做过 preview + 无头 dump，没做 dev 长跑目检。（已补 `README.md`、首次提交与上云，见上。）
+- Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；`check-tokens` / `check-layers` / `check-registry` / `check-themes` 四个脚本未写；docs 站只做过 preview + 无头 dump，没做 dev 长跑目检。
 
 ## 下一步
-- Phase 2 剩余组件（dialog 家族之外的 overlay：drawer/toast/tooltip/popover；data：pagination/stat-card……）按 registry 顺序补齐，组件数 24 → 57。
-- 先写四个 check 脚本 + `_inventory-mtc.json`（Phase 3 硬前置）。
+- 写四个 check 脚本 + `_inventory-mtc.json`（Phase 3 硬前置）。
 - Phase 3 mtc 试点切片：先 `app-admin` 的 `sandbox` + workbench 两页群，再铺开（严格按 `08-migration-mtc.md` M0→M4）。
 - Phase 4 删旧：mtc 内 `components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线并记 deprecation 映射（打 tag `pre-uihub-delete`）。
 - Phase 5 其它项目接入（ldr / music-study / 新项目模板）。
@@ -77,3 +75,10 @@
 - 2027-01-01 nb master「按推荐来」：建 pnpm 工作区 + tokens 生成器 + core/ui/patterns 首版 + Vite 文档站；主题扩 6 套参照并写 `10-style-references.md`；typecheck/build 通过。
 - 2027-01-01 nb master 指示后续工作全部落在 ui-hub 工作区；写 `docs/HANDOFF.md` 并同步本文件；已扫描 agent-fusion，无 ui-hub 残留草稿需搬迁（零搬迁）。
 - 2027-01-01 nb master 指示上云：建 GitHub public 仓库 `victory878/ui-hub`、推送 `master`、发布 `gh-pages`、Pages 上线 <https://victory878.github.io/ui-hub/>；补 `README.md`、`scripts/deploy-pages.mjs`、`base: "./"`；交接子 agent `1f507fe0-…` 已归档。
+- 2027-01-01 **组件补齐 24 → 57（全部 beta）+ 动效融入**（nb master「可以，然后补吧，顺便把动效也融入进来」）：
+  - ui 新增 `FormControl.tsx`（Checkbox / Switch / RadioGroup / Radio / Segmented / Slider / Progress）、`Avatar.tsx`（Avatar / AvatarGroup）、`Overlay.tsx`（Tooltip / Popover / Drawer / usePresence）、`Toast.tsx`（ToastProvider / Toaster / useToast）、`Command.tsx`、`Data.tsx`（Grid / Pagination / Tree / Timeline / SourceBadge）、`Nav.tsx`（Tabs* / Breadcrumb）；样式新文件 `packages/ui/src/ui-ext.css`（只用 `--uh-*`，含 keyframes 与 prefers-reduced-motion 兜底）。
+  - patterns 新增 `shell.tsx`（Sidebar / Topbar / AppShell）、`metrics.tsx`（Kpi / StatCard / ReadoutStrip / Section / Toc）、`states.tsx`（PageState / ConfirmDialog / Detail / FormShell / Queue / WorkbenchPanel）+ `patterns-ext.css`，`index.tsx` re-export。
+  - 动效：`packages/tokens/tokens.json` 增 `instant`/`xslow`、`ease.spring`，semantic 增 `motion.duration/fast/slow/xslow/ease`，新文档 `docs/design/11-motion.md`；修生成器自引用：font 改 `--uh-font-family-*`、z 改 `--uh-z-index-*`（原 `--uh-z-font-sans`/`--uh-z-sticky` 自引用会失效）；semantic 不再起与 primitive 同名的 motion 别名。
+  - docs 站：`#/motion` 页、`#/verify` 验收页、首屏计数动态、`<ToastProvider>` 包根；33 个新 demo 在 `apps/docs/src/demos-extra.tsx` 合并进 `demos`。
+  - `scripts/check-docs.mjs`（`pnpm check:docs`）：无头 Chrome + CDP 逐条验收 64 条路由。实测 `checked 64 routes (registry 57 components), 0 failed`；`pnpm typecheck` ✔；`pnpm build` ✔（css 82.09kB / js 401.80kB）。
+  - registry：57 条全 `beta`，source 指向真实文件。

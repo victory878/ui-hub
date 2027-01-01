@@ -225,5 +225,9 @@ const demos: Record<string, () => React.ReactNode> = {
   ),
 };
 
-export default demos;
+import extraDemos from "./demos-extra";
+
+const allDemos: Record<string, () => React.ReactNode> = { ...demos, ...extraDemos };
+
+export default allDemos;
 export { rows as demoRows };

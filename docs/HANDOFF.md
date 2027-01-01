@@ -162,7 +162,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **红线对照**：同屏 canvas ≤2 ✅（400 面仅 2 canvas）；DPR 夹 1.5 / 尺寸 / 视口比由 `GLASS_LIMITS` 约束；低端档 `hardwareConcurrency<4` 直接降级 CSS、无报错 ✅ → **无代码修改**。
 - **61 组件玻璃清单**（`12-liquid-glass.md` 附录 B）：61 中 **15 个带 `material="glass"`**（12 个 `solid+glass` + 3 个仅 glass 独立组件），46 个不纳入；demo 缺 **0**；registry ↔ `ia.json` 对齐 **0 漏**。
 - **口径限制**：headless 下 CSS `backdrop-filter` 光栅成本不进 rAF 帧时间，lowend 与 baseline 接近属正常；**真机 CSS 降级性能需另测**。
-- **提交**：见 update 注记 / `git log`；本轮只 commit/push，**未 deploy**（gh-pages 仍为 `2fa18cc`，线上 Phase C 版本）。
+- **提交**：`6d58bea`（6 files, +625/-7：`12-liquid-glass.md` 附录 A/B、`HANDOFF.md`、`PROJECT_PLAN.md`、`package.json` 的 `perf:glass`、`scripts/perf-glass.mjs`、确认卡 `REQ-20270102-01-phase-d-glass.md`）；本轮只 commit/push，**未 deploy**（gh-pages 仍为 `2fa18cc`，线上 Phase C 版本）。
 
 ---
 
@@ -223,7 +223,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）；`gh-pages` 最新 `2fa18cc`，线上 69 路由验收 0 失败。
+- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）；`gh-pages` 最新 `2fa18cc`，线上 69 路由验收 0 失败。
 - [x] `README.md` 已补（根执行说明）。
 - [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 

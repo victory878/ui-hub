@@ -141,7 +141,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **第二梯队实现**：`Checkbox`（indicator 接 `useGlassMaterial({radius:8})`，checked/indeterminate 填 `--uh-glass-brand`）、`Select`（css-only，`surface:false`）、`Search`（`Input.tsx` 新增，wrap `.uh-search` + `.uh-search__icon` + `Input` + `.uh-search__clear`，受控/非受控均有值态）、`Toast`（`ToastInput/ToastItem/ToastProvider` 可带 `material`，`ToastRow` 用 `useGlassMaterial({radius:14})`）、`ButtonGroup`（`Button.tsx` 新增 + context，子 `Button` 未显式传 `material` 时继承组材质）、`DropdownMenu`（`packages/ui/src/components/DropdownMenu.tsx`：`items[{id,label,icon,shortcut,disabled,danger,checked,separatorBefore}]`、`trigger`、`open/defaultOpen/onOpenChange`、`onSelect`、`align start|end`、`material`、`ariaLabel`、`closeOnSelect`；`role=menu/menuitem/menuitemcheckbox`、ArrowUp/Down 循环 / Home / End / Esc / 外点关闭、fixed 定位 + 视口夹紧、翻转到触发器上方）。
 - **样式**：`packages/ui/src/ui-glass.css` 追加 Phase C 段（checkbox / select / search / toast / dropdown 的玻璃表面与状态，reduced-transparency / forced-colors 兜底同步加选择器），品牌相关规则由 `--uh-brand` 全部改 `--uh-glass-brand`（Tabs active 文字 + 2px 指示块、tab-bar 选中、slide 确认态/填充/thumb、actions brand、slider/checkbox/switch checked）；`ui-ext.css` 追加 `.uh-btn-group*` / `.uh-search*` / `.uh-dropdown-menu*` 基础类。
 - **docs / registry**：`demos-glass.tsx` 新增 checkbox / select / toast / dropdown-menu demo（button demo 加 ButtonGroup、input demo 加 Search）；`ia.json` navigation 组加 `dropdown-menu`（zh 下拉菜单）；`registry` 61 条（`version 0.4.0`，`materials:["solid","glass"]` 加在 checkbox/select/toast/dropdown-menu/button 等，`materialContract.glass.tokens` 加 `glass.brand`、`tier2` 改 `checkbox/select/input/toast/button/dropdown-menu`、新增 `phaseC`）。
-- **实测（2027-01-02，本机）**：`pnpm check` 四项 OK（86 semantic 含 9 glass / themeContract 86 / 6 份 CSS 零硬编码 · 6 主题覆盖 · 46 文件 109 依赖 / 61 组件 beta 61，ia 61 slug 对齐）；`pnpm typecheck` 0 error；`pnpm build` → 106 primitive + 86 semantic，135 modules，css 109.57kB（gzip 15.38）/ js 462.71kB（gzip 139.28）；`pnpm check:docs` → `checked 69 routes (registry 61 components), 0 failed`；`git push` + `pnpm deploy:pages` 后线上验收（见更新日志 / 交付汇报）。
+- **实测（2027-01-02，本机）**：`pnpm check` 四项 OK（86 semantic 含 9 glass / themeContract 86 / 6 份 CSS 零硬编码 · 6 主题覆盖 · 46 文件 109 依赖 / 61 组件 beta 61，ia 61 slug 对齐）；`pnpm typecheck` 0 error；`pnpm build` → 106 primitive + 86 semantic，135 modules，css 109.57kB（gzip 15.38）/ js 462.71kB（gzip 139.28）；`pnpm check:docs` → `checked 69 routes (registry 61 components), 0 failed`。
+- **提交与上云**：`master` `bd5f0d8`（"feat(glass): 液态玻璃 Phase C —— glass.brand 第 9 键 + 第二梯队 6 个（含 DropdownMenu，61/61 beta）"，18 files）；`pnpm deploy:pages` → `gh-pages 2fa18cc`（`assets/index-CbsLhxp5.js` 462.71kB / `index-CXMdYWb9.css` 109.57kB）；注：Pages CDN 对 index 有 `max-age=600`，部署后第一轮线上 check-docs 曾打到缓存的半旧 index（verify total=57），等约 75s 刷新后复跑 `CHROME_PROXY=http://127.0.0.1:11080 node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` → `checked 69 routes (registry 61 components), 0 failed`。
 - **CDP 探针（临时，已删）**：checkbox 玻璃材质 8 处、checked indicator 背景 lumen `rgb(13,127,109)`、切 console 后 `rgb(20,101,226)`（等过渡结束再读）；select / toast / dropdown 菜单 `data-material="glass"` 且走 `css`（无 WebGL2 的 headless 环境）；Search 清除按钮出现并清空；ButtonGroup 3 个玻璃按钮；DropdownMenu 打开后菜单在视口内、焦点进菜单首项、ArrowDown→plan、End→archive、Esc 关闭回 `aria-expanded=false`；`#/verify` 61 个 demo、38 个 `.uh-glass`、canvas 仅 2 个；reduced-motion 下 38 个玻璃面全 `css`、0 canvas；异常 0。
 
 ---
@@ -201,7 +202,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B，未部署）→ Phase C 提交（见 git log）；`gh-pages` 随 Phase C 收尾重发，线上为最新。
+- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）；`gh-pages` 最新 `2fa18cc`，线上 69 路由验收 0 失败。
 - [x] `README.md` 已补（根执行说明）。
 - [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 
@@ -233,6 +234,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 22. **DropdownMenu 的 fixed 定位与视口夹紧**：菜单用 `useLayoutEffect` 读触发器 `getBoundingClientRect()` 与菜单自身尺寸，`align="end"` 右对齐、左右各留 8px、下方放不下且上方放得下时翻到上方，并在 `resize` / `scroll`（capture）重算；新增浮层组件照此办理，别只靠 `top: rect.bottom`。
 23. **Checkbox / Select 与 `surface:false`**：`input`/`select` 是 void 元素不能塞 canvas，玻璃走纯 CSS（`useGlassMaterial({ surface: false })` → `data-glass-mode="css"`）；`Search` 的玻璃在 wrapper 上，玻璃勾选态用 `--uh-glass-brand`。
 24. **测试复跑需要重开 headless Chrome**：`check-docs` 与探针会起独立 user-data-dir 的 headless Chrome，端口随机（9300+），跑完需等其 exit；远程验收走 `CHROME_PROXY=http://127.0.0.1:11080`。
+25. **GitHub Pages 的 index 缓存**：`https://victory878.github.io/ui-hub/` 的 index 响应 `cache-control: max-age=600`，`pnpm deploy:pages` 刚推完的第一轮线上 `check:docs` 可能仍拿到旧 index（曾见 `verify total=57 registry=61` 失败）；等 1–2 分钟（或带 cache-bust 查询串重新取 index 确认资源 hash 已变）再跑线上验收。
 
 ---
 

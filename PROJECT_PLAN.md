@@ -41,7 +41,7 @@
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
 - **液态玻璃**：**Phase A + B + C 均已完成**（A：tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu），registry 61/61 beta）。下一步仅剩低端机与长列表压测（范围变化先出确认卡）。
 - Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；docs 站只做过 preview + 无头 CDP 验收，没做 dev 长跑目检。
-- Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`，Phase C 提交见 git log）；Phase C 收尾按确认卡 REQ-20270101-02 v2 执行 `pnpm deploy:pages` 上线并复验（gh-pages 提交与路由数见更新日志）。
+- Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`、`bd5f0d8`）；Phase C 收尾已按确认卡 REQ-20270101-02 v2 执行 `pnpm deploy:pages` 上云（gh-pages `2fa18cc`），线上 `checked 69 routes (registry 61 components), 0 failed`。
 
 ## 下一步
 - 液态玻璃低端机与长列表压测（Phase C 之后，范围变化先出确认卡）；`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做。
@@ -117,4 +117,4 @@
   - docs：`demos-glass.tsx` 追加 checkbox / select / toast / dropdown-menu 及 button（ButtonGroup）与 input（Search）玻璃示例；`ia.json` 加 `dropdown-menu`（zh「下拉菜单」）；`ComponentPage` 玻璃说明段自动覆盖新材质组件。
   - 实测：`pnpm check` 四项 OK（86 semantic 含 9 glass / themeContract 86 / 6 份组件 CSS 零硬编码 · 6 主题覆盖 · 46 文件 109 依赖 / 61 组件 beta 61，ia 61 slug 对齐）；`pnpm typecheck` 0 error；`pnpm build` → 106 primitive + 86 semantic，135 modules，css 109.57kB（gzip 15.38）/ js 462.71kB（gzip 139.28）；`pnpm check:docs` → `checked 69 routes (registry 61 components), 0 failed`；CDP 探针：`#/verify` 61 demo / 38 玻璃面 / canvas 2（webgl 2 + css 36），reduced-motion 全 css 0 canvas，dropdown 打开后键盘循环 / Esc / 回焦通过，异常 0。
   - 对比度（六主题 × 玻璃表层合成背景）：default 4.98 / lumen 4.70 / caliber 6.30 / console 4.70 / editorial 4.73 / nocturne 4.79，全部 ≥4.5:1。
-  - 已按确认卡 `git push` + `pnpm deploy:pages` 上云并线上复验（gh-pages 提交与路由数见本次汇报）。
+  - 已按确认卡 `git push`（`bd5f0d8`）+ `pnpm deploy:pages`（gh-pages `2fa18cc`）；线上 `https://victory878.github.io/ui-hub/` 复验 `checked 69 routes (registry 61 components), 0 failed`。注：GitHub Pages index 有 `max-age=600` 缓存，部署后若首轮验收打到旧 index，等 1–2 分钟或换 cache-bust 再跑。

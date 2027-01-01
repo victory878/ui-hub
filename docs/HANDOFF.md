@@ -10,6 +10,7 @@
 > 2027-01-01 nb master 拍板 Phase B 确认卡（REQ-20270101-01 v2 CONFIRMED，`.agents/memory/reports/REQ-20270101-01-phase-b-glass.md`）：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件全部落地（**60/60 beta**，详见 §1.7）。**Phase B 完成后不自动 deploy / 不推 gh-pages，等 nb master 点名。**
 > 2027-01-02 nb master 拍板 Phase C 确认卡（REQ-20270101-02 v2 CONFIRMED，`.agents/memory/reports/REQ-20270101-02-phase-c-glass.md`，口径 1B + 2A）：`glass.brand` 第 9 键（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu）→ **61/61 beta**（详见 §1.8）。Phase C 完成后执行 `pnpm deploy:pages` 并线上验收。
 > 2027-01-02 nb master 拍板 Phase D 确认卡（REQ-20270102-01 v2 CONFIRMED，`.agents/memory/reports/REQ-20270102-01-phase-d-glass.md`）：CDP 模拟低端机 + 200 项长列表压测 + 61 组件玻璃清单；压测报告与清点表落 `docs/design/12-liquid-glass.md` 附录 A/B；无红线超限 → **纯文档，不 deploy**（详见 §1.9）。
+> 2027-01-02 nb master 对「停还是开 Phase E」回「整」→ Phase E 确认卡 REQ-20270102-02 v1 CONFIRMED（`.agents/memory/reports/REQ-20270102-02-phase-e-glass.md`）：**真 GPU 非 headless** CSS 降级压测 + `restoreContext()` 复验；更正 Phase D 两处探针口径（见 §1.10）；无 core 缺陷 → 纯文档/脚本，不 deploy。
 
 ---
 
@@ -158,11 +159,32 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
   | lowend（DPR3 / CPU4× / mem4 / hw2） | long | 400 | 0 | css 400 | 141.4 | 6.9 | 7.0 | 20.9 |
   | lowend | multi | 19 | 0 | css 19 | 144.2 | 6.9 | 7.0 | 7.2 |
 
-- **webglcontextlost**（baseline multi）：对全部 61 个 WebGL2 上下文调 `WEBGL_lose_context.loseContext()` → canvas **0**、19 面全 `css`、无异常；再 `restoreContext()` 等 3s 仍 `css`、`isGlassContextLost() === true`（渲染器为 detached 画布，SwiftShader 未恢复）→ **已知限制**，本轮不动 core，后续单独开卡验证真机恢复路径。
+- **webglcontextlost**（baseline multi）：对全部 61 个 WebGL2 上下文调 `WEBGL_lose_context.loseContext()` → canvas **0**、19 面全 `css`、无异常；再 `restoreContext()` 等 3s 仍 `css`、`isGlassContextLost() === true`（渲染器为 detached 画布，SwiftShader 未恢复）→ 当时记为「已知限制」。**Phase E 更正（2027-01-02）**：这是探针缺陷 —— `getExtension('WEBGL_lose_context')` 在上下文丢失后返回 null，`restoreContext()` 实际从未被调用；在 lose 之前先保存扩展对象后，headless 与真 GPU 下均能正常恢复（`webglcontextrestored` → 玻璃面回到 webgl 2 / css 17、canvas 重建、`available=true`）。详见 §1.10 与 `12-liquid-glass.md` 附录 C。
 - **红线对照**：同屏 canvas ≤2 ✅（400 面仅 2 canvas）；DPR 夹 1.5 / 尺寸 / 视口比由 `GLASS_LIMITS` 约束；低端档 `hardwareConcurrency<4` 直接降级 CSS、无报错 ✅ → **无代码修改**。
 - **61 组件玻璃清单**（`12-liquid-glass.md` 附录 B）：61 中 **15 个带 `material="glass"`**（12 个 `solid+glass` + 3 个仅 glass 独立组件），46 个不纳入；demo 缺 **0**；registry ↔ `ia.json` 对齐 **0 漏**。
-- **口径限制**：headless 下 CSS `backdrop-filter` 光栅成本不进 rAF 帧时间，lowend 与 baseline 接近属正常；**真机 CSS 降级性能需另测**。
+- **口径限制（Phase E 更正）**：Phase D 的 bench 页漏引 `tokens.css` / `themes.css`，`--uh-glass-frost` 未定义 → `backdrop-filter: blur(var(--uh-glass-frost))` 整条声明失效（computed `none`）。所以附录 A 里 CSS 回退档的数字实际是「无模糊 CSS」口径（偏乐观）；Phase E 已修 bench 并在真 GPU / headless 重测，见 §1.10 与附录 C。
+- **Phase E 重测（同工况）**：真 GPU（Intel UHD · 非 headless）gpu-css long fps 90.9–96.7 / p50 7.1–13.8 / p95 14.0 / 掉帧 0%；gpu-css multi fps 125.3–144.3；gpu-webgl long 97.4–99.2 fps；gpu-webgl multi 143.6–144.2 fps。修正后 headless（SwiftShader）long：baseline 3.4 fps / p50 347.2ms，lowend 3.5 fps / p50 361.1ms（软件渲染 400 层 backdrop-filter 不可用），multi 仍 112–121 fps。`restoreContext()` 复验通过（真 GPU + headless 均恢复）。
 - **提交**：`6d58bea`（6 files, +625/-7：`12-liquid-glass.md` 附录 A/B、`HANDOFF.md`、`PROJECT_PLAN.md`、`package.json` 的 `perf:glass`、`scripts/perf-glass.mjs`、确认卡 `REQ-20270102-01-phase-d-glass.md`）；本轮只 commit/push，**未 deploy**（gh-pages 仍为 `2fa18cc`，线上 Phase C 版本）。
+
+### 1.10 液态玻璃 Phase E（真 GPU 压测 + restoreContext 复验，2027-01-02）
+- **范围（确认卡 REQ-20270102-02 v1 CONFIRMED，nb master 对「停还是开 Phase E」回「整」）**：① 真 GPU、非 headless 下测 CSS 降级路径（200 项长列表 + 同屏 19 面，报降级模式 / p50 / p95 / max / 掉帧率 / 是否光栅卡顿，与 Phase D 并排标口径）；② `WEBGL_lose_context.loseContext() → restoreContext()` 复验（canvas 重建 / `webglcontextrestored` 事件 / 是否回 webgl）。**只读验证**：不改 core（除非阈值级），不动 mtc，不引 `@ui-sdk/*`/tailwind；只起自己的 Chrome 实例（独立 `--user-data-dir`、随机端口），不碰用户 Edge 窗口（PID 18092）。**无代码修改 → 纯文档/脚本，不 deploy**。
+- **脚本**：`scripts/perf-glass.mjs` 扩展（不再是新脚本堆）：新增 `--gpu`（非 headless Chrome：`--window-size=1280,800 --window-position=40,40 --force-device-scale-factor=1 --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling`，**不带 `--headless`、不带 `--disable-gpu`**）、`--out <file>`；bench TSX 补 `@ui-hub/tokens/tokens.css` + `themes.css`（此前漏引 → CSS blur 失效）；统计加 `blurOnFirst` / `reducedMotion` / `droppedFrames`(>33.4ms) / `droppedPct` / `stallsOver50` / `stallsOver100` / `refreshHzEst`；上下文丢失事件监听（`__glEvents`）、`__renderGls()` 只挑渲染器共享 context（排除 1×1 探测上下文）、`__targetExts` 先存扩展再 lose；`Runtime.evaluate` 长 Promise 挂 `window.__benchRun` 再 await（避免偶发 `Promise was collected`）；等待 900ms 再清临时 profile。
+- **复现**：`node scripts/perf-glass.mjs --gpu --out scripts/.perf-gpu.json`（真 GPU）；`node scripts/perf-glass.mjs --out scripts/.perf-headless.json`（修正后 headless）。
+- **口径**：Chrome 121 headful via CDP（`--remote-debugging-port` + 独立 user-data-dir），本机 GPU 报 **`ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)`**（混合显卡机器 Chrome 默认选 Intel UHD，**不是** GTX 1660 Ti）；屏幕 1920×1080 DPR 1、估算刷新 144.9Hz（p50 6.9ms）；窗口 1280×800；`navigator.hardwareConcurrency=12`、`deviceMemory=8`。真手机 / 独立低端机不可得。掉帧定义：帧间隔 >33.4ms（60Hz 下丢 2 帧以上）；光栅卡顿尖刺：>50ms（另记 >100ms）。
+- **真 GPU 实测（两轮 run2 / run3，`blurOnFirst = blur(12px) saturate(1.4)`）**：
+
+  | 档位 | 场景 | 玻璃面 | canvas | 模式 | fps | p50 | p95 | max | 掉帧率 |
+  |---|---|---:|---:|---|---:|---:|---:|---:|---:|
+  | gpu-css（reduced-motion 强制 CSS） | long | 400 | 0 | css 400 | 96.7 / 90.9 | 7.1 / 13.8 | 14.0 / 14.0 | 14.1 / 20.9 | 0% / 0% |
+  | gpu-css | multi | 19 | 0 | css 19 | 125.3 / 144.3 | 6.9 / 6.9 | 7.0 / 7.0 | 333.4 / 7.3 | 0.32% / 0% |
+  | gpu-webgl（默认决策） | long | 400 | 2 | webgl 2 / css 398 | 97.4 / 99.2 | 7.0 / 7.0 | 14.0 / 14.0 | 14.1 / 14.0 | 0% / 0% |
+  | gpu-webgl | multi | 19 | 2 | webgl 2 / css 17 | 144.2 / 143.6 | 6.9 / 6.9 | 7.0 / 7.0 | 7.3 / 13.8 | 0% / 0% |
+
+  稳态结论：Intel UHD 上长列表 400 面（CSS 模糊）约 91–97 fps、p95 14ms（每 2 帧 1 次 14ms），无 >33.4ms 掉帧；同屏 19 面约 144 fps（一轮曾出现 1 次 333ms 冷启动/驱动尖刺，另一轮 7.3ms）。偶发一次性尖刺（另见无 blur 的 run1 中 gpu-css long 729ms）按噪声记，看稳态 p95。
+- **修正后 headless（SwiftShader，带 tokens.css）**：baseline long 400 面（2 canvas + 398 css blur）**3.4 fps / p50 347.2ms / p95 388.9ms / 掉帧 85.7%**；lowend long **3.5 fps / p50 361.1ms / 掉帧 78.6%**；baseline multi 120.8 fps（max 236）；lowend multi 112.7 fps（max 555.5）→ 软件光栅 + 400 层 CSS blur 不可用，真机需以 GPU 数据为准，且弱端长列表应分页/虚拟化。
+- **restore 复验（真 GPU；headless 修正后同样通过）**：before `webgl 2 / css 17`、canvas 2、`available=true`、`surfaces=2` → `loseContext()`：事件 `webglcontextlost`（渲染器 glCanvas 288×345）、19 面全 `css`、canvas 0、`{lost:true, rendererLost:true, available:false, surfaces:0}` → `restoreContext()`：约 **1.0s** 后 `webglcontextrestored`、19 面回到 `webgl 2 / css 17`、canvas 重建 2、`{lost:false, rendererLost:false, available:true, surfaces:2}`，该 gl 上下文 `lost=false` → **恢复链路（事件 → `initResources()` → `notifyGlassContextLost(false)` → effect 重新 acquire）正常，core 无缺陷，无代码修改**。Phase D 的「仅 2/61 恢复」是探针 bug：`getExtension('WEBGL_lose_context')` 在上下文丢失后返回 null，`restoreContext()` 根本未被调用。
+- **缺陷登记**：无核心缺陷（无需另开修复卡）。观察项（另开卡）：弱端/软件渲染下 400 面长列表 CSS `backdrop-filter` 很重（headless SwiftShader 3–4 fps；Intel UHD 91–97 fps），建议文档提示业务侧分页/虚拟化，或后续评估「CSS 模糊层数预算」（属 core 行为变更）；本卡未改。
+- **结果落盘**：`docs/design/12-liquid-glass.md` 附录 C（§13）；`PROJECT_PLAN.md` 更新日志；本文件 §1.10。**无代码/API/令牌改动 → 不 deploy**。
 
 ---
 
@@ -178,7 +200,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
   - `pnpm check:docs` → 无头 Chrome（CDP）逐路由验收（先 `pnpm build`）
   - `pnpm check` → `check:tokens` + `check:themes` + `check:layers` + `check:registry`（改 tokens/registry/CSS 后必跑）
   - `pnpm deploy:pages` → 重发 gh-pages
-  - `pnpm perf:glass` → 液态玻璃压测（CDP 模拟，输出 JSON；`--out <file>` 写盘、`--keep` 保留临时 bench 文件）
+  - `pnpm perf:glass` → 液态玻璃压测（默认 headless + CDP 模拟低端机，输出 JSON；`--gpu` 非 headless 真 GPU（gpu-css / gpu-webgl / restore 复验）；`--out <file>` 写盘、`--keep` 保留临时 bench 文件）
 - 改主题/令牌后必须跑 `pnpm tokens`（或 `pnpm build`）重生 CSS 再刷新文档站
 
 ---
@@ -210,7 +232,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [x] **MIT 署名**：根 `NOTICE` 与 `third_party/liquid-glass/LICENSE`（上游原文，1080B）已建；任何引入上游代码/素材前先确认两文件在库。
 - [x] **液态玻璃 Phase C（2027-01-02 完成，§1.8）**：`glass.brand` 第 9 键（六主题覆写，玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup / 新 DropdownMenu），registry 61/61 beta；`pnpm check/typecheck/build/check:docs` 全过（69 路由 0 失败）；已按确认卡 commit/push + `pnpm deploy:pages`。
 - [x] **液态玻璃 Phase D（2027-01-02 完成，§1.9）**：CDP 模拟低端机 + 200 项长列表（400 玻璃面）/ 同屏 19 玻璃面压测 + 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；无红线超限 → 无代码修改、纯文档不 deploy。
-- [ ] **液态玻璃后续（另开卡）**：contextlost `restoreContext` 后恢复路径在真机上的验证；真机 CSS `backdrop-filter` 降级成本实测；低端机阈值如需收紧只允许阈值/token 级修。
+- [x] **液态玻璃 Phase E（2027-01-02 完成，§1.10）**：真 GPU（非 headless Chrome）CSS 降级压测 + `restoreContext()` 复验；Phase D 两项「已知限制」更正为探针缺陷（getExtension 要在 lose 前取；bench 漏引 tokens.css）；restore 全链路正常；无 core 缺陷、无代码修改，纯文档/脚本不 deploy。
+- [ ] **液态玻璃后续（另开卡）**：真手机 / 独立低端机实测（本机 GPU ≠ 弱端真机）；弱机上 400 面长列表 CSS `backdrop-filter` 开销的体验治理（业务侧分页/虚拟化，或评估 CSS 模糊预算——属 core 变更）；低端机阈值如需收紧只允许阈值/token 级修。
 
 ### P1（Phase 3：mtc 试点）
 - [ ] 按 `08-migration-mtc.md` 走：**M0 基线** → **M1 接入不替换**（mtc 装 `@ui-hub/ui`，两套并存）→ **M2 切片替换**（先 `app-admin/src/admin/sandbox/`：`SandboxPage.tsx` + `SidebarEditor` + `PreviewShell` + `PermissionPreview` + `MockApiPanel`；再 workbench 页群）→ **M3 其余 admin 27 个 tsx 铺开** → **M4 删旧**（`app-frontend/src/components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线，打 tag `pre-uihub-delete`）。
@@ -223,7 +246,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）；`gh-pages` 最新 `2fa18cc`，线上 69 路由验收 0 失败。
+- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `<Phase E commit>`（Phase E，未 deploy）；`gh-pages` 最新 `2fa18cc`，线上 69 路由验收 0 失败。
 - [x] `README.md` 已补（根执行说明）。
 - [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 
@@ -256,16 +279,20 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 23. **Checkbox / Select 与 `surface:false`**：`input`/`select` 是 void 元素不能塞 canvas，玻璃走纯 CSS（`useGlassMaterial({ surface: false })` → `data-glass-mode="css"`）；`Search` 的玻璃在 wrapper 上，玻璃勾选态用 `--uh-glass-brand`。
 24. **测试复跑需要重开 headless Chrome**：`check-docs` 与探针会起独立 user-data-dir 的 headless Chrome，端口随机（9300+），跑完需等其 exit；远程验收走 `CHROME_PROXY=http://127.0.0.1:11080`。
 25. **GitHub Pages 的 index 缓存**：`https://victory878.github.io/ui-hub/` 的 index 响应 `cache-control: max-age=600`，`pnpm deploy:pages` 刚推完的第一轮线上 `check:docs` 可能仍拿到旧 index（曾见 `verify total=57 registry=61` 失败）；等 1–2 分钟（或带 cache-bust 查询串重新取 index 确认资源 hash 已变）再跑线上验收。
-26. **contextlost 探针要收集全部 WebGL2 上下文**：页面里每个 `useGlassEnvironment`/`useGlassCapabilities` 都会创建探测上下文（`probeWebgl2`），只拦最后一个会打到探测上下文而不是渲染器；`scripts/perf-glass.mjs` 用数组 `window.__glassGls` 全量 `loseContext()`。另：`restoreContext()` 在无头 SwiftShader 下对 detached 的渲染器画布不生效（`isGlassContextLost()` 仍为 true），这属于测试环境限制，真机恢复路径待单独验证。
-27. **无头测不到 CSS `backdrop-filter` 光栅成本**：`perf-glass.mjs` 的 lowend 档会直接降级 CSS，但 headless 下帧时间与 baseline 接近（7ms 级）——不能据此推断真机 CSS 降级性能；报告里已写明口径限制。
+26. **`WEBGL_lose_context` 扩展必须在上下文丢失前取**（Phase E 更正 Phase D）：上下文丢失后 `getExtension('WEBGL_lose_context')` 返回 `null`，所以「丢失后再调 `restoreContext()`」实际什么都没做，Phase D 的「restore 不恢复 = 已知限制」是探针 bug。正确做法：lose 前把扩展对象存进数组，restore 时用存下的对象。修正后 headless 与真 GPU 都能 `webglcontextlost → webglcontextrestored` 并回到 webgl。另：渲染器 glCanvas 是 detached 画布，与恢复无关（已单独验证 detached 也能恢复）；`__glassGls` 里的 1×1 探测上下文要排除（`__renderGls()` 只挑尺寸 >1px 的渲染器共享 context）。
+27. **压测 bench 必须自己引 tokens.css / themes.css**（Phase E 更正 Phase D）：`perf-glass.mjs` 的 bench TSX 早先只引了 `@ui-hub/core/glass.css` 与 `@ui-hub/ui`，漏了 `@ui-hub/tokens/tokens.css`、`themes.css` → `--uh-glass-frost` 等全部未定义 → `backdrop-filter: blur(var(--uh-glass-frost))` 整条声明失效（computed `none`），Phase D 的 CSS 回退数字是「无模糊」口径（偏乐观）。已补引；修正后 headless（SwiftShader）长列表 400 层 blur 只有 3–4 fps（p50 约 347–361ms），multi 仍 112–121 fps——所以 headless 数字更不能当弱端真机结论，真机/低端机另开卡实测。
 28. **长列表渲染数**：400 个 `.uh-glass` 节点里只有 ≤2 个拿 canvas（其余 CSS via 预算），`useGlassMaterial` 对每个 glass 节点都会 acquire 再立刻拿到 `budget` 回落 css——`acquire` 失败句柄是便宜的，但节点量很大时仍建议业务侧分页/虚拟化，不要一屏几千个玻璃面。
+29. **`--gpu` 压测口径**：`node scripts/perf-glass.mjs --gpu` 起非 headless Chrome + 真实 GPU（独立 `--user-data-dir`、随机端口、不加 `--headless`/`--disable-gpu`；窗口 1280×800、`--force-device-scale-factor=1`、禁止后台节流）；本机混合显卡上 Chrome 默认报 **Intel UHD Graphics（ANGLE D3D11）** 而不是 GTX 1660 Ti（`--force_high_performance_gpu` 未试）；屏幕 144Hz（p50≈6.9ms）不是真机 60Hz；数值只能当「本机真 GPU 参考」，不能外推弱端真机。
+30. **`Runtime.evaluate` 长 Promise 偶发 `Promise was collected`**：把 rAF 统计的 Promise 先挂到 `window.__benchRun`，再 `Runtime.evaluate(awaitPromise)` 读它；别把长跑 Promise 内联在单次 evaluate 里。另：`--gpu` 偶发单次 300–700ms 帧尖刺（跑几轮里只出现一次），看稳态 p95 与掉帧率，别把单次 max 当稳态。
+31. **真 GPU restore 复验结果（2027-01-02）**：`loseContext()` → 19 面全 css、canvas 0、`{lost:true,available:false,surfaces:0}`；`restoreContext()` → ~1.0s 后 `webglcontextrestored`、回到 `webgl 2 / css 17`、canvas 重建、`available=true`。探针脚本改动见 `scripts/perf-glass.mjs`（`runRestoreScenario`），复现命令见 §1.10。
+32. **Phase E 无代码修改**：只改了 `scripts/perf-glass.mjs`（`--gpu`/`--out`/bench 引 tokens/统计/restore 探针）与文档，故未 deploy（gh-pages `2fa18cc`）；pure docs 的提交仍要过 `pnpm check` / `typecheck` / `build` / `check:docs`。
 
 ---
 
 ## 6. 下一步建议（给接手的人）
 
 1. **先跑一遍验证**（`pnpm install && pnpm check && pnpm typecheck && pnpm build`，再 `pnpm dev` 开 http://localhost:5175）确认现状。
-2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）、Phase D（§1.9，压测 + 清点）全部完成，61/61 beta，线上已同步（`pnpm deploy:pages` 后验收 69 路由 0 失败；Phase D 为纯文档改动未重新部署）。后续只有真机验证/阈值演练（另开卡）与 Phase 3 迁移。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
+2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）、Phase D（§1.9，压测 + 清点）、Phase E（§1.10，真 GPU 压测 + restore 复验）全部完成，61/61 beta，线上为 Phase C 版本（`pnpm deploy:pages` 后验收 69 路由 0 失败；Phase D/E 为纯文档/脚本未部署）。后续只有真手机/弱端实测、弱端长列表模糊体验治理（另开卡）与 Phase 3 迁移。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
 3. **`_inventory-mtc.json` 仍未产出**（B 套 29 个 `Mtc*` 逐组件 props），是 Phase 3 迁移的硬前置。
 4. 做 mtc 替换时严格按 `08-migration-mtc.md` 的 M0→M4，**先切片（sandbox 页群）再铺开**，每步留对照证据；不要一次全量替换。
 5. commit/push 与 `pnpm deploy:pages` 必须等 nb master 拍板。
@@ -297,7 +324,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - `apps/docs/index.html` · `apps/docs/vite.config.ts` · `apps/docs/package.json` · `apps/docs/src/{main.tsx,App.tsx,demos.tsx,demos-extra.tsx,demos-glass.tsx,GlassLab.tsx,docs.css,ia.json}`
 
 **脚本**
-- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）· `scripts/check-tokens.mjs` · `scripts/check-themes.mjs` · `scripts/check-layers.mjs` · `scripts/check-registry.mjs`（`pnpm check`）· `scripts/perf-glass.mjs`（液态玻璃压测，`pnpm perf:glass`）
+- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）· `scripts/check-tokens.mjs` · `scripts/check-themes.mjs` · `scripts/check-layers.mjs` · `scripts/check-registry.mjs`（`pnpm check`）· `scripts/perf-glass.mjs`（液态玻璃压测，`pnpm perf:glass`；`--gpu` 真 GPU + restore 复验，`--out` 写盘）
+- `.agents/memory/reports/REQ-20270102-02-phase-e-glass.md`（Phase E 确认卡，本文件 §1.10 的实现依据）
 
 **注册表**
 - `registry/components.json`（61 条，全 beta；含 `materialContract.glass` Phase A + Phase B + Phase C）
@@ -325,3 +353,4 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - nb master 对 Phase B 确认卡（REQ-20270101-01 v2）回「可以」→ 第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件，60/60 beta；`pnpm check/typecheck/build/check:docs` 全过（68 路由 0 失败）；按确认卡**不自动 deploy**，线上仍是 Phase A 版本。
 - nb master 对 Phase C 确认卡（REQ-20270101-02 v2，口径「2再1」）放行 → `glass.brand` 第 9 键 + 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup + 新 DropdownMenu），61/61 beta；`pnpm check/typecheck/build/check:docs` 全过（69 路由 0 失败）；按确认卡 commit/push 后 `pnpm deploy:pages` 上云并线上复验（见更新注记）。
 - nb master 对 Phase D 确认卡（REQ-20270102-01 v2）回「继续」→ CDP 模拟低端机 + 200 项长列表压测（400 玻璃面只起 2 个 canvas；低端档全 css）+ 61 组件玻璃清单（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；无红线超限 → 无代码修改，报告与清单进 `12-liquid-glass.md` 附录 A/B；按确认卡口径纯文档不 deploy。
+- nb master 对「停还是开 Phase E」回「整」→ Phase E 确认卡（REQ-20270102-02 v1）CONFIRMED：`perf-glass.mjs` 加 `--gpu` 非 headless 真 GPU（Intel UHD · 144Hz）测得 gpu-css long 91–97 fps / p95 14ms / 掉帧 0%、multi 125–144 fps；修正 bench 漏引 tokens.css 与 restore 扩展获取顺序两个探针 bug 后，真 GPU 与 headless 的 `loseContext → restoreContext` 均恢复正常（`webglcontextrestored` → webgl 2 / css 17 / canvas 重建）；headless 修正后长列表 3–4 fps 说明 SwiftShader 不可用于 CSS 模糊评估；无 core 缺陷、无代码修改 → 纯文档/脚本不 deploy（gh-pages 仍 `2fa18cc`）。

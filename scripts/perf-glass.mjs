@@ -1,8 +1,15 @@
-// 液态玻璃 Phase D 压测：低端机模拟（CDP）+ 200 项玻璃长列表 + 同屏多玻璃面 + webglcontextlost。
+// 液态玻璃压测：Phase D（headless + CDP 模拟）+ Phase E（--gpu：非 headless + 本机真实 GPU）。
 // 自建临时 bench 源文件（apps/docs/bench-perf.html、src/bench-perf.tsx、vite.bench-perf.config.mjs），
-// vite build 到 apps/docs/dist-bench-perf 后起无头 Chrome（CDP）测完即删（--keep 可保留现场）。
-// 用法：node scripts/perf-glass.mjs [--keep]
-// 口径：CDP 模拟，不是真机。低端机 = deviceMemory 4 / hardwareConcurrency 2 / DPR 3 / CPU 4× 节流。
+// vite build 到 apps/docs/dist-bench-perf 后起 Chrome（CDP 驱动）测完即删（--keep 可保留现场）。
+//
+// 用法：
+//   node scripts/perf-glass.mjs             # Phase D：headless + SwiftShader + CDP 模拟低端机
+//   node scripts/perf-glass.mjs --gpu       # Phase E：非 headless + 真实 GPU（不加 --disable-gpu / --headless）
+//                                           #          gpu-webgl（默认决策）· gpu-css（prefers-reduced-motion 强制 CSS 降级）· restore 复验
+//   --out <file> 写 JSON 报告；--keep 保留 bench 源文件与构建产物
+//
+// 口径提醒：CDP 模拟不是真机；本机 GTX 1660 Ti / Intel UHD 也不等于弱端真机。
+// 安全：--gpu 只起自己的 Chrome 实例（独立 --user-data-dir、随机端口），跑完关闭并清 profile，不碰用户正在用的浏览器窗口。
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -11,7 +18,11 @@ import { extname, join, normalize, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const docs = resolve(root, "apps/docs");
-const keep = process.argv.includes("--keep");
+const argv = process.argv.slice(2);
+const keep = argv.includes("--keep");
+const gpuMode = argv.includes("--gpu");
+const outIdx = argv.indexOf("--out");
+const outFile = outIdx >= 0 ? argv[outIdx + 1] : null;
 const OUT = "dist-bench-perf";
 const outDir = resolve(docs, OUT);
 const files = {
@@ -45,19 +56,50 @@ export default defineConfig({
 const TSX = `import React from "react";
 import { getGlassRenderer, isGlassContextLost } from "@ui-hub/core";
 import { createRoot } from "react-dom/client";
+import "@ui-hub/tokens/tokens.css";
+import "@ui-hub/tokens/themes.css";
 import "@ui-hub/core/glass.css";
 import {
   Button, Card, Checkbox, Input, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, ToastProvider,
 } from "@ui-hub/ui";
 
-// 捕获全部 WebGL2 context（探测用 + 渲染器共享 context），供探针触发 WEBGL_lose_context
+// 捕获全部 WebGL2 context（探测用 + 渲染器共享 context + 探针），记录 contextlost/restored 事件
 const origGetContext = HTMLCanvasElement.prototype.getContext;
 window.__glassGls = [];
+window.__glassCanvases = [];
+window.__glEvents = [];
 HTMLCanvasElement.prototype.getContext = function (type, ...args) {
   const ctx = origGetContext.call(this, type, ...args);
-  if (type === "webgl2" && ctx && !window.__glassGls.includes(ctx)) window.__glassGls.push(ctx);
+  if (type === "webgl2" && ctx && !window.__glassGls.includes(ctx)) {
+    const idx = window.__glassGls.length;
+    window.__glassGls.push(ctx);
+    window.__glassCanvases.push(this);
+    const tag = this.className || this.tagName.toLowerCase();
+    const push = (type) => window.__glEvents.push({ t: Math.round(performance.now()), type, idx, tag });
+    this.addEventListener("webglcontextlost", () => push("webglcontextlost"));
+    this.addEventListener("webglcontextrestored", () => push("webglcontextrestored"));
+  }
   return ctx;
 };
+window.__gls = () =>
+  window.__glassGls.map((c, i) => {
+    const cv = window.__glassCanvases[i];
+    return {
+      i,
+      lost: c.isContextLost(),
+      tag: cv ? cv.className || cv.tagName.toLowerCase() : "?",
+      w: cv ? cv.width : 0,
+      h: cv ? cv.height : 0,
+    };
+  });
+// 渲染器共享 context = __glassGls 中画布尺寸被渲染器改写过（>1px）的那个；1×1 的是 probeWebgl2 的临时探测上下文
+window.__renderGls = () =>
+  window.__glassGls.filter((c, i) => {
+    const cv = window.__glassCanvases[i];
+    return cv && (cv.width > 1 || cv.height > 1);
+  });
+// STATS 里的 webgl2 探测用独立上下文，不混进 __glassGls
+window.__benchWebgl2 = !!origGetContext.call(document.createElement("canvas"), "webgl2");
 
 const params = new URLSearchParams(location.search);
 const scenario = params.get("s") || "long";
@@ -126,10 +168,12 @@ const chrome =
   [
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
     "/usr/bin/google-chrome",
     "/usr/bin/chromium",
   ].find((p) => existsSync(p));
-if (!chrome) throw new Error("找不到 Chrome，设 CHROME 环境变量");
+if (!chrome) throw new Error("找不到 Chrome/Edge，设 CHROME 环境变量");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -141,7 +185,6 @@ const MIME = {
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const round = (v, d = 2) => (typeof v === "number" && Number.isFinite(v) ? +v.toFixed(d) : v);
 
 let server = null;
 let proc = null;
@@ -179,25 +222,38 @@ try {
 
   const port = 9300 + Math.floor(Math.random() * 600);
   profile = mkdtempSync(join(tmpdir(), "uihub-perf-"));
-  proc = spawn(
-    chrome,
-    [
-      "--headless=new",
-      "--no-sandbox",
-      "--disable-extensions",
-      "--no-first-run",
-      "--enable-unsafe-swiftshader",
-      "--use-angle=swiftshader",
-      "--ignore-gpu-blocklist",
-      `--remote-debugging-port=${port}`,
-      `--user-data-dir=${profile}`,
-      "about:blank",
-    ],
-    { stdio: "ignore" }
-  );
+  // --gpu：非 headless、不加 --disable-gpu（GPU 由本机 Chrome 选真实显卡），独立 user-data-dir，窗口放到屏幕角落。
+  const chromeArgs = gpuMode
+    ? [
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-extensions",
+        "--window-size=1280,800",
+        "--window-position=40,40",
+        "--force-device-scale-factor=1",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
+        "--disable-background-timer-throttling",
+        `--remote-debugging-port=${port}`,
+        `--user-data-dir=${profile}`,
+        "about:blank",
+      ]
+    : [
+        "--headless=new",
+        "--no-sandbox",
+        "--disable-extensions",
+        "--no-first-run",
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader",
+        "--ignore-gpu-blocklist",
+        `--remote-debugging-port=${port}`,
+        `--user-data-dir=${profile}`,
+        "about:blank",
+      ];
+  proc = spawn(chrome, chromeArgs, { stdio: "ignore" });
 
   let wsUrl = null;
-  for (let i = 0; i < 120 && !wsUrl; i++) {
+  for (let i = 0; i < 150 && !wsUrl; i++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
       const page = list.find((t) => t.type === "page");
@@ -224,7 +280,7 @@ try {
       msg.error ? rej(new Error(msg.error.message)) : res(msg.result);
     } else if (msg.method === "Runtime.exceptionThrown") {
       const d = msg.params.exceptionDetails;
-      exceptions.push(`${d.text} ${d.exception?.description ?? ""}`.slice(0, 200));
+      exceptions.push(`${d.text} ${d.exception?.description ?? ""}`.slice(0, 300));
     }
   });
   const send = (method, params = {}) =>
@@ -262,10 +318,32 @@ try {
     await sleep(900);
   };
 
+  const GPU_INFO = `(() => {
+    try {
+      const c = document.createElement("canvas");
+      const gl = c.getContext("webgl2");
+      if (!gl) return { webgl2: false, dpr: devicePixelRatio, ua: navigator.userAgent };
+      const e = gl.getExtension("WEBGL_debug_renderer_info");
+      return {
+        webgl2: true,
+        vendor: e ? gl.getParameter(e.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+        renderer: e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+        version: gl.getParameter(gl.VERSION),
+        dpr: devicePixelRatio,
+        screen: [screen.width, screen.height],
+        inner: [innerWidth, innerHeight],
+        ua: navigator.userAgent,
+      };
+    } catch (err) {
+      return { error: String(err) };
+    }
+  })()`;
+
   const STATS = `(() => {
     const glass = [...document.querySelectorAll(".uh-glass")];
     const modes = {};
     const materials = {};
+    const reasons = {};
     for (const el of glass) {
       const m = el.getAttribute("data-glass-mode") || "none";
       modes[m] = (modes[m] || 0) + 1;
@@ -277,21 +355,31 @@ try {
       const r = el.getBoundingClientRect();
       return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
     }).length;
+    const blur = (() => {
+      const el = document.querySelector(".uh-glass");
+      if (!el) return "none";
+      const cs = getComputedStyle(el);
+      const v = cs.getPropertyValue("backdrop-filter") || cs.getPropertyValue("-webkit-backdrop-filter") || "";
+      return v.trim() || "none";
+    })();
     return {
       glassTotal: glass.length,
       glassInViewport: visible,
       canvases,
       modes,
       materials,
+      blurOnFirst: blur,
+      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
       dpr: devicePixelRatio,
       innerWidth,
       innerHeight,
       hardwareConcurrency: navigator.hardwareConcurrency,
       deviceMemory: navigator.deviceMemory ?? null,
-      webgl2: !!document.createElement("canvas").getContext("webgl2"),
+      webgl2: window.__benchWebgl2 === true,
     };
   })()`;
 
+  // 帧间隔统计：掉帧 = 帧间隔 > 33.4ms（60Hz 下丢 2 帧及以上）；光栅卡顿尖刺 = 帧间隔 > 50ms
   const RUN = (ms) => `new Promise((resolve) => {
     const scroller = document.getElementById("scroller");
     const deltas = [];
@@ -306,13 +394,24 @@ try {
         deltas.shift();
         const sorted = [...deltas].sort((a, b) => a - b);
         const q = (p) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
+        const p50 = q(0.5);
+        const p95 = q(0.95);
+        const max = sorted[sorted.length - 1];
+        const dropped = deltas.filter((d) => d > 33.4).length;
+        const stalls = deltas.filter((d) => d > 50).length;
+        const longTasks = deltas.filter((d) => d > 100).length;
         resolve({
           frames: deltas.length,
           durationMs: Math.round(now - start),
           fps: +((deltas.length) / ((now - start) / 1000)).toFixed(1),
-          p50: +q(0.5).toFixed(1),
-          p95: +q(0.95).toFixed(1),
-          max: +sorted[sorted.length - 1].toFixed(1),
+          p50: +p50.toFixed(1),
+          p95: +p95.toFixed(1),
+          max: +max.toFixed(1),
+          droppedFrames: dropped,
+          droppedPct: +((dropped / deltas.length) * 100).toFixed(2),
+          stallsOver50: stalls,
+          stallsOver100: longTasks,
+          refreshHzEst: +(1000 / p50).toFixed(1),
         });
       }
     }
@@ -331,101 +430,164 @@ try {
     await send("Emulation.setCPUThrottlingRate", { rate: 1 });
   };
 
-  const report = { generatedAt: new Date().toISOString(), mode: "CDP emulation", profiles: {} };
+  // 新 target 跑 webglcontextlost → restoreContext() 复验（headless / GPU 共用）
+  const runRestoreScenario = async (label) => {
+    const cleanTarget = await send("Target.createTarget", { url: "about:blank" });
+    await sleep(500);
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    const pageInfo = targets.find((t) => t.id === cleanTarget.targetId);
+    if (!pageInfo?.webSocketDebuggerUrl) throw new Error("clean target ws url missing");
+    const cleanWs = new WebSocket(pageInfo.webSocketDebuggerUrl);
+    await new Promise((res, rej) => {
+      cleanWs.addEventListener("open", res, { once: true });
+      cleanWs.addEventListener("error", () => rej(new Error("clean target ws failed")), { once: true });
+    });
+    let cseq = 0;
+    const cpend = new Map();
+    cleanWs.addEventListener("message", (ev) => {
+      const msg = JSON.parse(String(ev.data));
+      if (msg.id && cpend.has(msg.id)) {
+        const { res, rej } = cpend.get(msg.id);
+        cpend.delete(msg.id);
+        msg.error ? rej(new Error(msg.error.message)) : res(msg.result);
+      }
+    });
+    const csend = (method, params = {}) =>
+      new Promise((res, rej) => {
+        const id = ++cseq;
+        cpend.set(id, { res, rej });
+        cleanWs.send(JSON.stringify({ id, method, params }));
+      });
+    const ceval = async (expression) => {
+      const r = await csend("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+      if (r.exceptionDetails) throw new Error(r.exceptionDetails.text || "evaluate threw");
+      return r.result.value;
+    };
+    const CORE = `({ lost: window.__core?.isGlassContextLost?.(), rendererLost: window.__core?.getGlassRenderer?.()?.contextLost ?? null, available: window.__core?.getGlassRenderer?.()?.available ?? null, surfaces: window.__core?.getGlassRenderer?.()?.surfaceCount ?? null })`;
+    const result = {};
+    try {
+      await csend("Page.enable");
+      await csend("Runtime.enable");
+      await csend("Page.navigate", { url: `${base}?s=multi&p=${label}` });
+      await sleep(2400);
+      result.before = await ceval(STATS);
+      result.coreBefore = await ceval(CORE);
+      result.glsBefore = await ceval("window.__gls ? window.__gls() : []");
+      // 只对渲染器共享 context 做 lose/restore（1×1 的 probeWebgl2 探测上下文不参与，避免噪音）；
+      // 注意：WEBGL_lose_context 扩展必须在上下文丢失之前取好，丢失后 getExtension() 返回 null。
+      await ceval(`(() => {
+        window.__glEvents.length = 0;
+        window.__targets = window.__renderGls ? window.__renderGls() : [];
+        window.__targetExts = window.__targets.map((c) => c.getExtension('WEBGL_lose_context'));
+        window.__targetExts.forEach((e) => e && e.loseContext());
+        return window.__targets.length;
+      })()`);
+      await sleep(1000);
+      result.afterLoss = await ceval(STATS);
+      result.coreAfterLoss = await ceval(CORE);
+      result.glsAfterLoss = await ceval("window.__gls ? window.__gls() : []");
+      result.eventsAfterLoss = await ceval("window.__glEvents.slice()");
+      await ceval("(window.__targetExts || []).forEach((e) => e && e.restoreContext())");
+      let events = [];
+      let core = null;
+      for (let i = 0; i < 30; i++) {
+        await sleep(200);
+        events = await ceval("window.__glEvents.slice()");
+        core = await ceval(CORE);
+        if (events.some((e) => e.type === "webglcontextrestored") && core && core.lost === false) break;
+      }
+      await sleep(1500);
+      result.afterRestore = await ceval(STATS);
+      result.coreAfterRestore = core;
+      result.glsAfterRestore = await ceval("window.__gls ? window.__gls() : []");
+      result.eventsAfterRestore = await ceval("window.__glEvents.slice()");
+      result.restoredEventCount = result.eventsAfterRestore.filter((e) => e.type === "webglcontextrestored").length;
+      result.lostEventCount = result.eventsAfterRestore.filter((e) => e.type === "webglcontextlost").length;
+    } finally {
+      try {
+        cleanWs.close();
+      } catch {}
+    }
+    return result;
+  };
+
+  const report = {
+    generatedAt: new Date().toISOString(),
+    mode: gpuMode ? "real GPU (non-headless Chrome, CDP-driven)" : "CDP emulation (headless Chrome + SwiftShader)",
+    profiles: {},
+  };
   const runProfile = async (name) => {
     const entry = {};
     for (const s of ["long", "multi"]) {
       await goto(`s=${s}&p=${name}`);
       const stats = await evalJs(STATS);
-      const frames = await evalJs(RUN(s === "long" ? 4000 : 2500));
+      // 把 rAF 统计的 Promise 挂到 window 上再 await，避免 CDP 偶发 "Promise was collected"
+      await evalJs(`window.__benchRun = ${RUN(s === "long" ? 4000 : 2500)}; 0`);
+      const frames = await evalJs("window.__benchRun");
       entry[s] = { stats, frames };
     }
     report.profiles[name] = entry;
   };
 
-  // ① 基线：DPR 1、无 CPU 节流、真实 navigator
-  await enableBaseline();
-  await runProfile("baseline");
-
-  // ② 低端机模拟：DPR 3、CPU 4×、deviceMemory 4、hardwareConcurrency 2
-  await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => 4, configurable: true });
+  if (gpuMode) {
+    report.gpu = await evalJs(GPU_INFO);
+    await enableBaseline();
+    // gpu-css：用 prefers-reduced-motion: reduce 让 decideGlass 走纯 CSS 毛玻璃（backdrop-filter），测光栅成本
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    await runProfile("gpu-css");
+    await send("Emulation.setEmulatedMedia", { features: [] });
+    await runProfile("gpu-webgl");
+    report.restoreCheck = await runRestoreScenario("gpu-restore");
+  } else {
+    // ① 基线：DPR 1、无 CPU 节流、真实 navigator
+    await enableBaseline();
+    await runProfile("baseline");
+    // ② 低端机模拟：DPR 3、CPU 4×、deviceMemory 4、hardwareConcurrency 2
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => 4, configurable: true });
 Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => 2, configurable: true });`,
-  });
-  await enableLowEnd();
-  await runProfile("lowend");
-
-  // ③ webglcontextlost（基线，multi）：触发共享 context 丢失 → 全部降级 css；restore 后恢复 webgl
-  // 说明：Page.addScriptToEvaluateOnNewDocument 的覆盖对 target 内后续导航持续生效，故重新起一个干净 target 做该场景。
-  const cleanTarget = await send("Target.createTarget", { url: "about:blank" });
-  await sleep(400);
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const pageInfo = targets.find((t) => t.id === cleanTarget.targetId);
-  if (!pageInfo?.webSocketDebuggerUrl) throw new Error("clean target ws url missing");
-  const cleanWs = new WebSocket(pageInfo.webSocketDebuggerUrl);
-  await new Promise((res, rej) => {
-    cleanWs.addEventListener("open", res, { once: true });
-    cleanWs.addEventListener("error", () => rej(new Error("clean target ws failed")), { once: true });
-  });
-  let cseq = 0;
-  const cpend = new Map();
-  cleanWs.addEventListener("message", (ev) => {
-    const msg = JSON.parse(String(ev.data));
-    if (msg.id && cpend.has(msg.id)) {
-      const { res, rej } = cpend.get(msg.id);
-      cpend.delete(msg.id);
-      msg.error ? rej(new Error(msg.error.message)) : res(msg.result);
-    }
-  });
-  const csend = (method, params = {}) =>
-    new Promise((res, rej) => {
-      const id = ++cseq;
-      cpend.set(id, { res, rej });
-      cleanWs.send(JSON.stringify({ id, method, params }));
     });
-  const ceval = async (expression) => {
-    const r = await csend("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
-    if (r.exceptionDetails) throw new Error(r.exceptionDetails.text || "evaluate threw");
-    return r.result.value;
-  };
-  await csend("Page.enable");
-  await csend("Runtime.enable");
-  await csend("Page.navigate", { url: `${base}?s=multi&p=ctxlost` });
-  await sleep(2200);
-  const before = await ceval(STATS);
-  const ctxCount = await ceval("(window.__glassGls || []).filter((c) => !c.isContextLost()).length");
-  let lost = null;
-  if (ctxCount > 0) {
-    await ceval("(window.__glassGls || []).forEach((c) => c.getExtension('WEBGL_lose_context')?.loseContext())");
-    await sleep(800);
-    lost = { afterLoss: await ceval(STATS) };
-    await ceval("(window.__glassGls || []).forEach((c) => c.getExtension('WEBGL_lose_context')?.restoreContext())");
-    await sleep(3000);
-    lost.afterRestore = await ceval(STATS);
-    lost.coreAfterRestore = await ceval("({ flag: window.__core?.isGlassContextLost?.(), rendererLost: window.__core?.getGlassRenderer?.()?.contextLost ?? null, gls: (window.__glassGls || []).map((c) => c.isContextLost()).filter((v) => !v).length + '/' + (window.__glassGls || []).length })");
+    await enableLowEnd();
+    await runProfile("lowend");
+    // ③ webglcontextlost（基线，multi）
+    report.contextLost = await runRestoreScenario("ctxlost");
   }
-  report.contextLost = { before, ctxCount, ...lost };
-  cleanWs.close();
 
   if (exceptions.length) {
     failures = exceptions.length;
     report.exceptions = exceptions.slice(0, 10);
   }
 
-  console.log(JSON.stringify(report, null, 2));
+  const json = JSON.stringify(report, null, 2);
+  if (outFile) writeFileSync(resolve(root, outFile), json, "utf8");
+  console.log(json);
 } catch (e) {
   failures = 1;
   console.error("perf-glass failed:", e?.stack || e);
 } finally {
-  try { ws?.close(); } catch {}
-  try { proc?.kill(); } catch {}
-  try { server?.close(); } catch {}
-  try { profile && rmSync(profile, { recursive: true, force: true }); } catch {}
+  try {
+    ws?.close();
+  } catch {}
+  try {
+    proc?.kill();
+  } catch {}
+  try {
+    server?.close();
+  } catch {}
+  // 等自己的 Chrome 退出后再删临时 profile（Windows 会锁文件）
+  await sleep(900);
+  try {
+    profile && rmSync(profile, { recursive: true, force: true });
+  } catch {}
   if (!keep) {
     for (const p of [files.html, files.tsx, files.cfg]) {
-      try { rmSync(p, { force: true }); } catch {}
+      try {
+        rmSync(p, { force: true });
+      } catch {}
     }
-    try { rmSync(outDir, { recursive: true, force: true }); } catch {}
+    try {
+      rmSync(outDir, { recursive: true, force: true });
+    } catch {}
   }
 }
 process.exit(failures ? 1 : 0);

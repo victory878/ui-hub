@@ -127,10 +127,74 @@
 | lowend | multi | 19 | 19 | **0** | css 19 | 361 / 2503ms | 144.2 | 6.9 | 7.0 | 7.2 |
 
 - 低端档全 css 的原因：`decideGlass` 在 `hardwareConcurrency < 4`（`GLASS_LIMITS.minHardwareConcurrency`）时直接降级 CSS，不创建渲染器。
-- `webglcontextlost`（baseline multi）：对页面全部 61 个 WebGL2 上下文调用 `WEBGL_lose_context.loseContext()` 后 → canvas **0**、模式 **css 19**、无异常；`restoreContext()` 等 3 秒后仍为 css 19、`isGlassContextLost() === true`（渲染器画布为 detached 元素，SwiftShader 下未恢复）。**已知限制**，本轮不动 core，后续另开卡验证真机恢复路径。
+- `webglcontextlost`（baseline multi）：对页面全部 61 个 WebGL2 上下文调用 `WEBGL_lose_context.loseContext()` 后 → canvas **0**、模式 **css 19**、无异常；`restoreContext()` 等 3 秒后仍为 css 19、`isGlassContextLost() === true`（渲染器画布为 detached 元素，SwiftShader 下未恢复）。当时记为「已知限制」——**Phase E 更正：这是探针缺陷，非 core 缺陷，见附录 C §13.3**。
 - 红线对照：同屏 canvas ≤ 2 ✅（baseline 400 面只有 2 个 canvas）；单层尺寸/视口比 / DPR ≤ 1.5 由 `GLASS_LIMITS` 约束（本轮未改）；低端档降级路径无报错 ✅。
-- 口径限制：无头环境下 CSS `backdrop-filter` 的光栅化成本不体现在 rAF 帧时间里，lowend 帧时间与 baseline 接近属正常；**真机 CSS 降级成本需单独实测**。
+- 口径限制（**Phase E 更正**）：本附录的 bench 页当时漏引 `tokens.css` / `themes.css`，`--uh-glass-frost` 未定义 → `backdrop-filter: blur(var(--uh-glass-frost))` 整条失效（computed `none`），所以上面的 CSS 回退数字是「无模糊 CSS」口径（偏乐观）；修正后的数字与真 GPU 结果见附录 C。
 - 结论：无超红线项 → 不做代码/阈值修改 → 仅文档提交，不触发部署。
+
+## 13. 附录 C：Phase E —— 真 GPU CSS 降级压测 + restoreContext 复验（2027-01-02）
+
+> 确认卡：REQ-20270102-02 v1 CONFIRMED（`.agents/memory/reports/REQ-20270102-02-phase-e-glass.md`），nb master 对「停还是开 Phase E」回「整」。口径：**真 GPU、非 headless Chrome**（本机桌面端参考），**不是真手机 / 独立低端机**。
+
+### 13.1 口径与环境
+
+- 浏览器：Chrome 121 headful，经 CDP（`--remote-debugging-port` + 独立 `--user-data-dir=<temp>`）驱动；**不带 `--headless`、不带 `--disable-gpu`**；窗口 1280×800（`--force-device-scale-factor=1`），禁止后台/遮挡节流。
+- GPU：`ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)`——本机是混合显卡（另有 GTX 1660 Ti），但 Chrome 默认选 Intel UHD；未验证 `--force_high_performance_gpu` 的差异。
+- 屏幕：1920×1080，DPR 1，rAF 估算刷新 **144.9Hz**（p50 ≈ 6.9ms）；`navigator.hardwareConcurrency = 12`、`deviceMemory = 8`（非低端档）。真手机 / 独立低端机不可得，属限制。
+- 场景与 Phase D 相同：`long` = 200 行玻璃 Card + 200 玻璃 Button = **400 玻璃面**（每 rAF 滚动 48px，4s）；`multi` = 同屏 **19 玻璃面**（2.5s 静止）。
+- 档位：`gpu-css` = `Emulation.setEmulatedMedia` 强制 `prefers-reduced-motion: reduce`（全部走 CSS 回退，`backdrop-filter` 计算值为 `blur(12px) saturate(1.4)`）；`gpu-webgl` = 默认决策（≤2 个 webgl 面，其余 CSS 仍带 blur）。
+- 掉帧定义：帧间隔 **> 33.4ms**（60Hz 下丢 2 帧以上）；光栅卡顿尖刺：**> 50ms**（另记 > 100ms）。每档跑两轮（run2 / run3）。
+- 复现：`node scripts/perf-glass.mjs --gpu --out scripts/.perf-gpu.json`（真 GPU）；`node scripts/perf-glass.mjs --out scripts/.perf-headless.json`（修正后 headless）。
+
+### 13.2 真 GPU 实测（两轮）
+
+| 档位 | 场景 | 玻璃面 | canvas | 模式 | fps | p50 | p95 | max | 掉帧率 | 尖刺 |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|---|
+| gpu-css | long | 400 | 0 | css 400 | 96.7 / 90.9 | 7.1 / 13.8 | 14.0 / 14.0 | 14.1 / 20.9 | 0% / 0% | 无 |
+| gpu-css | multi | 19 | 0 | css 19 | 125.3 / 144.3 | 6.9 / 6.9 | 7.0 / 7.0 | 333.4 / 7.3 | 0.32% / 0% | 1 次 >50ms（含 >100ms） |
+| gpu-webgl | long | 400 | 2 | webgl 2 / css 398 | 97.4 / 99.2 | 7.0 / 7.0 | 14.0 / 14.0 | 14.1 / 14.0 | 0% / 0% | 无 |
+| gpu-webgl | multi | 19 | 2 | webgl 2 / css 17 | 144.2 / 143.6 | 6.9 / 6.9 | 7.0 / 7.0 | 7.3 / 13.8 | 0% / 0% | 无 |
+
+- 稳态结论（Intel UHD）：长列表 400 面（CSS 模糊）约 **91–97 fps**、p95 14ms（每 2 帧 1 次 14ms 的节奏）、无 >33.4ms 掉帧；同屏 19 面约 **144 fps**（与 144Hz 刷新对齐）。`gpu-webgl` 与 `gpu-css` 帧率接近——瓶颈在 400 层 CSS `backdrop-filter` 的光栅化，而不是 2 个 WebGL 折射面。
+- 噪声：两轮里出现过一次性 333ms（multi 一轮）与 729ms（run1 无 blur 时 gpu-css long）级尖刺，疑冷启动/驱动，按噪声记录；看稳态 p95 与掉帧率，不拿单次 max 当稳态。所有运行 `Runtime.exceptionThrown` 为 0。
+
+### 13.3 Phase D 两处口径勘误（探针缺陷，非 core 缺陷）
+
+1. **restore 未恢复是探针 bug**：`getExtension('WEBGL_lose_context')` 在上下文已丢失后返回 `null`，所以 Phase D 的 `restoreContext()` 实际**从未被调用**。修正：在 `loseContext()` 之前先保存扩展对象，restore 时用保存的对象。修正后 headless 与真 GPU 均能恢复（见 13.5）。另用 `scripts/.probe-restore.mjs` 单独验证 detached vs attached canvas：两者都能 `lost → restored`。
+2. **bench 漏引 tokens.css / themes.css**：Phase D 的 `bench-perf.tsx` 没引 `@ui-hub/tokens/tokens.css` 与 `themes.css`，`--uh-glass-frost` 等未定义 → `backdrop-filter: blur(var(--uh-glass-frost))` 整条声明失效（computed 为 `none`）。所以 **附录 A 的 CSS 回退数字是「无模糊 CSS」口径**（偏乐观）。已在 `scripts/perf-glass.mjs` 中补引；表 13-4 给出修正后 headless 数据。
+
+### 13.4 与 Phase D headless 基线并排（修正后）
+
+| 口径 | 档位 | 场景 | canvas / 模式 | fps | p50 | p95 | max | 掉帧率 |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Phase D 原（无 blur，仅供对照） | baseline | long | 2 / webgl 2 + css 398 | 117.2 | 7.0 | 13.9 | 20.9 | —（未统计） |
+| Phase D 原（无 blur） | lowend | long | 0 / css 400 | 141.4 | 6.9 | 7.0 | 20.9 | — |
+| Phase E 修正 headless（SwiftShader，含 blur） | baseline | long | 2 / webgl 2 + css 398 | **3.4** | **347.2** | 388.9 | 388.9 | **85.7%**（12 帧） |
+| Phase E 修正 headless（含 blur） | lowend | long | 0 / css 400 | **3.5** | **361.1** | 381.9 | — | **78.6%**（11 帧） |
+| Phase E 修正 headless（含 blur） | baseline | multi | 2 / webgl 2 + css 17 | 120.8 | — | 7.0 | 236.0 | 1 次尖刺 |
+| Phase E 修正 headless（含 blur） | lowend | multi | 0 / css 19 | 112.7 | — | 7.0 | 555.5 | 1 次尖刺 |
+| **Phase E 真 GPU（参考）** | gpu-css | long | 0 / css 400 | **90.9–96.7** | 7.1–13.8 | 14.0 | 20.9 | **0%** |
+| **Phase E 真 GPU（参考）** | gpu-webgl | long | 2 / webgl 2 + css 398 | **97.4–99.2** | 7.0 | 14.0 | 14.1 | **0%** |
+
+- 口径差异：headless 是 SwiftShader **软件光栅**，400 层 CSS `backdrop-filter` 在软件合成下直接掉到 3–4 fps，**不可用**；真 GPU（Intel UHD）下同工况 91–97 fps。因此真机/弱端结论不能由 headless 外推；Phase D 的「headless 与 baseline 接近」在补回 blur 后也不成立（无 blur 时才接近）。
+- 真机建议：弱端（低端 GPU / 小内存）长列表不要把几百个玻璃面放同屏，业务侧分页/虚拟化；后续可评估「CSS 模糊层数预算」（属 core 行为变更，需另开卡）。
+
+### 13.5 `restoreContext()` 复验（真 GPU，headless 修正后同样通过）
+
+| 阶段 | 模式 | canvas | `isGlassContextLost()` | `renderer.contextLost` | `available` | `surfaces` | 事件 |
+|---|---|---:|---|---|---|---:|---|
+| 初始 | webgl 2 / css 17 | 2 | false | false | true | 2 | — |
+| `loseContext()` 后 | **css 19** | **0** | **true** | **true** | false | 0 | `webglcontextlost`（渲染器画布 288×345） |
+| `restoreContext()` 后（约 1.0s） | **webgl 2 / css 17** | **2**（重建） | **false** | **false** | **true** | **2** | `webglcontextrestored`（该 gl 上下文 `lost=false`） |
+
+- 结论：恢复链路（`webglcontextlost` → 降级 CSS → `webglcontextrestored` → `initResources()` → `notifyGlassContextLost(false)` → `useGlassMaterial` effect 重新 acquire）**工作正常，core 无缺陷，无代码修改**。修正后 headless 结果一致：`{modes:{webgl:2,css:17}, canvases:2, core:{lost:false, available:true, surfaces:2}}`。
+- 过程中所有运行 `Runtime.exceptionThrown` 为 0。
+
+### 13.6 缺陷登记与限制
+
+- **已修**：探针两处（`scripts/perf-glass.mjs` 的 `--gpu` 模式、`__targetExts` 先存后 lose、bench 补引 tokens；非产品代码）。
+- **产品代码/令牌/core 导出**：零改动 → 不触发部署（gh-pages 仍 `2fa18cc`）。
+- **观察项（另开卡）**：① 真手机 / 独立低端机（非本机 Intel UHD 144Hz）实测；② 弱端长列表 CSS `backdrop-filter` 体验治理（分页/虚拟化提示或 CSS 模糊预算，属 core 变更）；③ 混合显卡 `--force_high_performance_gpu` 差异未验。
 
 ## 12. 附录 B：玻璃清单（61 / 61 清点）
 

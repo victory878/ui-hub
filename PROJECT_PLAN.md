@@ -39,12 +39,12 @@
 
 ## 进行中
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
-- **液态玻璃**：**Phase A + B + C + D 均已完成**（A：tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu），registry 61/61 beta；D：CDP 模拟低端机 + 200 项长列表压测（400 玻璃面 → 仅 2 canvas；低端档全 css）+ 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配），无红线超限、无代码修改，报告见 `12-liquid-glass.md` 附录 A/B）。
+- **液态玻璃**：**Phase A + B + C + D + E 均已完成**（A：tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu），registry 61/61 beta；D：CDP 模拟低端机 + 200 项长列表压测 + 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；E：真 GPU 非 headless 压测（Intel UHD · 144Hz：gpu-css long 91–97 fps / p95 14ms / 掉帧 0%，gpu-webgl long 97–99 fps，multi 125–144 fps）+ `restoreContext()` 复验通过（`webglcontextlost → webglcontextrestored`，~1.0s 回 webgl 2 / css 17 / canvas 2）+ 更正 Phase D 两处探针口径，无 core 缺陷、无代码修改，报告见 `12-liquid-glass.md` 附录 C / HANDOFF §1.10）。
 - Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；docs 站只做过 preview + 无头 CDP 验收，没做 dev 长跑目检。
-- Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`、`bd5f0d8`）；Phase C 收尾已按确认卡 REQ-20270101-02 v2 执行 `pnpm deploy:pages` 上云（gh-pages `2fa18cc`），线上 `checked 69 routes (registry 61 components), 0 failed`。Phase D（压测 + 清点）按确认卡 REQ-20270102-01 v2 为纯文档改动，只 commit/push、**不 deploy**。
+- Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`、`bd5f0d8`）；Phase C 收尾已按确认卡 REQ-20270101-02 v2 执行 `pnpm deploy:pages` 上云（gh-pages `2fa18cc`），线上 `checked 69 routes (registry 61 components), 0 failed`。Phase D（`6d58bea`、`a090f2b`）与 Phase E（`<Phase E commit>`）为纯文档/脚本改动，只 commit/push、**不 deploy**。
 
 ## 下一步
-- 液态玻璃后续（另开卡）：contextlost `restoreContext` 真机恢复验证、真机 CSS `backdrop-filter` 降级成本实测；`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做。
+- 液态玻璃后续（另开卡）：真手机 / 独立低端机实测；弱端长列表 400 面 CSS `backdrop-filter` 开销体验治理（业务侧分页/虚拟化，或评估 CSS 模糊预算——属 core 变更）；`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做。
 - `_inventory-mtc.json`（Phase 3 硬前置）。
 - Phase 3 mtc 试点切片：先 `app-admin` 的 `sandbox` + workbench 两页群，再铺开（严格按 `08-migration-mtc.md` M0→M4）。
 - Phase 4 删旧：mtc 内 `components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线并记 deprecation 映射（打 tag `pre-uihub-delete`）。
@@ -121,6 +121,13 @@
 
 - 2027-01-02 **液态玻璃 Phase D（压测 + 61 组件清点）**（确认卡 REQ-20270102-01 v2 CONFIRMED；nb master 口径：CDP 模拟低端机、纯文档不 deploy）：
   - 脚本 `scripts/perf-glass.mjs`（`pnpm perf:glass`）：自生成 bench 页 → vite 构建 → 无头 Chrome（SwiftShader）+ CDP 驱动（DPR / CPU 节流 / 覆盖 `deviceMemory`、`hardwareConcurrency`）→ 输出 JSON，跑完自动清理临时文件。
-  - 压测（CDP 模拟，非真机）：baseline long（400 玻璃面）canvas 2 / webgl 2 + css 398 / fps 117.2 / p50 7.0 / p95 13.9 / max 20.9；baseline multi（19 面）canvas 2 / fps 144.2 / p50 6.9 / p95 7.0 / max 7.3；lowend（DRAM 3 / CPU 4× / mem 4 / hw 2）long 400 面全 css / canvas 0 / fps 141.4 / p50 6.9 / p95 7.0 / max 20.9；lowend multi 19 面全 css / canvas 0 / fps 144.2 / p50 6.9 / p95 7.0 / max 7.2；contextlost 全 61 上下文 lose → canvas 0 / 全 css / 无异常，restoreContext 在 headless 下未恢复（已知限制，不动 core）。
+  - 压测（CDP 模拟，非真机）：baseline long（400 玻璃面）canvas 2 / webgl 2 + css 398 / fps 117.2 / p50 7.0 / p95 13.9 / max 20.9；baseline multi（19 面）canvas 2 / fps 144.2 / p50 6.9 / p95 7.0 / max 7.3；lowend（DRAM 3 / CPU 4× / mem 4 / hw 2）long 400 面全 css / canvas 0 / fps 141.4 / p50 6.9 / p95 7.0 / max 20.9；lowend multi 19 面全 css / canvas 0 / fps 144.2 / p50 6.9 / p95 7.0 / max 7.2；contextlost 全 61 上下文 lose → canvas 0 / 全 css / 无异常，restoreContext 在 headless 下未恢复（当时记为已知限制——**Phase E 更正为探针 bug**）。
   - 清点：61 组件中 15 个带 `material="glass"`（12 `solid+glass` + 3 独立玻璃组件），46 个不纳入；demo 缺 0；registry ↔ ia.json 对齐 0 错配。
-  - 红线对照无超限 → 无代码修改；报告与清单落入 `docs/design/12-liquid-glass.md` 附录 A / 附录 B（§11 / §12）；HANDOFF 加 §1.9、坑 26–28。门槛实测：`pnpm check` 四项 OK、`pnpm typecheck` 0 error、`pnpm build` 135 modules（css 109.57kB / js 462.71kB）、`pnpm check:docs` 69 路由 0 failed。已提交推送 `6d58bea`（6 files, +625/-7）；按确认卡口径纯文档不 deploy（gh-pages 仍 `2fa18cc`）。
+  - 红线对照无超限 → 无代码修改；报告与清单落入 `docs/design/12-liquid-glass.md` 附录 A / 附录 B（§11 / §12）；HANDOFF 加 §1.9、坑 26–28。门槛实测：`pnpm check` 四项 OK、`pnpm typecheck` 0 error、`pnpm build` 135 modules（css 109.57kB / js 462.71kB）、`pnpm check:docs` 69 路由 0 failed。已提交推送 `6d58bea`（6 files, +625/-7）与 `a090f2b`（文档）；按确认卡口径纯文档不 deploy（gh-pages 仍 `2fa18cc`）。
+
+- 2027-01-02 **液态玻璃 Phase E（真 GPU 压测 + restoreContext 复验）**（确认卡 REQ-20270102-02 v1 CONFIRMED；nb master 对「停还是开 Phase E」回「整」）：
+  - `scripts/perf-glass.mjs` 增 `--gpu`（非 headless Chrome，真实 GPU，独立 `--user-data-dir`，不加 `--headless`/`--disable-gpu`）与 `--out`；bench 补引 `tokens.css`/`themes.css`；统计加掉帧率 / 尖刺 / `blurOnFirst` / `refreshHzEst`；restore 探针改为「lose 前保存 `WEBGL_lose_context` 扩展对象」。
+  - 真 GPU（Intel UHD · ANGLE D3D11 · 144Hz · 窗口 1280×800，两轮）：gpu-css long fps 96.7 / 90.9（p50 7.1 / 13.8，p95 14.0，掉帧 0%）；gpu-css multi fps 125.3 / 144.3（max 333.4 / 7.3）；gpu-webgl long fps 97.4 / 99.2（canvas 2，webgl 2 + css 398，p95 14.0）；gpu-webgl multi fps 144.2 / 143.6（canvas 2，webgl 2 + css 17）。
+  - 修正后 headless（SwiftShader，带 tokens.css）：baseline long 3.4 fps / p50 347.2ms / 掉帧 85.7%；lowend long 3.5 fps / p50 361.1ms / 掉帧 78.6%；multi 112–121 fps → 软件光栅不可用于评估 CSS 模糊。
+  - `restoreContext()` 复验：真 GPU 与 headless 修正后均恢复（事件 `webglcontextlost → webglcontextrestored`，约 1.0s，19 面回 webgl 2 / css 17、canvas 重建 2、`available=true`）→ **无 core 缺陷、无代码修改**。更正 Phase D 两处口径：① restore 未恢复是探针 bug（丢失后 `getExtension` 返回 null）；② 附录 A 的 CSS 数字是「无模糊」口径（bench 漏引 tokens）。
+  - 报告写入 `docs/design/12-liquid-glass.md` 附录 C（§14）、HANDOFF §1.10 + 坑 26/27 改写 + 29–32；门槛：`pnpm check` 四项 OK、`pnpm typecheck` 0 error、`pnpm build` 过、`pnpm check:docs` 69 路由 0 failed。提交 `<Phase E commit>`（未 deploy，gh-pages 仍 `2fa18cc`）。

@@ -165,6 +165,7 @@
   - `scripts/check-docs.mjs`：固定路由加 `links`，新增动效库断言（≥8 条、舞台/源码/四项元信息）与友链断言（≥4 组、https 链接、名称+一句话）。
   - 文档：`11-motion.md` §5（动效库清单与规则）、`10-style-references.md` §5.1（友链页规则）。
   - 门槛：`pnpm check` 四项 OK · `pnpm typecheck` 0 · `pnpm build` 过（139 modules，css 112.62kB / js 502.60kB）· `pnpm check:docs` 72 路由 0 failed · `pnpm check:links` 57 条 0 死链。
+  - 提交 `690156d`（已 push）；`pnpm deploy:pages` → gh-pages `9b1b350`；线上 check-docs 72 路由 0 failed（links: 5 组 / 57 条）。
 
 - 2027-01-02 **液态玻璃 Phase I（数据质量加固 + 阈值重定 + 接入指南）**（确认卡 REQ-20270102-06 v1 CONFIRMED）：
   - `scripts/perf-glass.mjs`：`--rounds` / `--budget` / `--flat-style` / `--scenarios` 参数透传，`summaries` 输出 median/min/max/std；`--gpu` 实例加 `--disable-features=CalculateNativeWinOcclusion` + 每轮等可见 + `window.__benchRun` 超时（修 headful 遮挡卡死）。

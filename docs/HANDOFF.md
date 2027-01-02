@@ -256,6 +256,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **路由/门禁**：`App.tsx` 加 `links` 到 `Route` / `parseRoute` / `EXTRA`（侧栏「友链 · Links」）/ 渲染；`scripts/check-docs.mjs` 固定路由列表加 `links` 并**新增动效库断言**（≥8 条、每条有舞台/源码/四项元信息/舞台可见）与**友链断言**（≥4 组、每卡片有 https 链接/名称/一句话）；`package.json` 加 `check:links`。
 - **门槛**：`pnpm check` 四项 OK（86 semantic 含 9 glass / 6 主题 / 50 文件 116 依赖 / 61 组件 beta 61）· `pnpm typecheck` 0 error · `pnpm build` 过（139 modules，css 112.62kB / js 502.60kB）· `pnpm check:docs` 本地 **72 路由 0 failed**（links: 5 组 / 57 条）· `pnpm check:links` 57 条 0 死链。
 - **deploy 口径**：文档站（`apps/docs`）就是 gh-pages 发布本体，新路由/新页面只在线上验收才看得到 → 本轮按既有口径 commit/push 后 `pnpm deploy:pages`，并跑线上 `node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` 0 failed。
+- **提交与验收（2027-01-02）**：master 提交 **`690156d`**（`feat(docs): Phase J 动效库 12 条 + 友链页 #/links`，已 push）；`pnpm deploy:pages` → **gh-pages `9b1b350`**（`6435c7c…9b1b350` forced update）；线上 `node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` → `links: 5 组 / 57 条` + `checked 72 routes (registry 61 components), 0 failed`（exit 0）。动效库/友链验收后即可扩量（候选见 PROJECT_PLAN 下一步）。
 
 ---
 

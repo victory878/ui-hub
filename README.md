@@ -10,13 +10,13 @@
 
 | 路径 | 内容 |
 |---|---|
-| `packages/tokens/` | 令牌唯一源 `tokens.json` + 生成器 `build.mjs`（103 primitive / 74 semantic；6 套主题：default / lumen / caliber / console / editorial / nocturne） |
-| `packages/core/` | `cn`、`Slot`（asChild + 属性合并）、`useControllableState` |
-| `packages/ui/` | 组件库（Button / Input / Badge / Layout / Feedback / Dialog 等 24 个已实现） |
-| `packages/patterns/` | 页面模式（PageHeader / FilterBar / Toolbar / DataTable / BulkBar） |
-| `apps/docs/` | 文档总站（Vite + React，hash 路由） |
-| `registry/components.json` | 组件注册表（57 条；24 beta / 33 draft） |
-| `docs/design/00–10*.md` | 设计与治理文档（唯一正文） |
+| `packages/tokens/` | 令牌唯一源 `tokens.json` + 生成器 `build.mjs`（106 primitive / 86 semantic，含 9 个 `glass.*`；6 套主题：default / lumen / caliber / console / editorial / nocturne） |
+| `packages/core/` | `cn`、`Slot`（asChild + 属性合并）、`useControllableState`、液态玻璃（`glass.ts` / `glass-budget.ts` / `glass-renderer.ts` / `spring.ts` / `glass.css`） |
+| `packages/ui/` | 组件库（61 个节点全 beta；15 个带 `material="glass"`） |
+| `packages/patterns/` | 页面模式（PageHeader / FilterBar / Toolbar / DataTable / BulkBar 等） |
+| `apps/docs/` | 文档总站（Vite + React，hash 路由；69 路由） |
+| `registry/components.json` | 组件注册表（61 条，全 beta；含 `materialContract.glass`） |
+| `docs/design/00–13*.md` | 设计与治理文档（唯一正文；12 = 液态玻璃，13 = 玻璃接入指南） |
 | `docs/HANDOFF.md` | 交接文档：现状、待办、决策、踩坑 |
 | `PROJECT_PLAN.md` | 规划线：已实现 / 进行中 / 下一步 |
 

@@ -292,7 +292,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `2ec6278`（Phase E，未 deploy）→ `dd5c5fd` → `f759cae`（附录顺序）→ `3c51e95`（Phase H）→ `fbfd877`（Phase F）→ 本轮 Phase G（改 core，已 deploy）；`gh-pages` 以部署后实际 commit 为准，线上 69 路由验收 0 失败。
+- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `2ec6278`（Phase E，未 deploy）→ `dd5c5fd` → `f759cae`（附录顺序）→ `3c51e95`（Phase H）→ `fbfd877`（Phase F）→ `aa6b1e5`（Phase G，改 core，已 deploy）；`gh-pages` 最新 `f419080`，线上 69 路由验收 0 失败。
 - [x] `README.md` 已补（根执行说明）。
 - [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 
@@ -413,4 +413,4 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - nb master 对 Phase C 确认卡（REQ-20270101-02 v2，口径「2再1」）放行 → `glass.brand` 第 9 键 + 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup + 新 DropdownMenu），61/61 beta；`pnpm check/typecheck/build/check:docs` 全过（69 路由 0 失败）；按确认卡 commit/push 后 `pnpm deploy:pages` 上云并线上复验（见更新注记）。
 - nb master 对 Phase D 确认卡（REQ-20270102-01 v2）回「继续」→ CDP 模拟低端机 + 200 项长列表压测（400 玻璃面只起 2 个 canvas；低端档全 css）+ 61 组件玻璃清单（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；无红线超限 → 无代码修改，报告与清单进 `12-liquid-glass.md` 附录 A/B；按确认卡口径纯文档不 deploy。
 - nb master 对「停还是开 Phase E」回「整」→ Phase E 确认卡（REQ-20270102-02 v1）CONFIRMED：`perf-glass.mjs` 加 `--gpu` 非 headless 真 GPU（Intel UHD · 144Hz）测得 gpu-css long 91–97 fps / p95 14ms / 掉帧 0%、multi 125–144 fps；修正 bench 漏引 tokens.css 与 restore 扩展获取顺序两个探针 bug 后，真 GPU 与 headless 的 `loseContext → restoreContext` 均恢复正常（`webglcontextrestored` → webgl 2 / css 17 / canvas 重建）；headless 修正后长列表 3–4 fps 说明 SwiftShader 不可用于 CSS 模糊评估；无 core 缺陷、无代码修改 → 纯文档/脚本不 deploy（gh-pages 仍 `2fa18cc`）。
-- nb master 对三张观察项回「全开」→ 三张 CONFIRMED，按 H→F→G 执行：Phase H（`--force_high_performance_gpu` 生效到 GTX 1660 Ti，B 组 p95 8.1ms / 掉帧 0%，默认选卡不算问题，`3c51e95`）→ Phase F（弱端模拟三档 + 边界声明，`fbfd877`）→ Phase G（CSS 玻璃表面数量预算 `glass-budget.ts` + `.uh-glass--flat` + 弱端预算 0，lowend long 400 面从 4.1 fps 提到 86.6 fps / p95 20.8ms / 掉帧 1.57%，真 GPU 无回归）。
+- nb master 对三张观察项回「全开」→ 三张 CONFIRMED，按 H→F→G 执行：Phase H（`--force_high_performance_gpu` 生效到 GTX 1660 Ti，B 组 p95 8.1ms / 掉帧 0%，默认选卡不算问题，`3c51e95`）→ Phase F（弱端模拟三档 + 边界声明，`fbfd877`）→ Phase G（CSS 玻璃表面数量预算 `glass-budget.ts` + `.uh-glass--flat` + 弱端预算 0，lowend long 400 面从 4.1 fps 提到 86.6 fps / p95 20.8ms / 掉帧 1.57%，真 GPU 无回归；`aa6b1e5`，`pnpm deploy:pages` → gh-pages `f419080`，线上 69 路由 0 失败）。

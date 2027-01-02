@@ -38,13 +38,15 @@
   - 验证：`https://victory878.github.io/ui-hub/` HTTP 200；`./assets/index-DJglKHFe.js`（337341B）与 `./assets/index-CmqmrE_u.css`（24770B）均 200；无头 Chrome 打开 `#/themes` 命中 lumen/caliber/console/editorial/nocturne 与 `data-slot="button"`。
 
 ## 进行中
+- **Phase J 动效库 + 友链页（2027-01-02，REQ-20270102-07）**：`#/motion` 顶部加 12 条动效库（`MotionGallery.tsx`：玻璃行为 5 / 开源同款自写 5 / 抖音笔记 2，全部 token 时长曲线 + reduced-motion 停终态 + 可看源码 + 来源许可）+ 新路由 `#/links`（`LinksPage.tsx` / `links-data.ts`：5 组 57 条：抖音 UI/UX 关注 8 / 开源动效库 16 / 设计灵感站 6 / 主题与设计系统参照 14 / 速查工具 13）；`scripts/check-links.mjs`（`pnpm check:links`）HEAD→GET 兜底查活链 57 条 0 死链；`check-docs.mjs` 加动效库与友链断言（72 路由 0 failed）。规则写入 `11-motion.md` §5 与 `10-style-references.md` §5.1。
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
 - **液态玻璃**：**Phase A–I 全部完成**（A：tokens 九键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个，registry 61/61 beta；D：CDP 模拟低端机 + 200 项长列表压测 + 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；E：真 GPU 非 headless 压测 + `restoreContext()` 复验通过 + 更正 Phase D 两处探针口径；F：弱端模拟三档 mem1/mem2/mem4 + 边界声明，见 §14 附录 D / HANDOFF §1.11；H：混显独显对照 `--force_high_performance_gpu`（flag 生效 → GTX 1660 Ti），默认选卡不算问题，见 §16 附录 F / HANDOFF §1.13；**G：CSS 玻璃表面数量预算** —— `GLASS_LIMITS.cssBlurBudget 12`、`glass-budget.ts`（IntersectionObserver 视口可见集、登记顺序、`.uh-glass--flat`）、`effectiveGlassBlurBudget`；headless lowend long 400 面 4.1 → **86.6 fps / p95 20.8ms / 掉帧 1.57%**，报告见 §15 附录 E / HANDOFF §1.12；**I：数据质量加固** —— 每工况 5 轮 median/min/max/std（`--rounds` / `--budget` / `--flat-style`）、真 GPU 参照（mem4/hw2/DPR2/CPU 4×）long 400 面预算 1 → **107.7 fps / p95 14.0ms / 掉帧 ≤0.78%（5/5 达标）** → `cssBlurBudgetWeak` 0 → **1**、2×2 归因（headless 样式 ≈55% / 预算 ≈45%，真 GPU 样式无影响）、漂移 +24% 解释、接入指南 `docs/design/13-glass-adoption.md`，报告见 §17 附录 G / HANDOFF §1.14）。
 - Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；docs 站只做过 preview + 无头 CDP 验收，没做 dev 长跑目检。
 - Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`、`bd5f0d8`），Phase C 收尾 `pnpm deploy:pages`（gh-pages `2fa18cc`）；Phase D（`6d58bea`、`a090f2b`）与 Phase E（`2ec6278`、`dd5c5fd`、`f759cae`）为纯文档/脚本，只 commit/push 不 deploy；Phase H `3c51e95`、Phase F `fbfd877` 亦不 deploy；**Phase G 有 core 改动 → commit/push 后 `pnpm deploy:pages` 并线上验收**（master `aa6b1e5`，gh-pages `f419080`）；**Phase I 改 core 阈值（`cssBlurBudgetWeak` → 1）→ 已 deploy**（master `12cd321`，gh-pages `6435c7c`，线上 69 路由 0 failed）。
 
 ## 下一步
-- 液态玻璃三张观察卡（nb master「全开」，均已 CONFIRMED 并完成：REQ-20270102-03 Phase F、REQ-20270102-05 Phase H、REQ-20270102-04 Phase G）。`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做；另开卡候选：真手机 / 低端真机实测、`#/verify` 滚动时模糊面切换的视觉抖动治理。
+- 动效库验收后扩量（首批 12 条；候选：磁力光标 / 折叠手风琴 / 分栏视差 / 玻璃拖拽排序），新条目按 `11-motion.md` §5 规则加。
+- 友链维护：每轮新参考站入库后跑 `pnpm check:links`，死链改 `apps/docs/src/links-data.ts`。- 液态玻璃三张观察卡（nb master「全开」，均已 CONFIRMED 并完成：REQ-20270102-03 Phase F、REQ-20270102-05 Phase H、REQ-20270102-04 Phase G）。`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做；另开卡候选：真手机 / 低端真机实测、`#/verify` 滚动时模糊面切换的视觉抖动治理。
 - `_inventory-mtc.json`（Phase 3 硬前置）。
 - Phase 3 mtc 试点切片：先 `app-admin` 的 `sandbox` + workbench 两页群，再铺开（严格按 `08-migration-mtc.md` M0→M4）。
 - Phase 4 删旧：mtc 内 `components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线并记 deprecation 映射（打 tag `pre-uihub-delete`）。
@@ -154,6 +156,15 @@
   - 调参（headless lowend long 400 面）：预算 12 → 4.1 fps / p95 465.2 / 掉帧 88.24%；4 → 13.9 / 97.3 / 92.86%；2 → 36.2 / 55.5 / 39.04%；1 → 44.5–49.2 / 41.6–55.5 / 13.64–23.6%；**0（弱端默认）→ 86.6 fps / p50 13.8 / p95 20.8 / 掉帧 1.57%**（达标）。
   - 实测：lowend long 86.6 fps / p95 20.8ms / 掉帧 1.57%；lowend multi 144.2 fps；真 GPU gpu-css long p95 7.1 / 13.9 / 13.9ms，multi 掉帧 0 / 0.52 / 0%；`#/verify` 38 玻璃面 / canvas 2 / 可见模糊 12 / 视口外模糊 0，确定性 `det0`/`det600` 均 true；reduced-motion 全 CSS（模糊 12 / flat 26），reduced-transparency 与 forced-colors `anyBlur=false`，异常 0。
   - 报告写入 `docs/design/12-liquid-glass.md` §15 附录 E、HANDOFF §1.12 + 坑 38–42；门槛 `pnpm check` 四项 OK / typecheck 0 / build 过 / `check:docs` 69 路由 0 failed。**有 core 改动 → 已 deploy**（commit hash 与 gh-pages 见 HANDOFF）。
+
+- 2027-01-02 **Phase J 动效库 + 友链页**（确认卡 REQ-20270102-07 v2 CONFIRMED；nb master「抖音上的动效都偷过来呀，还有各种项目以及各种网站上的，同时你也可以挂个友链过来」+「按推荐即可，对于闭源保护的，我们可以自己针对性修改」）：
+  - `apps/docs/src/MotionGallery.tsx`（新）：12 条 `Entry`（玻璃行为 press-swell / lens-travel / slide-to-confirm / unfold-popover / sweep-page；开源同款自写 magnetic-button / beam-border / scroll-reveal / number-roll / type-split；抖音笔记 num-tag-card / chapter-progress）。每条 = id + live 预览（重播）+ 何时用/别用/reduced-motion/来源·许可 + 可展开源码（CSS + JSX）；CSS `.mg-*` 命名空间经 `<style>` 注入，动画只在 `@media (prefers-reduced-motion: no-preference)`，时长曲线全走 `--uh-motion-duration-*` / `--uh-motion-ease-*`。
+  - `apps/docs/src/links-data.ts`（新）：5 组 57 条友链（抖音 8 / 开源动效库 16 / 设计灵感站 6 / 主题与设计系统参照 14 / 速查工具 13）；底稿 `10-style-references.md` §5 + REQ-20261229-06 抖音关注分组 8 位（挂站内搜索 `?type=user`）。
+  - `apps/docs/src/LinksPage.tsx`（新）+ `App.tsx` 加 `links` 路由 / `EXTRA` 侧栏项；`#/motion` 页保留原 token 表，顶部插 `MotionGallery`。
+  - `scripts/check-links.mjs`（新，`pnpm check:links`）：直接 import `links-data.ts`，HEAD → GET 兜底，并发 3、重试 3 次；实测 57 条 0 死链（HEAD 49 + HEAD→GET 8）。
+  - `scripts/check-docs.mjs`：固定路由加 `links`，新增动效库断言（≥8 条、舞台/源码/四项元信息）与友链断言（≥4 组、https 链接、名称+一句话）。
+  - 文档：`11-motion.md` §5（动效库清单与规则）、`10-style-references.md` §5.1（友链页规则）。
+  - 门槛：`pnpm check` 四项 OK · `pnpm typecheck` 0 · `pnpm build` 过（139 modules，css 112.62kB / js 502.60kB）· `pnpm check:docs` 72 路由 0 failed · `pnpm check:links` 57 条 0 死链。
 
 - 2027-01-02 **液态玻璃 Phase I（数据质量加固 + 阈值重定 + 接入指南）**（确认卡 REQ-20270102-06 v1 CONFIRMED）：
   - `scripts/perf-glass.mjs`：`--rounds` / `--budget` / `--flat-style` / `--scenarios` 参数透传，`summaries` 输出 median/min/max/std；`--gpu` 实例加 `--disable-features=CalculateNativeWinOcclusion` + 每轮等可见 + `window.__benchRun` 超时（修 headful 遮挡卡死）。

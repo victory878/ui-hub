@@ -105,7 +105,10 @@
     { "slug": "tokens", "zh": "令牌", "path": "/tokens" },
     { "slug": "themes", "zh": "主题", "path": "/themes" },
     { "slug": "lexicon", "zh": "命名语言", "path": "/lexicon" },
-    { "slug": "migrate", "zh": "迁移映射", "path": "/migrate" }
+    { "slug": "migrate", "zh": "迁移映射", "path": "/migrate" },
+    { "slug": "links", "zh": "友链", "path": "/links" },
+    { "slug": "motion", "zh": "动效", "path": "/motion" },
+    { "slug": "glass", "zh": "液态玻璃", "path": "/glass" }
   ],
   "synonyms": {
     "表格": "data-table",

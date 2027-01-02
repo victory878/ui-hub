@@ -113,6 +113,52 @@ code, pre { font-family: var(--uh-font-mono); font-size: var(--uh-text-sm); }
 
 .glass-lab-credit { margin-top: 28px; color: var(--uh-fg-muted); font-size: var(--uh-text-xs); }
 
+/* ---------- 动效库（#/motion 顶部网格） ---------- */
+.motion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.motion-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  border: var(--uh-border-width) solid var(--uh-border); border-radius: var(--uh-radius-card); background: var(--uh-bg-surface);
+}
+.motion-card__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.motion-card__id { font-family: var(--uh-font-mono); font-size: var(--uh-text-xs); padding: 2px 6px; border-radius: var(--uh-radius-control); background: var(--uh-bg-subtle); color: var(--uh-fg-muted); }
+.motion-card__zh { font-size: var(--uh-text-sm); font-weight: var(--uh-weight-semibold); }
+.motion-card__spacer { flex: 1; }
+.motion-card__replay {
+  height: 24px; padding: 0 8px; cursor: pointer; font: inherit; font-size: var(--uh-text-xs);
+  border: var(--uh-border-width) solid var(--uh-border); border-radius: var(--uh-radius-control);
+  background: var(--uh-bg-subtle); color: var(--uh-fg-muted);
+}
+.motion-card__replay:hover { color: var(--uh-fg); border-color: var(--uh-focus-ring); }
+.motion-card__stage {
+  display: grid; place-items: center; min-height: 124px; padding: 16px; overflow: hidden;
+  border-radius: var(--uh-radius-control); border: var(--uh-border-width) solid var(--uh-border-subtle);
+  background: var(--uh-bg-canvas);
+}
+.motion-card__meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; margin: 0; font-size: var(--uh-text-xs); }
+.motion-card__meta dt { color: var(--uh-fg-subtle); }
+.motion-card__meta dd { margin: 0; color: var(--uh-fg-muted); }
+.motion-card__meta a { color: var(--uh-brand); }
+.motion-card__src summary { cursor: pointer; font-size: var(--uh-text-xs); color: var(--uh-fg-muted); }
+.motion-card__src summary:hover { color: var(--uh-fg); }
+.motion-card__src .docs-pre { margin-top: 8px; max-height: 220px; }
+
+/* ---------- 友链（#/links） ---------- */
+.links-group { margin-bottom: 8px; }
+.links-group__en { font-family: var(--uh-font-mono); font-size: var(--uh-text-xs); color: var(--uh-fg-subtle); font-weight: var(--uh-weight-normal); }
+.links-group__n { font-size: var(--uh-text-xs); color: var(--uh-fg-subtle); font-weight: var(--uh-weight-normal); }
+.links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+.links-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px;
+  border: var(--uh-border-width) solid var(--uh-border); border-radius: var(--uh-radius-card);
+  background: var(--uh-bg-surface);
+}
+.links-card:hover { border-color: var(--uh-focus-ring); background: var(--uh-bg-subtle); }
+.links-card__name { font-weight: var(--uh-weight-semibold); font-size: var(--uh-text-sm); }
+.links-card__lic { align-self: flex-start; font-size: var(--uh-text-xs); padding: 1px 6px; border-radius: var(--uh-radius-control); background: var(--uh-brand-soft); color: var(--uh-brand); }
+.links-card__note { color: var(--uh-fg-muted); font-size: var(--uh-text-xs); line-height: 1.5; }
+.links-card__host { color: var(--uh-fg-subtle); font-family: var(--uh-font-mono); font-size: 11px; }
+.links-foot { margin-top: 18px; }
+
 /* Phase B：液态玻璃 demo 舞台（条带背景让折射/毛玻璃可读） */
 .glass-demo-stage {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px;

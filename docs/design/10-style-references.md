@@ -64,6 +64,13 @@
 | Radix Themes / Carbon / Polaris | 可访问性与 token 分层 | 中性可搭配 |
 | Dribbble / Mobbin（搜索 "admin dashboard"） | 新面貌的灵感（抽特征，不照抄） | 任意 |
 
+### 5.1 友链页（`#/links`，REQ-20270102-07）
+
+- 文档站新增 `#/links`（`apps/docs/src/LinksPage.tsx`），数据唯一来源 `apps/docs/src/links-data.ts`：**5 组 57 条** —— 抖音 UI/UX 关注（8，抖音站内搜索直达，该站不支持 HEAD 只能 GET 兜底）/ 开源动效库（16）/ 设计灵感站（6）/ 主题与设计系统参照（14，即 §5 与 §1 的参照源外链）/ 速查工具（13）。
+- 每条字段：名称、链接、一句话说明、分组；开源条目带 `license`。闭源/受版权保护的效果只在 `#/motion` 里自写实现，本页只放链接、不搬内容。
+- 查活链：`pnpm check:links`（`scripts/check-links.mjs`）直接 import `links-data.ts`，先 HEAD、失败或 ≥400 再 GET 兜底，并发 3、每链接最多 3 次退避重试；有死链 exit 1。最近一次：**5 组 / 57 条，死链 0（HEAD 49，HEAD+GET 8）**。
+- 验收：`scripts/check-docs.mjs` 断言 ≥4 组、每条有名称、一句话、`https://` 链接。
+
 ## 6. 当前的 6 份是否「够了」
 
 - 中后台 / 教育端 / 文档 / 数据 / 暗色，五类常见场景已覆盖。

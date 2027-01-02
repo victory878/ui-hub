@@ -44,3 +44,30 @@ primitive 另有 `instant: 0ms`、`ease.out`（入场减速）、`ease.in-out`�
 ```
 
 状态不允许只靠动效表达（例如 Progress 同时有 `aria-valuenow`，Switch 有 `aria-checked`）。
+
+## 5. 动效库（`#/motion`，REQ-20270102-07）
+
+文档站 `#/motion` 顶部是 12 条可看、可抄、有出处的动效（`apps/docs/src/MotionGallery.tsx`，只放 docs 层，不进 `packages/ui` 公开 API）：
+
+| id | 中文 | 组 | 来源 · 许可 |
+|---|---|---|---|
+| `press-swell` | 按压回弹 | 玻璃行为 | 本仓设计（`12-liquid-glass.md`）· MIT |
+| `lens-travel` | 透镜滑块标签 | 玻璃行为 | 本仓 GlassTabBar 行为 · MIT |
+| `slide-to-confirm` | 滑动确认 | 玻璃行为 | `@ui-hub/ui` · GlassSlideToConfirm · MIT |
+| `unfold-popover` | 展开浮层 | 玻璃行为 | 本仓设计 · MIT |
+| `sweep-page` | 整页波带翻页 | 玻璃行为 | View Transitions 思路 + 本仓自写 · MIT |
+| `magnetic-button` | 磁吸按钮 | 开源同款自写 | 参考 Hover.dev / Aceternity UI 观感，本仓自写 |
+| `beam-border` | 光束渐变边框 | 开源同款自写 | 参照 Magic UI Border Beam（MIT），本仓自写 |
+| `scroll-reveal` | 滚动显现 | 开源同款自写 | 参照 AOS / Motion 观感，IntersectionObserver 自写 |
+| `number-roll` | 数字滚动 | 开源同款自写 | 参照 Number Flow（MIT），本仓自写 |
+| `type-split` | 文字逐字入场 | 开源同款自写 | 参照 SplitType / Motion 观感，本仓自写 |
+| `num-tag-card` | 编号标签卡入场 | 抖音笔记 | REQ-20261229-06 笔记归纳，本仓自写（未取用视频素材） |
+| `chapter-progress` | 章节进度条 | 抖音笔记 | REQ-20261229-06 笔记归纳，本仓自写（未取用视频素材） |
+
+规则：
+
+- **只用 token**：时长/曲线一律 `var(--uh-motion-duration-*)` / `var(--uh-motion-ease-*)`，错峰用乘法 `calc(var(--uh-motion-duration-fast) * 0.25 * var(--i))`，不写毫秒字面量。
+- **条目必须四说明**：何时用 / 别用 / `prefers-reduced-motion` 下表现 / 来源 · 许可。
+- **reduced-motion 兜底**：每条动画只写在 `@media (prefers-reduced-motion: no-preference)` 里，`reduce` 时默认态就是终态（全程不动）；需要 JS 参与的（磁吸、滚动显现、整页翻页）另在逻辑里判 `matchMedia` 直接跳过。
+- **闭源/受版权保护的效果**：只照观感自己重写，不复制源码、图片、视频；来源写「灵感来源 + 链接」，开源条目在 `license` 里标 MIT 等；`#/links` 的开源动效库分组同样标 license。
+- **验收**：`scripts/check-docs.mjs` 断言每条都有 live 舞台、非空源码、元信息四项齐全、舞台可见，条数 ≥ 8。

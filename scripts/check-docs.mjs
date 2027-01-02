@@ -182,7 +182,7 @@ for (const c of comps) {
     fails.push(`components/${c.id}: ${e.message}`);
   }
 }
-for (const h of ["", "themes", "tokens", "motion", "glass", "lexicon", "migrate"]) {
+for (const h of ["", "themes", "tokens", "motion", "glass", "lexicon", "migrate", "links"]) {
   try {
     await goto(h, n++);
     const ok = await withTimeout(evalJs(`document.querySelector(".docs-body")?.innerText.trim().length > 0`), 12000, h || "home");
@@ -190,6 +190,73 @@ for (const h of ["", "themes", "tokens", "motion", "glass", "lexicon", "migrate"
   } catch (e) {
     fails.push(`${h || "home"}: ${e.message}`);
   }
+}
+
+// 3) 动效库（#/motion）：每条必须有 live 舞台、来源/许可、何时用·别用、reduced-motion 说明与可看源码
+try {
+  await goto("motion", n++);
+  const g = await withTimeout(
+    evalJs(`(() => {
+      const cards = [...document.querySelectorAll("[data-motion-id]")];
+      return cards.map(c => ({
+        id: c.dataset.motionId,
+        stage: !!c.querySelector("[data-motion-stage]")?.childElementCount,
+        src: !!c.querySelector(".motion-card__src pre")?.textContent.trim(),
+        meta: [...c.querySelectorAll(".motion-card__meta dt")].map(d => d.textContent.trim()).join("|"),
+        live: !!c.querySelector(".motion-card__stage")?.getBoundingClientRect().width,
+      }));
+    })()`),
+    15000,
+    "motion gallery"
+  );
+  if (g.length < 8) fails.push(`motion gallery: ${g.length} 条 < 8`);
+  for (const c of g) {
+    if (!c.stage) fails.push(`motion/${c.id}: 无 live 预览`);
+    if (!c.src) fails.push(`motion/${c.id}: 无源码`);
+    if (!/何时用/.test(c.meta) || !/别用/.test(c.meta) || !/reduced-motion/.test(c.meta) || !/来源/.test(c.meta))
+      fails.push(`motion/${c.id}: 元信息缺项 (${c.meta})`);
+    if (!c.live) fails.push(`motion/${c.id}: 舞台不可见`);
+  }
+} catch (e) {
+  fails.push("motion gallery: " + e.message);
+}
+
+// 4) 友链（#/links）：≥4 组、每组有卡片、每条有名称/链接/一句话
+try {
+  await goto("links", n++);
+  const l = await withTimeout(
+    evalJs(`(() => {
+      const box = document.getElementById("links-groups");
+      if (!box) return { ok: false };
+      const groups = [...box.querySelectorAll("[data-link-group]")].map(s => ({
+        id: s.dataset.linkGroup,
+        cards: [...s.querySelectorAll(".links-card")].map(a => ({
+          href: a.getAttribute("href") || "",
+          name: a.querySelector(".links-card__name")?.textContent.trim() || "",
+          note: a.querySelector(".links-card__note")?.textContent.trim() || "",
+        })),
+      }));
+      return { ok: true, groups };
+    })()`),
+    15000,
+    "links page"
+  );
+  if (!l.ok) fails.push("links page: #links-groups 不存在");
+  else {
+    if (l.groups.length < 4) fails.push(`links: ${l.groups.length} 组 < 4`);
+    let total = 0;
+    for (const g of l.groups) {
+      if (!g.cards.length) fails.push(`links/${g.id}: 无卡片`);
+      for (const c of g.cards) {
+        total++;
+        if (!/^https?:\/\//.test(c.href)) fails.push(`links/${g.id}: 链接非法 ${c.href}`);
+        if (!c.name || !c.note) fails.push(`links/${g.id}: 条目缺名称或一句话 (${c.name})`);
+      }
+    }
+    console.log(`links: ${l.groups.length} 组 / ${total} 条`);
+  }
+} catch (e) {
+  fails.push("links page: " + e.message);
 }
 
 if (exceptions.length) fails.push(...exceptions.slice(0, 10).map((e) => "exception: " + e));

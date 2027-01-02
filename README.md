@@ -14,7 +14,7 @@
 | `packages/core/` | `cn`、`Slot`（asChild + 属性合并）、`useControllableState`、液态玻璃（`glass.ts` / `glass-budget.ts` / `glass-renderer.ts` / `spring.ts` / `glass.css`） |
 | `packages/ui/` | 组件库（61 个节点全 beta；15 个带 `material="glass"`） |
 | `packages/patterns/` | 页面模式（PageHeader / FilterBar / Toolbar / DataTable / BulkBar 等） |
-| `apps/docs/` | 文档总站（Vite + React，hash 路由；69 路由） |
+| `apps/docs/` | 文档总站（Vite + React，hash 路由；72 路由：61 组件 + 11 固定页含 `#/motion` 动效库与 `#/links` 友链） |
 | `registry/components.json` | 组件注册表（61 条，全 beta；含 `materialContract.glass`） |
 | `docs/design/00–13*.md` | 设计与治理文档（唯一正文；12 = 液态玻璃，13 = 玻璃接入指南） |
 | `docs/HANDOFF.md` | 交接文档：现状、待办、决策、踩坑 |

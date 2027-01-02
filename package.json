@@ -9,6 +9,7 @@
     "build": "pnpm tokens && pnpm --filter @ui-hub/docs build",
     "typecheck": "tsc -p tsconfig.base.json --noEmit",
     "check:docs": "node scripts/check-docs.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "deploy:pages": "node scripts/deploy-pages.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:themes": "node scripts/check-themes.mjs",

@@ -242,6 +242,21 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **结果落盘**：`docs/design/12-liquid-glass.md` §17 附录 G；`PROJECT_PLAN.md`；本文。
 - **门槛/交付**：`pnpm check` 四项 OK（86 semantic 含 9 glass / 6 主题 / 47 文件 112 依赖 / 61 组件 beta 61）· `pnpm typecheck` 0 error · `pnpm build` 过（css 109.79kB / js 464.41kB）· `pnpm check:docs` 本地 69 路由 0 failed · commit `12cd321` 已 push · `pnpm deploy:pages` → gh-pages `6435c7c` · 线上 `node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` **69 路由 0 failed**。
 
+### 1.15 动效库 + 友链页（Phase J，2027-01-02）
+
+- **范围（确认卡 REQ-20270102-07 v2 CONFIRMED，`.agents/memory/reports/REQ-20270102-07-phase-j-motion-links.md`）**：`#/motion` 动效库 8–12 条 + 新路由 `#/links` 友链页；不动 `packages/ui` 公开 API，demo 只在 docs 层，不做 mtc。拍板：抖音动效只用既有笔记归纳（不抓原片）；友链独立页；首批 8–12；闭源/版权保护的可自写实现（不复制源码/素材，来源写灵感来源+链接，开源标 license）。
+- **动效库**：`#/motion` 页原有 token 表保留，**顶部加 12 条网格**（`apps/docs/src/MotionGallery.tsx`，未新建第二个路由，避免与既有 `#/motion` 重复）：
+  - 玻璃行为 5：`press-swell` / `lens-travel` / `slide-to-confirm`（GlassSlideToConfirm）/ `unfold-popover` / `sweep-page`；
+  - 开源同款自写 5：`magnetic-button` / `beam-border` / `scroll-reveal` / `number-roll` / `type-split`；
+  - 抖音笔记 2：`num-tag-card` / `chapter-progress`（来源写 REQ-20261229-06 笔记，未取用视频素材）。
+  - 每条：id、live 预览、重播、何时用 / 别用 / reduced-motion 表现 / 来源·许可、`<details>` 可看 CSS+JSX 源码；CSS 用 `.mg-*` 命名空间 + `<style>` 注入，时长曲线全走 `--uh-motion-duration-*` / `--uh-motion-ease-*`（错峰用 `calc(... * var(--i))`），动画只写在 `@media (prefers-reduced-motion: no-preference)` 内、reduce 默认态即终态；磁吸 / 滚动显现 / 整页翻页在 JS 里另判 `matchMedia`。
+  - 规则与清单写进 `docs/design/11-motion.md` §5。
+- **友链页**：新路由 `#/links`（`apps/docs/src/LinksPage.tsx` + 数据 `apps/docs/src/links-data.ts`）= **5 组 57 条**：抖音 UI/UX 关注 8 / 开源动效库 16 / 设计灵感站 6 / 主题与设计系统参照 14 / 速查工具 13。每条 名称 + 链接 + 一句话 + 分组（开源条目带 license）。底稿：`10-style-references.md` §5 + REQ-20261229-06 抖音关注分组（编程组 21 人摘 8 位，账号主页要登录，改挂站内搜索 `?type=user`）。规则写进 `10-style-references.md` §5.1。
+- **查活链**：`scripts/check-links.mjs`（`pnpm check:links`）直接 import `links-data.ts`；先 HEAD，失败或 ≥400 再 GET 兜底；并发 3、每链接最多 3 次退避重试、15s 超时。实测 **5 组 / 57 条，死链 0**（HEAD 49 条，HEAD+GET 8 条 —— 全是抖音站内搜索页，该站 HEAD 恒 404）。断链时 exit 1。
+- **路由/门禁**：`App.tsx` 加 `links` 到 `Route` / `parseRoute` / `EXTRA`（侧栏「友链 · Links」）/ 渲染；`scripts/check-docs.mjs` 固定路由列表加 `links` 并**新增动效库断言**（≥8 条、每条有舞台/源码/四项元信息/舞台可见）与**友链断言**（≥4 组、每卡片有 https 链接/名称/一句话）；`package.json` 加 `check:links`。
+- **门槛**：`pnpm check` 四项 OK（86 semantic 含 9 glass / 6 主题 / 50 文件 116 依赖 / 61 组件 beta 61）· `pnpm typecheck` 0 error · `pnpm build` 过（139 modules，css 112.62kB / js 502.60kB）· `pnpm check:docs` 本地 **72 路由 0 failed**（links: 5 组 / 57 条）· `pnpm check:links` 57 条 0 死链。
+- **deploy 口径**：文档站（`apps/docs`）就是 gh-pages 发布本体，新路由/新页面只在线上验收才看得到 → 本轮按既有口径 commit/push 后 `pnpm deploy:pages`，并跑线上 `node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` 0 failed。
+
 ---
 
 ## 2. 怎么跑（环境与命令）
@@ -253,7 +268,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
   - `pnpm dev` → 起文档站（http://localhost:5175）
   - `pnpm build` → tokens + docs 生产构建
   - `pnpm typecheck` → `tsc -p tsconfig.base.json --noEmit`
-  - `pnpm check:docs` → 无头 Chrome（CDP）逐路由验收（先 `pnpm build`）
+  - `pnpm check:docs` → 无头 Chrome（CDP）逐路由验收（先 `pnpm build`；72 路由 = 61 组件 + 11 固定页含 verify/motion/links）
+  - `pnpm check:links` → 友链查活链（import `apps/docs/src/links-data.ts`，HEAD → GET 兜底，死链 exit 1）
   - `pnpm check` → `check:tokens` + `check:themes` + `check:layers` + `check:registry`（改 tokens/registry/CSS 后必跑）
   - `pnpm deploy:pages` → 重发 gh-pages
   - `pnpm perf:glass` → 液态玻璃压测（默认 headless + CDP 模拟低端机，输出 JSON；`--gpu` 非 headless 真 GPU（gpu-css / gpu-webgl / restore 复验）；`--out <file>` 写盘、`--keep` 保留临时 bench 文件）
@@ -280,7 +296,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 
 ### P0（接手即可做）
 - [x] **组件补齐 24 → 57（2027-01-01 完成）**：57/57 beta，demo 全覆盖，`pnpm check:docs` 64 路由 0 失败。
-- [ ] **动效收尾可选项**：目前 motion 只覆盖过渡/入场/循环动画；若后续要「列表错峰 / 页面级切换」，按 `11-motion.md` §2 加，不要写裸毫秒。
+- [x] **动效库 + 友链页（Phase J，2027-01-02 完成，§1.15）**：`#/motion` 12 条动效（玻璃行为 5 / 开源同款自写 5 / 抖音笔记 2）+ `#/links` 5 组 57 条友链；`pnpm check:links` 57 条 0 死链；本地 `check:docs` 72 路由 0 failed。
+- [ ] **动效库扩量**：首批 12 条验收后再扩（候选：磁力光标 / 折叠手风琴 / 分栏视差 / 玻璃拖拽排序）；新条目按 `11-motion.md` §5 规则加，`MotionGallery.tsx` 一条一个 `Entry`。
 - [ ] **`docs/design/_inventory-mtc.json`** 未产出：B 套 29 个 `Mtc*` 逐组件 props 盘点（`01-inventory.md` 只有摘要，Phase 3 迁移需要逐组件明细）。
 - [x] **四个校验脚本（2027-01-01 已写）**：`scripts/check-tokens.mjs` / `check-themes.mjs` / `check-layers.mjs` / `check-registry.mjs`，`pnpm check` 全过（见 §1.5）。
 - [x] **液态玻璃 Phase A 剩余（2027-01-01 已写）**：`packages/core/src/{spring.ts,glass.ts,glass-renderer.ts,glass.css}`、`apps/docs/src/GlassLab.tsx`（`#/glass` 调试台）；后续 Phase B（第一梯队 8 个 `material="glass"` 变体）与 Phase C（第二梯队 + 压测）仍待拍板。
@@ -306,7 +323,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `2ec6278`（Phase E，未 deploy）→ `dd5c5fd` → `f759cae`（附录顺序）→ `3c51e95`（Phase H）→ `fbfd877`（Phase F）→ `aa6b1e5`（Phase G，改 core，已 deploy）→ `12cd321`（Phase I，改 core 阈值，已 deploy）；`gh-pages` 最新 `6435c7c`，线上 69 路由验收 0 失败。
+- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `2ec6278`（Phase E，未 deploy）→ `dd5c5fd` → `f759cae`（附录顺序）→ `3c51e95`（Phase H）→ `fbfd877`（Phase F）→ `aa6b1e5`（Phase G，改 core，已 deploy）→ `12cd321`（Phase I，改 core 阈值，已 deploy）→ `2b6e508`（README 计数）→ Phase J 提交（docs 站新路由 `#/motion` 动效库 + `#/links` 友链 + `check-links.mjs`，**已 deploy**）；`gh-pages` 见 HANDOFF 更新注记，线上 **72 路由**验收 0 失败。
 - [x] `README.md` 已补（根执行说明）。
 - [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 
@@ -360,6 +377,10 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 44. **headless SwiftShader 同配置跨时段 ±20–40%**：同一配置（预算 12 + simple）页面 `stats` 完全一致下 fps 可 5.1 → 6.0；跨会话相位对比不可靠，结论只在同会话 5 轮配对比较（§17.4）。单轮数值不进结论表。
 45. **Phase G 的「弱端预算 0」依据已被 Phase I 取代**：0 是在 headless SwiftShader 下调出来的；真 GPU 参照（mem4/hw2/DPR2/CPU 4×）下预算 1 五轮达标（p95 14.0 / 掉帧 ≤0.78%）→ `cssBlurBudgetWeak = 1`。§15.3 / 坑 40 留作历史，不再作为阈值依据。
 46. **`--budget` 只是 bench 页运行时改写**：`(GLASS_LIMITS as any).cssBlurBudget = cssBlurBudgetWeak = b`，不改源码；结论落地前必须真的改 `glass.ts` + `registry`（`check-registry` 会正则比对 `glass.ts: GLASS_LIMITS` 与 `registry limits`）。**Phase I 的临时产物（`scripts/.i-*.json`、`.i-*.mjs`、`.i-*.cjs`、`.i-*.log`、`apps/docs/bench-perf*`、`apps/docs/dist-bench-perf`、`%TEMP%\uihub-perf-*`）已清。**
+47. **`#/motion` 原本就有（Phase J）**：`App.tsx` 的 `Motion()` 早就挂了 `#/motion`（动效 token 表）。动效库**没有另起路由**，而是把 `MotionGallery` 加到该页顶部、保留原 token 表与约定（避免两个 motion 路由/侧栏同名冲突）。
+48. **抖音站内搜索页不支持 HEAD**：`www.douyin.com/search/<encoded>?type=user` 对 HEAD 恒返回 404（GET 200）。`scripts/check-links.mjs` 的策略是 HEAD 失败或不 <400 就 GET 兜底并记录方式分布；别看到 HEAD 404 就当死链。另：偶发 `fetch failed`，脚本已做 3 次退避重试（1.2s / 2.4s）。
+49. **动效库的 reduced-motion 写法要「默认态即终态」**（Phase J）：`MotionGallery.tsx` 每条 CSS 把 `animation` / `transition` 只放在 `@media (prefers-reduced-motion: no-preference)` 块里，不写 `!important` 时长兜底；JS 参与的（磁吸 `mousemove`、滚动显现 `IntersectionObserver`、整页翻页叠页）先 `matchMedia("(prefers-reduced-motion: reduce)")` 判断直接跳过。注意 `ui.css` 的全局 reduce 兜底只压到 1ms 而不是「无动画」，`@keyframes` 若写在外面 reduce 下仍会闪一帧。
+50. **`check-docs.mjs` 的断言挂在 `document` 属性上**（Phase J）：动效库卡片用 `data-motion-id` / `data-motion-stage`、元信息 `<dt>` 文本（何时用 / 别用 / reduced-motion / 来源）、友链用 `#links-groups` / `data-link-group` / `.links-card__name|__note`。改 DOM 结构时同步 `scripts/check-docs.mjs` 的断言，否则本地过、线上挂。
 
 ---
 
@@ -395,15 +416,16 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - `packages/patterns/src/{index.tsx,patterns.css,patterns-ext.css,shell.tsx,metrics.tsx,states.tsx}` · `packages/patterns/package.json`
 
 **docs 站**
-- `apps/docs/index.html` · `apps/docs/vite.config.ts` · `apps/docs/package.json` · `apps/docs/src/{main.tsx,App.tsx,demos.tsx,demos-extra.tsx,demos-glass.tsx,GlassLab.tsx,docs.css,ia.json}`
+- `apps/docs/index.html` · `apps/docs/vite.config.ts` · `apps/docs/package.json` · `apps/docs/src/{main.tsx,App.tsx,demos.tsx,demos-extra.tsx,demos-glass.tsx,GlassLab.tsx,MotionGallery.tsx,LinksPage.tsx,links-data.ts,docs.css,ia.json}`
 
 **脚本**
-- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）· `scripts/check-tokens.mjs` · `scripts/check-themes.mjs` · `scripts/check-layers.mjs` · `scripts/check-registry.mjs`（`pnpm check`）· `scripts/perf-glass.mjs`（液态玻璃压测，`pnpm perf:glass`；`--gpu` 真 GPU + restore 复验，`--out` 写盘）
+- `scripts/deploy-pages.mjs`（gh-pages 发布）· `scripts/check-docs.mjs`（CDP 路由验收）· `scripts/check-tokens.mjs` · `scripts/check-themes.mjs` · `scripts/check-layers.mjs` · `scripts/check-registry.mjs`（`pnpm check`）· `scripts/check-links.mjs`（`pnpm check:links`，友链查活链）· `scripts/perf-glass.mjs`（液态玻璃压测，`pnpm perf:glass`；`--gpu` 真 GPU + restore 复验，`--out` 写盘）
 - `.agents/memory/reports/REQ-20270102-02-phase-e-glass.md`（Phase E 确认卡，§1.10 依据）
 - `.agents/memory/reports/REQ-20270102-03-phase-f-weak-device.md`（Phase F 确认卡，§1.11 依据）
 - `.agents/memory/reports/REQ-20270102-04-phase-g-blur-budget.md`（Phase G 确认卡，§1.12 依据）
 - `.agents/memory/reports/REQ-20270102-05-phase-h-highperf-gpu.md`（Phase H 确认卡，§1.13 依据）
 - `.agents/memory/reports/REQ-20270102-06-phase-i-data-quality.md`（Phase I 确认卡，§1.14 依据）
+- `.agents/memory/reports/REQ-20270102-07-phase-j-motion-links.md`（Phase J 确认卡，§1.15 依据）
 
 **注册表**
 - `registry/components.json`（61 条，全 beta；含 `materialContract.glass` Phase A/B/C + `phaseG` 预算契约与 `limits.cssBlurBudget`/`cssBlurBudgetWeak`）
@@ -434,3 +456,4 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - nb master 对「停还是开 Phase E」回「整」→ Phase E 确认卡（REQ-20270102-02 v1）CONFIRMED：`perf-glass.mjs` 加 `--gpu` 非 headless 真 GPU（Intel UHD · 144Hz）测得 gpu-css long 91–97 fps / p95 14ms / 掉帧 0%、multi 125–144 fps；修正 bench 漏引 tokens.css 与 restore 扩展获取顺序两个探针 bug 后，真 GPU 与 headless 的 `loseContext → restoreContext` 均恢复正常（`webglcontextrestored` → webgl 2 / css 17 / canvas 重建）；headless 修正后长列表 3–4 fps 说明 SwiftShader 不可用于 CSS 模糊评估；无 core 缺陷、无代码修改 → 纯文档/脚本不 deploy（gh-pages 仍 `2fa18cc`）。
 - nb master 对三张观察项回「全开」→ 三张 CONFIRMED，按 H→F→G 执行：Phase H（`--force_high_performance_gpu` 生效到 GTX 1660 Ti，B 组 p95 8.1ms / 掉帧 0%，默认选卡不算问题，`3c51e95`）→ Phase F（弱端模拟三档 + 边界声明，`fbfd877`）→ Phase G（CSS 玻璃表面数量预算 `glass-budget.ts` + `.uh-glass--flat` + 弱端预算 0，lowend long 400 面从 4.1 fps 提到 86.6 fps / p95 20.8ms / 掉帧 1.57%，真 GPU 无回归；`aa6b1e5`，`pnpm deploy:pages` → gh-pages `f419080`，线上 69 路由 0 失败）。
 - 2027-01-02 Phase I（REQ-20270102-06 v1 CONFIRMED，§1.14）：5 轮统计加固（真 GPU mem4 参照下 `cssBlurBudgetWeak` 0 → 1，预算 1 五轮 p95 14.0ms / 掉帧 ≤0.78%；2×2 归因 headless 样式 ≈55% / 预算 ≈45%、真 GPU 样式无影响；漂移 +24% 定为代码变化 ×1.94 + SwiftShader 跨会话 ±20–40% 波动）；新增接入指南 `13-glass-adoption.md`；修复 headful 遮挡卡死（`CalculateNativeWinOcclusion` + bringToFront + 超时）。
+- 2027-01-02 Phase J（REQ-20270102-07 v2 CONFIRMED，§1.15）：nb master「抖音上的动效都偷过来呀…同时你也可以挂个友链过来」→ 拍板「抖音动效只用笔记归纳、友链独立页、8–12 条、闭源自写实现」；`#/motion` 顶部加 12 条动效库（玻璃 5 / 开源自写 5 / 抖音笔记 2）+ 新路由 `#/links`（5 组 57 条友链，底稿 `10-style-references.md` §5 + 抖音关注分组 8 位）；`scripts/check-links.mjs` 查活链 57 条 0 死链；`check-docs.mjs` 加 motion/links 断言（72 路由 0 failed）。

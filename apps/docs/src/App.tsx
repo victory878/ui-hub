@@ -4,6 +4,8 @@ import registry from "../../../registry/components.json";
 import tokens from "../../../packages/tokens/tokens.json";
 import demos from "./demos";
 import GlassLab from "./GlassLab";
+import MotionGallery from "./MotionGallery";
+import LinksPage from "./LinksPage";
 import { Badge, Button, Card, Input, Progress, Row, Skeleton, Spinner, Stack, StatusBadge } from "@ui-hub/ui";
 
 type Comp = {
@@ -24,6 +26,7 @@ type Route =
   | { kind: "lexicon" }
   | { kind: "migrate" }
   | { kind: "motion" }
+  | { kind: "links" }
   | { kind: "glass" }
   | { kind: "verify" }
   | { kind: "component"; slug: string };
@@ -38,6 +41,7 @@ function parseRoute(hash: string): Route {
   if (h === "lexicon") return { kind: "lexicon" };
   if (h === "migrate") return { kind: "migrate" };
   if (h === "motion") return { kind: "motion" };
+  if (h === "links") return { kind: "links" };
   if (h === "glass") return { kind: "glass" };
   if (h === "verify") return { kind: "verify" };
   const m = h.match(/^components\/(.+)$/);
@@ -53,6 +57,7 @@ const EXTRA = [
   { slug: "glass", zh: "液态玻璃 · Glass", path: "#/glass" },
   { slug: "lexicon", zh: "命名语言", path: "#/lexicon" },
   { slug: "migrate", zh: "迁移映射", path: "#/migrate" },
+  { slug: "links", zh: "友链 · Links", path: "#/links" },
 ];
 
 const LEXICON: Array<[string, string, string]> = [
@@ -200,6 +205,7 @@ export function App() {
           {route.kind === "lexicon" && <Lexicon />}
           {route.kind === "migrate" && <Migrate />}
           {route.kind === "motion" && <Motion />}
+          {route.kind === "links" && <LinksPage />}
           {route.kind === "glass" && <GlassLab theme={theme} />}
           {route.kind === "verify" && <Verify />}
           {route.kind === "component" && <ComponentPage slug={route.slug} />}
@@ -291,6 +297,9 @@ function Motion() {
     <>
       <h1 className="docs-h1">动效 · Motion</h1>
       <p className="docs-sub">动效是 token 不是手感：时长与缓动来自 <code>packages/tokens/tokens.json</code>，组件只引用 <code>--uh-motion-*</code>；设计说明见 <code>docs/design/11-motion.md</code>。</p>
+      <h2 className="docs-h2">动效库（可看、可抄、有出处）</h2>
+      <MotionGallery />
+      <h2 className="docs-h2">基础动效原子</h2>
       <div className="docs-demo">
         <Stack gap={3}>
           <Row gap={3}>

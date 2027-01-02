@@ -39,12 +39,12 @@
 
 ## 进行中
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
-- **液态玻璃**：**Phase A + B + C + D + E 均已完成**（A：tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu），registry 61/61 beta；D：CDP 模拟低端机 + 200 项长列表压测 + 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；E：真 GPU 非 headless 压测（Intel UHD · 144Hz：gpu-css long 91–97 fps / p95 14ms / 掉帧 0%，gpu-webgl long 97–99 fps，multi 125–144 fps）+ `restoreContext()` 复验通过（`webglcontextlost → webglcontextrestored`，~1.0s 回 webgl 2 / css 17 / canvas 2）+ 更正 Phase D 两处探针口径，无 core 缺陷、无代码修改，报告见 `12-liquid-glass.md` 附录 C / HANDOFF §1.10）。
+- **液态玻璃**：**Phase A + B + C + D + E + H 均已完成**（A：tokens 八键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个（Checkbox / Select / Search / Toast / ButtonGroup 加 `material="glass"`，新增 DropdownMenu），registry 61/61 beta；D：CDP 模拟低端机 + 200 项长列表压测 + 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；E：真 GPU 非 headless 压测（Intel UHD · 144Hz：gpu-css long 91–97 fps / p95 14ms / 掉帧 0%，gpu-webgl long 97–99 fps，multi 125–144 fps）+ `restoreContext()` 复验通过（`webglcontextlost → webglcontextrestored`，~1.0s 回 webgl 2 / css 17 / canvas 2）+ 更正 Phase D 两处探针口径，无 core 缺陷、无代码修改，报告见 `12-liquid-glass.md` 附录 C / HANDOFF §1.10；H：混显独显对照 `--force_high_performance_gpu` —— A 默认 Intel UHD / B GTX 1660 Ti（flag 生效）、B 四档 p95 8.1ms 掉帧 0% vs A p95 7.0–14.0ms 掉帧 ≤0.52% → 默认选卡不算问题，报告见 §16 附录 F / HANDOFF §1.13，未 deploy）。
 - Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；docs 站只做过 preview + 无头 CDP 验收，没做 dev 长跑目检。
 - Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`、`bd5f0d8`）；Phase C 收尾已按确认卡 REQ-20270101-02 v2 执行 `pnpm deploy:pages` 上云（gh-pages `2fa18cc`），线上 `checked 69 routes (registry 61 components), 0 failed`。Phase D（`6d58bea`、`a090f2b`）与 Phase E（`2ec6278`）为纯文档/脚本改动，只 commit/push、**不 deploy**。
 
 ## 下一步
-- 液态玻璃后续（另开卡）：真手机 / 独立低端机实测；弱端长列表 400 面 CSS `backdrop-filter` 开销体验治理（业务侧分页/虚拟化，或评估 CSS 模糊预算——属 core 变更）；`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做。
+- 液态玻璃后续（三张观察卡已由 nb master「全开」转 CONFIRMED：REQ-20270102-03 Phase F 弱端模拟档 + 边界声明（§14 附录 D）、REQ-20270102-04 Phase G CSS 玻璃表面数量预算（§15 附录 E，改 core → 要 deploy）、REQ-20270102-05 Phase H 混显独显对照（已完成，§16 附录 F））；排期 H → F → G。`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做。
 - `_inventory-mtc.json`（Phase 3 硬前置）。
 - Phase 3 mtc 试点切片：先 `app-admin` 的 `sandbox` + workbench 两页群，再铺开（严格按 `08-migration-mtc.md` M0→M4）。
 - Phase 4 删旧：mtc 内 `components/ui`、`mtc-design-system`、`design-system`、`app-style` 下线并记 deprecation 映射（打 tag `pre-uihub-delete`）。
@@ -131,3 +131,11 @@
   - 修正后 headless（SwiftShader，带 tokens.css）：baseline long 3.4 fps / p50 347.2ms / 掉帧 85.7%；lowend long 3.5 fps / p50 361.1ms / 掉帧 78.6%；multi 112–121 fps → 软件光栅不可用于评估 CSS 模糊。
   - `restoreContext()` 复验：真 GPU 与 headless 修正后均恢复（事件 `webglcontextlost → webglcontextrestored`，约 1.0s，19 面回 webgl 2 / css 17、canvas 重建 2、`available=true`）→ **无 core 缺陷、无代码修改**。更正 Phase D 两处口径：① restore 未恢复是探针 bug（丢失后 `getExtension` 返回 null）；② 附录 A 的 CSS 数字是「无模糊」口径（bench 漏引 tokens）。
   - 报告写入 `docs/design/12-liquid-glass.md` 附录 C（§13）、HANDOFF §1.10 + 坑 26/27 改写 + 29–32；门槛：`pnpm check` 四项 OK、`pnpm typecheck` 0 error、`pnpm build` 过、`pnpm check:docs` 69 路由 0 failed。提交 `2ec6278`（未 deploy，gh-pages 仍 `2fa18cc`）。
+  - 后续收尾：`dd5c5fd`（记录提交 hash）、`f759cae`（修正 12-liquid-glass 附录顺序：§12 附录 B → §13 附录 C），未 deploy。
+
+- 2027-01-02 **液态玻璃 Phase H（混显独显对照）**（确认卡 REQ-20270102-05 v1 CONFIRMED；nb master 对三张观察项回「全开」）：
+  - `scripts/perf-glass.mjs` 增 `--chrome-flag <flag>`（可重复 / `=` 写法，仅透传 `--gpu` 实例），报告顶层加 `extraFlags`；默认不变。
+  - A 组默认（重跑）：`ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11)`；B 组 `--force_high_performance_gpu`：`ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002191) Direct3D11)` → **flag 生效，确实换到独显**。两组同窗口 1280×800、DPR 1、独立 profile、无 `--disable-gpu`。
+  - 实测（第一轮）：A `gpu-css long` 96.5 fps / p50 7.0 / p95 14.0 / max 34.8 / 掉帧 0.52%；A `gpu-css multi` 144.1 / 6.9 / 7.0 / 8.1 / 0%；A `gpu-webgl long` 108.8 / 7.0 / 14.0 / 14.0 / 0%；A `gpu-webgl multi` 142.9 / 6.9 / 7.0 / 27.7 / 0%。B 四档 p95 均 8.1 / 掉帧 0%（fps 124.7 / 124.6 / 124.6 / 123.8，p50 均 8.0 ≈ 125Hz 节奏）。
+  - 判据（B 比 A p95 差 >7ms 或掉帧率 ≥2×）不成立 → **默认选卡对 CSS 玻璃无实质影响**，不另开修复卡；fps 跨卡不可横比，看 p95/掉帧率。
+  - 报告写入 `docs/design/12-liquid-glass.md` §16 附录 F、HANDOFF §1.13 + 坑 33–35、`PROJECT_PLAN.md`。纯脚本/文档，**不 deploy**（无产品代码改动）。

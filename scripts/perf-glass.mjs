@@ -7,6 +7,7 @@
 //   node scripts/perf-glass.mjs --gpu       # Phase E：非 headless + 真实 GPU（不加 --disable-gpu / --headless）
 //                                           #          gpu-webgl（默认决策）· gpu-css（prefers-reduced-motion 强制 CSS 降级）· restore 复验
 //   --out <file> 写 JSON 报告；--keep 保留 bench 源文件与构建产物
+//   --chrome-flag <flag>（可重复）  给 --gpu 实例追加 Chrome flag（默认不变；Phase H 例：--force_high_performance_gpu）
 //
 // 口径提醒：CDP 模拟不是真机；本机 GTX 1660 Ti / Intel UHD 也不等于弱端真机。
 // 安全：--gpu 只起自己的 Chrome 实例（独立 --user-data-dir、随机端口），跑完关闭并清 profile，不碰用户正在用的浏览器窗口。
@@ -23,6 +24,18 @@ const keep = argv.includes("--keep");
 const gpuMode = argv.includes("--gpu");
 const outIdx = argv.indexOf("--out");
 const outFile = outIdx >= 0 ? argv[outIdx + 1] : null;
+// --chrome-flag <flag>（可重复，也支持 --chrome-flag=<flag>）：--gpu 模式下透传给本实例 Chrome 的附加 flag
+// 例：node scripts/perf-glass.mjs --gpu --chrome-flag=--force_high_performance_gpu --out scripts/.perf-h-b.json
+const extraFlags = [];
+for (let i = 0; i < argv.length; i++) {
+  const a = argv[i];
+  if (a === "--chrome-flag" && argv[i + 1]) {
+    extraFlags.push(argv[i + 1]);
+    i++;
+  } else if (a.startsWith("--chrome-flag=")) {
+    extraFlags.push(a.slice("--chrome-flag=".length));
+  }
+}
 const OUT = "dist-bench-perf";
 const outDir = resolve(docs, OUT);
 const files = {
@@ -236,6 +249,7 @@ try {
         "--disable-background-timer-throttling",
         `--remote-debugging-port=${port}`,
         `--user-data-dir=${profile}`,
+        ...extraFlags,
         "about:blank",
       ]
     : [
@@ -514,6 +528,7 @@ try {
   const report = {
     generatedAt: new Date().toISOString(),
     mode: gpuMode ? "real GPU (non-headless Chrome, CDP-driven)" : "CDP emulation (headless Chrome + SwiftShader)",
+    extraFlags: [...extraFlags],
     profiles: {},
   };
   const runProfile = async (name) => {

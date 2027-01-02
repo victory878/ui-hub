@@ -262,5 +262,59 @@
 
 - **已修**：探针两处（`scripts/perf-glass.mjs` 的 `--gpu` 模式、`__targetExts` 先存后 lose、bench 补引 tokens；非产品代码）。
 - **产品代码/令牌/core 导出**：零改动 → 不触发部署（gh-pages 仍 `2fa18cc`）。
-- **观察项（另开卡）**：① 真手机 / 独立低端机（非本机 Intel UHD 144Hz）实测；② 弱端长列表 CSS `backdrop-filter` 体验治理（分页/虚拟化提示或 CSS 模糊预算，属 core 变更）；③ 混合显卡 `--force_high_performance_gpu` 差异未验。
+- **观察项（另开卡）**：① 真手机 / 独立低端机（非本机 Intel UHD 144Hz）实测；② 弱端长列表 CSS `backdrop-filter` 体验治理（分页/虚拟化提示或 CSS 模糊预算，属 core 变更）；③ 混合显卡 `--force_high_performance_gpu` 差异未验（→ 已由 Phase H 收口，见 §16 附录 F）。
+
+---
+
+## 16. 附录 F：Phase H —— 混合显卡独显对照（`--force_high_performance_gpu`，2027-01-02）
+
+> 确认卡 `REQ-20270102-05 v1`（nb master「全开」→ CONFIRMED）。**纯测量卡**：不改产品代码 / core / tokens，不 deploy。
+
+### 16.1 口径与配方
+
+- 两组同机同日、同一脚本同一 bench（`scripts/perf-glass.mjs --gpu`）：非 headless Chrome 121、CDP 驱动、独立 `--user-data-dir`（跑完即删）、窗口 1280×800、`--force-device-scale-factor=1`、DPR 1、屏幕 1920×1080、12 核 / deviceMemory 8；**两组都没有 `--disable-gpu`**；不碰用户正在用的 Edge。
+- A 组 = 默认（Chrome 自选卡，本次重跑以对齐机器状态）：`node scripts/perf-glass.mjs --gpu --out scripts/.perf-h-a.json`
+- B 组 = 追加 `--force_high_performance_gpu`：`node scripts/perf-glass.mjs --gpu --chrome-flag=--force_high_performance_gpu --out scripts/.perf-h-b.json`
+- 脚本改动：`--chrome-flag <flag>`（可重复，亦支持 `--chrome-flag=<flag>`）透传附加 Chrome flag 到 `--gpu` 实例；报告 JSON 多一个 `extraFlags` 字段；**默认不变**。
+- 工况：`gpu-css long`（reduced-motion 强制 CSS 降级，400 玻璃面）/ `gpu-css multi`（19 面）/ `gpu-webgl long` / `gpu-webgl multi`；单轮（复测值见 §16.5 与 §13 对照）。掉帧定义同前：帧间隔 >33.4ms。
+
+### 16.2 B 组到底有没有换成独显？—— 换了
+
+| 组 | 附加 flag | `UNMASKED_VENDOR_WEBGL` / `UNMASKED_RENDERER_WEBGL` | DPR |
+|---|---|---|---|
+| A | 无 | `Google Inc. (Intel)` · **`ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)`** | 1 |
+| B | `--force_high_performance_gpu` | `Google Inc. (NVIDIA)` · **`ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002191) Direct3D11 vs_5_0 ps_5_0, D3D11)`** | 1 |
+
+→ 该 flag 在这台混显机器上**生效**，B 组确实跑在 NVIDIA GTX 1660 Ti（D3D11 / ANGLE 路径）上；不需要改 NVIDIA 控制面板或系统显卡设置。
+
+### 16.3 A/B 并排（第一轮，2027-01-02）
+
+| 工况 | 组 | GPU | canvas / 模式 | fps | p50 | p95 | max | 掉帧率 | >50ms |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| gpu-css long（400 面） | A 默认 | Intel UHD | 0 / css 400 | 96.5 | 7.0 | **14.0** | 34.8 | **0.52%** | 0 |
+| gpu-css long（400 面） | B 独显 | GTX 1660 Ti | 0 / css 400 | 124.7 | 8.0 | **8.1** | 11.8 | **0%** | 0 |
+| gpu-css multi（19 面） | A 默认 | Intel UHD | 0 / css 19 | 144.1 | 6.9 | **7.0** | 8.1 | **0%** | 0 |
+| gpu-css multi（19 面） | B 独显 | GTX 1660 Ti | 0 / css 19 | 124.6 | 8.0 | **8.1** | 10.8 | **0%** | 0 |
+| gpu-webgl long（400 面） | A 默认 | Intel UHD | 2 / webgl 2 + css 398 | 108.8 | 7.0 | **14.0** | 14.0 | **0%** | 0 |
+| gpu-webgl long（400 面） | B 独显 | GTX 1660 Ti | 2 / webgl 2 + css 398 | 124.6 | 8.0 | **8.1** | 10.2 | **0%** | 0 |
+| gpu-webgl multi（19 面） | A 默认 | Intel UHD | 2 / webgl 2 + css 17 | 142.9 | 6.9 | **7.0** | 27.7 | **0%** | 0 |
+| gpu-webgl multi（19 面） | B 独显 | GTX 1660 Ti | 2 / webgl 2 + css 17 | 123.8 | 8.0 | **8.1** | 24.1 | **0%** | 0 |
+
+差值（B − A，用户体感向：正 = 更差）：`gpu-css long` p95 **−5.9ms**、掉帧率 **−0.52pp**；`gpu-css multi` p95 +1.1ms、掉帧率 0；`gpu-webgl long` p95 −5.9ms；`gpu-webgl multi` p95 +1.1ms、fps −19.1（见 §16.5 刷新节奏说明）。
+
+### 16.4 判据与结论
+
+- 判据（卡 §5 / §1 行 20）：**B 比 A p95 差 >7ms，或掉帧率 ≥2×（B ≥ 2×A）** 才算「默认选核显是个问题」。
+- A 最差 p95 = **14.0ms**（两档 long），最差掉帧率 = **0.52%**（`gpu-css long`）；B 全部工况 p95 = **8.1ms**、掉帧率 = **0%**。
+- 判据不成立（B 不差于 A，实际略优）。**结论：默认选卡（Intel UHD）对 CSS 玻璃无实质影响，不按问题处理、不另开修复卡。** Phase E 的 Intel UHD 数据可以用来代表本机「默认档」表现。
+- 观察项（不构成问题、不改代码）：A 组 `gpu-css long` 出现 1 次 34.8ms 掉帧（0.52%），`gpu-webgl multi` max 27.7ms；B 组无掉帧。量级在噪声范围，需要时可重测。
+
+### 16.5 边界与口径提醒
+
+- **单轮**结果；B 组 p50 = 8.0ms → rAF 节奏约 125Hz（切到独显后呈现节奏不同，B 的 fps 124–125 是刷新节奏而非性能上限）；A 组 p50 = 6.9–7.0ms → 约 144Hz。**fps 不能直接横比，应看 p95 / 掉帧率。**
+- 仅本机这一台混显环境（Intel UHD + GTX 1660 Ti，D3D11 / ANGLE）；未验证其他混显机型、AMD、Linux / macOS，也不可外推到真手机。
+- 未改系统显卡设置 / NVIDIA 控制面板（卡 §3 不做）；flag 生效与否只从 `UNMASKED_RENDERER_WEBGL` 判定。
+- 仅一次观测，未做多轮统计检验；其他机器若默认档 p95 显著高于独显，需按同配方复测再定。
+- 无产品代码改动 → 按口径**不 deploy**。
+
 

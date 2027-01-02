@@ -240,6 +240,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **阈值**：`GLASS_LIMITS.cssBlurBudgetWeak` **0 → 1**（`packages/core/src/glass.ts`、`registry/components.json` limits + `phaseG.budgetWeak`、`glass-material.ts` 注释）。
 - **新增文档**：`docs/design/13-glass-adoption.md`（面向接入方的装包/令牌/glass 变体/性能/降级/无障碍/MIT）。
 - **结果落盘**：`docs/design/12-liquid-glass.md` §17 附录 G；`PROJECT_PLAN.md`；本文。
+- **门槛/交付**：`pnpm check` 四项 OK（86 semantic 含 9 glass / 6 主题 / 47 文件 112 依赖 / 61 组件 beta 61）· `pnpm typecheck` 0 error · `pnpm build` 过（css 109.79kB / js 464.41kB）· `pnpm check:docs` 本地 69 路由 0 failed · commit `12cd321` 已 push · `pnpm deploy:pages` → gh-pages `6435c7c` · 线上 `node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` **69 路由 0 failed**。
 
 ---
 
@@ -305,7 +306,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [ ] 视觉回归（每个 demo 截图快照）与 `draft→beta→stable` 状态流转落地。
 
 ### 文档/卫生
-- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `2ec6278`（Phase E，未 deploy）→ `dd5c5fd` → `f759cae`（附录顺序）→ `3c51e95`（Phase H）→ `fbfd877`（Phase F）→ `aa6b1e5`（Phase G，改 core，已 deploy）；`gh-pages` 最新 `f419080`，线上 69 路由验收 0 失败。
+- [x] 仓库已提交推送：`master` 依次 `66e4ba6` → `79454e0` → `ebf7f7e` → `ec95e2c` → `72669e0` → `fe8385b` → `0617e40` → `eae1078`（Phase B）→ `bd5f0d8`（Phase C）→ `7e8c393`（Phase C 文档）→ `6d58bea`（Phase D，未 deploy）→ `a090f2b`（Phase D 文档）→ `2ec6278`（Phase E，未 deploy）→ `dd5c5fd` → `f759cae`（附录顺序）→ `3c51e95`（Phase H）→ `fbfd877`（Phase F）→ `aa6b1e5`（Phase G，改 core，已 deploy）→ `12cd321`（Phase I，改 core 阈值，已 deploy）；`gh-pages` 最新 `6435c7c`，线上 69 路由验收 0 失败。
 - [x] `README.md` 已补（根执行说明）。
 - [ ] docs 站 dev 模式（`pnpm dev`）未做长时间实机目检，只用无头 CDP 验过 `dist`。
 

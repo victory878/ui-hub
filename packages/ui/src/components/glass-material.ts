@@ -108,7 +108,7 @@ export function useGlassMaterial<T extends HTMLElement = HTMLElement>(
 
   const decisionKey = `${env.decision.mode}|${env.decision.reasons.join(",")}`;
 
-  /* Phase G：弱端回退环境（能力检测判 css）预算收紧为 cssBlurBudgetWeak(0)，其余 cssBlurBudget(12) */
+  /* Phase G：弱端回退环境（能力检测判 css）预算收紧为 cssBlurBudgetWeak（Phase I 重定为 1），其余 cssBlurBudget(12) */
   const blurBudget = effectiveGlassBlurBudget(env.decision.reasons);
 
   React.useEffect(() => {

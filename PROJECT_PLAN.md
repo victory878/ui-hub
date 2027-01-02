@@ -39,7 +39,7 @@
 
 ## 进行中
 - **正式交接已写**：`docs/HANDOFF.md`（自包含，含验证证据 / 待办 / 决策 / 已知问题 / 文件清单）。接手会话从 `docs/HANDOFF.md` + 本文件开始读。
-- **液态玻璃**：**Phase A–H 全部完成**（A：tokens 九键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个，registry 61/61 beta；D：CDP 模拟低端机 + 200 项长列表压测 + 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；E：真 GPU 非 headless 压测 + `restoreContext()` 复验通过 + 更正 Phase D 两处探针口径；F：弱端模拟三档 mem1/mem2/mem4 + 边界声明，见 §14 附录 D / HANDOFF §1.11；H：混显独显对照 `--force_high_performance_gpu`（flag 生效 → GTX 1660 Ti），默认选卡不算问题，见 §16 附录 F / HANDOFF §1.13；**G：CSS 玻璃表面数量预算** —— `GLASS_LIMITS.cssBlurBudget 12` / `cssBlurBudgetWeak 0`、`glass-budget.ts`（IntersectionObserver 视口可见集、登记顺序、`.uh-glass--flat`）、`effectiveGlassBlurBudget`；headless lowend long 400 面 4.1 → **86.6 fps / p95 20.8ms / 掉帧 1.57%**（达标 ≤33.4ms / ≤10%），真 GPU gpu-css long p95 7.1–13.9ms、multi 掉帧 0–0.52%，`#/verify` canvas 2、确定性通过，报告见 §15 附录 E / HANDOFF §1.12）。
+- **液态玻璃**：**Phase A–I 全部完成**（A：tokens 九键 + 六主题覆盖 + 四 check + `packages/core` 弹簧闭式解 / WebGL2 渲染器 / 能力检测 / CSS 回退 + `#/glass` 调试台 + MIT 署名；B：第一梯队 8 个 `material="glass"` 变体 + 3 个独立玻璃组件 GlassTabBar / GlassSlideToConfirm / GlassActionButton，registry 60/60 beta；C：`glass.brand` 第 9 键 + 六主题逐主题覆盖（玻璃表层 ≥4.5:1）+ 第二梯队 6 个，registry 61/61 beta；D：CDP 模拟低端机 + 200 项长列表压测 + 61 组件清点（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；E：真 GPU 非 headless 压测 + `restoreContext()` 复验通过 + 更正 Phase D 两处探针口径；F：弱端模拟三档 mem1/mem2/mem4 + 边界声明，见 §14 附录 D / HANDOFF §1.11；H：混显独显对照 `--force_high_performance_gpu`（flag 生效 → GTX 1660 Ti），默认选卡不算问题，见 §16 附录 F / HANDOFF §1.13；**G：CSS 玻璃表面数量预算** —— `GLASS_LIMITS.cssBlurBudget 12`、`glass-budget.ts`（IntersectionObserver 视口可见集、登记顺序、`.uh-glass--flat`）、`effectiveGlassBlurBudget`；headless lowend long 400 面 4.1 → **86.6 fps / p95 20.8ms / 掉帧 1.57%**，报告见 §15 附录 E / HANDOFF §1.12；**I：数据质量加固** —— 每工况 5 轮 median/min/max/std（`--rounds` / `--budget` / `--flat-style`）、真 GPU 参照（mem4/hw2/DPR2/CPU 4×）long 400 面预算 1 → **107.7 fps / p95 14.0ms / 掉帧 ≤0.78%（5/5 达标）** → `cssBlurBudgetWeak` 0 → **1**、2×2 归因（headless 样式 ≈55% / 预算 ≈45%，真 GPU 样式无影响）、漂移 +24% 解释、接入指南 `docs/design/13-glass-adoption.md`，报告见 §17 附录 G / HANDOFF §1.14）。
 - Phase 2 收尾待办：`docs/design/_inventory-mtc.json`（B 套 29 个 Mtc* 逐组件 props，Phase 3 用）；docs 站只做过 preview + 无头 CDP 验收，没做 dev 长跑目检。
 - Phase A/B/C 改动已提交推送（`fe8385b`、`0617e40`、`eae1078`、`bd5f0d8`），Phase C 收尾 `pnpm deploy:pages`（gh-pages `2fa18cc`）；Phase D（`6d58bea`、`a090f2b`）与 Phase E（`2ec6278`、`dd5c5fd`、`f759cae`）为纯文档/脚本，只 commit/push 不 deploy；Phase H `3c51e95`、Phase F `fbfd877` 亦不 deploy；**Phase G 有 core 改动 → commit/push 后 `pnpm deploy:pages` 并线上验收**（master `aa6b1e5`，gh-pages `f419080`）。
 
@@ -66,7 +66,7 @@
 
 ## 真相源入口
 - 交接文档：`docs/HANDOFF.md`
-- 设计文档：`docs/design/00–12`（12 = 液态玻璃研究）
+- 设计文档：`docs/design/00–13`（12 = 液态玻璃研究，13 = 玻璃接入指南）
 - 组件注册表：`registry/components.json`
 - 令牌：`packages/tokens/tokens.json`
 - 文档站导航：`apps/docs/src/ia.json`
@@ -154,3 +154,11 @@
   - 调参（headless lowend long 400 面）：预算 12 → 4.1 fps / p95 465.2 / 掉帧 88.24%；4 → 13.9 / 97.3 / 92.86%；2 → 36.2 / 55.5 / 39.04%；1 → 44.5–49.2 / 41.6–55.5 / 13.64–23.6%；**0（弱端默认）→ 86.6 fps / p50 13.8 / p95 20.8 / 掉帧 1.57%**（达标）。
   - 实测：lowend long 86.6 fps / p95 20.8ms / 掉帧 1.57%；lowend multi 144.2 fps；真 GPU gpu-css long p95 7.1 / 13.9 / 13.9ms，multi 掉帧 0 / 0.52 / 0%；`#/verify` 38 玻璃面 / canvas 2 / 可见模糊 12 / 视口外模糊 0，确定性 `det0`/`det600` 均 true；reduced-motion 全 CSS（模糊 12 / flat 26），reduced-transparency 与 forced-colors `anyBlur=false`，异常 0。
   - 报告写入 `docs/design/12-liquid-glass.md` §15 附录 E、HANDOFF §1.12 + 坑 38–42；门槛 `pnpm check` 四项 OK / typecheck 0 / build 过 / `check:docs` 69 路由 0 failed。**有 core 改动 → 已 deploy**（commit hash 与 gh-pages 见 HANDOFF）。
+
+- 2027-01-02 **液态玻璃 Phase I（数据质量加固 + 阈值重定 + 接入指南）**（确认卡 REQ-20270102-06 v1 CONFIRMED）：
+  - `scripts/perf-glass.mjs`：`--rounds` / `--budget` / `--flat-style` / `--scenarios` 参数透传，`summaries` 输出 median/min/max/std；`--gpu` 实例加 `--disable-features=CalculateNativeWinOcclusion` + 每轮等可见 + `window.__benchRun` 超时（修 headful 遮挡卡死）。
+  - 真 GPU 参照（mem4/hw2/DPR2/CPU 4×，long 400 面，5 轮中位）：预算 12 → 44.0 fps / p95 34.7 / 掉帧 5.88%；4 → 65.7 / 21.0 / 1.59%；2 → 60.6 / 27.8 / 3.33%；**1 → 107.7 [96.4,117.9] / 14.0 [13.9,14.0] / 0 [0,0.78]%（5/5 达标）**；0 → 131.2 / 13.8 / 0.19%。
+  - 2×2 归因：headless mem4 样式单独 ×7.8、预算单独 ×1.86、合计 ×14.4（对数分解 样式 ≈55% / 预算 ≈45%，强交互）；真 GPU 样式无影响、预算 1→0 +22~30% fps。
+  - 漂移（Phase E 3.4 → Phase G 4.2，+24%）：同会话配对 3.1 → 6.0（×1.94 = 代码变化）；同配置跨时段 5.1 → 6.0（SwiftShader ±20–40%）；结论只在同会话比较。
+  - 阈值：`GLASS_LIMITS.cssBlurBudgetWeak` **0 → 1**（`packages/core/src/glass.ts`、`registry/components.json` limits + `phaseG.budgetWeak`、`glass-material.ts` 注释）；新增 `docs/design/13-glass-adoption.md`。
+  - 报告写入 `docs/design/12-liquid-glass.md` §17 附录 G、HANDOFF §1.14 + 坑 43–46。**有 core 阈值改动 → 已 deploy**（commit hash 与 gh-pages 见 HANDOFF）。

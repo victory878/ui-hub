@@ -12,6 +12,7 @@
 > 2027-01-02 nb master 拍板 Phase D 确认卡（REQ-20270102-01 v2 CONFIRMED，`.agents/memory/reports/REQ-20270102-01-phase-d-glass.md`）：CDP 模拟低端机 + 200 项长列表压测 + 61 组件玻璃清单；压测报告与清点表落 `docs/design/12-liquid-glass.md` 附录 A/B；无红线超限 → **纯文档，不 deploy**（详见 §1.9）。
 > 2027-01-02 nb master 对「停还是开 Phase E」回「整」→ Phase E 确认卡 REQ-20270102-02 v1 CONFIRMED（`.agents/memory/reports/REQ-20270102-02-phase-e-glass.md`）：**真 GPU 非 headless** CSS 降级压测 + `restoreContext()` 复验；更正 Phase D 两处探针口径（见 §1.10）；无 core 缺陷 → 纯文档/脚本，不 deploy。
 > 2027-01-02 nb master 对三张观察项回「全开」→ Phase H（REQ-20270102-05，混显独显对照，§1.13）、Phase F（REQ-20270102-03，弱端模拟档 + 边界声明，§1.11）依次完成，均为纯脚本/文档、不 deploy；Phase G（REQ-20270102-04，CSS 玻璃表面数量预算，§1.12）有 core 改动 → 已 `pnpm deploy:pages`。
+> 2027-01-02 Phase I（REQ-20270102-06 v1 CONFIRMED，`docs\design\12-liquid-glass.md` §17 附录 G）：数据质量加固（每工况 5 轮中位 / 2×2 归因 / 漂移 / 真 GPU 参照下 `cssBlurBudgetWeak` 0 → 1 / 接入指南 `docs/design/13-glass-adoption.md`）；有 core 改动 → 已 `pnpm deploy:pages` 并线上验收（详见 §1.14）。
 
 ---
 
@@ -229,6 +230,17 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **口径提醒**：B 组 p50 8.0ms ≈ 125Hz rAF 节奏（切独显后呈现节奏不同），fps 不能直接横比，看 p95 / 掉帧率；仅本机单轮、仅 D3D11 / ANGLE 路径、仅 Intel UHD + GTX 1660 Ti。
 - **结果落盘**：`docs/design/12-liquid-glass.md` §16 附录 F；`PROJECT_PLAN.md` 更新日志。**无产品代码改动 → 不 deploy**。
 
+### 1.14 液态玻璃 Phase I（数据质量加固 + 阈值重定，2027-01-02）
+
+- **范围（确认卡 REQ-20270102-06 v1 CONFIRMED，`.agents/memory/reports/REQ-20270102-06-phase-i-data-quality.md`）**：真 GPU 参照系 5 轮统计、2×2 归因（预算 × 样式）、漂移解释、阈值重定、接入指南 `13-glass-adoption.md`；改 core 阈值 → **deploy**。
+- **脚本（`scripts/perf-glass.mjs`，本轮参数透传即前一轮已议的未提交改动）**：`--rounds <n>`（每工况多轮）、`--budget <n>`（运行时改 `GLASS_LIMITS.cssBlurBudget` 与 `cssBlurBudgetWeak`）、`--flat-style simple|blur`、`--scenarios`；`summaries` 输出 median/min/max/std，`timeoutCount` 另记，超时轮不进统计；`--gpu` 实例追加 `--disable-features=CalculateNativeWinOcclusion` + 每轮等可见（`Page.bringToFront` ≤5 次）+ `window.__benchRun` 超时（60s/30s）。
+- **真 GPU 参照（gpu-mem4：DPR2 / hw2 / mem4 / CPU 4×，long 400 面，5 轮中位）**：预算 12 → 44.0 fps / p95 34.7 / 掉帧 5.88%（✗）；4 → 65.7 / 21.0 / 1.59%（✔）；2 → 60.6 / 27.8 / 3.33%（△）；**1 → 107.7 [96.4,117.9] / p95 14.0 [13.9,14.0] / 掉帧 0 [0,0.78]%（5/5 全达标）**；0 → 131.2 / 13.8 / 0.19%。
+- **2×2 归因**：headless mem4 上样式单独 ×7.8、预算单独 ×1.86、两者 ×14.4（对数分解 样式 ≈55% / 预算 ≈45%，强交互）；真 GPU 上样式无影响（都 14ms）、预算 1→0 +22~30% fps。
+- **漂移**：Phase E 配置 3.1 vs Phase G 配置 6.0（同会话 ×1.94 = 代码变化），同配置跨时段 5.1 → 6.0（±20–40% SwiftShader 波动）→ +24% 不能归单因，结论只在同会话比较（§17.4）。
+- **阈值**：`GLASS_LIMITS.cssBlurBudgetWeak` **0 → 1**（`packages/core/src/glass.ts`、`registry/components.json` limits + `phaseG.budgetWeak`、`glass-material.ts` 注释）。
+- **新增文档**：`docs/design/13-glass-adoption.md`（面向接入方的装包/令牌/glass 变体/性能/降级/无障碍/MIT）。
+- **结果落盘**：`docs/design/12-liquid-glass.md` §17 附录 G；`PROJECT_PLAN.md`；本文。
+
 ---
 
 ## 2. 怎么跑（环境与命令）
@@ -278,7 +290,8 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - [x] **液态玻璃 Phase E（2027-01-02 完成，§1.10）**：真 GPU（非 headless Chrome）CSS 降级压测 + `restoreContext()` 复验；Phase D 两项「已知限制」更正为探针缺陷（getExtension 要在 lose 前取；bench 漏引 tokens.css）；restore 全链路正常；无 core 缺陷、无代码修改，纯文档/脚本不 deploy。
 - [x] **液态玻璃 Phase F（2027-01-02 完成，§1.11）**：弱端模拟三档（CDP 模拟 deviceMemory / hw / DPR / CPU 节流）+ 已测/未测边界声明；纯脚本/文档，不 deploy。
 - [x] **液态玻璃 Phase H（2027-01-02 完成，§1.13）**：混显独显对照（`--force_high_performance_gpu` 生效 → GTX 1660 Ti），默认选卡不算问题；纯脚本/文档，不 deploy。
-- [x] **液态玻璃 Phase G（2027-01-02 完成，§1.12）**：CSS 玻璃表面数量预算（`cssBlurBudget 12`、`cssBlurBudgetWeak 0`、`glass-budget.ts`、`.uh-glass--flat`）；lowend long 400 面 p95 20.8ms / 掉帧 1.57%、真 GPU 无回归；core 改动 → 已 deploy 并线上验收。
+- [x] **液态玻璃 Phase G（2027-01-02 完成，§1.12）**：CSS 玻璃表面数量预算（`cssBlurBudget 12`、`glass-budget.ts`、`.uh-glass--flat`）；lowend long 400 面 p95 20.8ms / 掉帧 1.57%、真 GPU 无回归；core 改动 → 已 deploy 并线上验收。
+- [x] **液态玻璃 Phase I（2027-01-02 完成，§1.14）**：5 轮统计 + 2×2 归因 + 漂移解释 + 真 GPU 参照下 `cssBlurBudgetWeak` 0 → 1（p95 14.0ms / 掉帧 ≤0.78% ×5 轮）；接入指南 `docs/design/13-glass-adoption.md`；core 阈值改动 → 已 deploy 并线上验收。
 - [ ] **液态玻璃后续（另开卡）**：真手机 / 独立低端机实测（本机 GPU ≠ 弱端真机）；低端机阈值如需收紧只允许阈值/token 级修；`#/verify` 内滚动时按登记顺序切换模糊面的视觉抖动治理（见 §15.5）。
 
 ### P1（Phase 3：mtc 试点）
@@ -342,13 +355,17 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 40. **headless SwiftShader 下「滚动 + backdrop-filter」每帧约 +14ms**（Phase G）：只要有 1 个可见模糊面（`blurredRects: button 44×28`）就会把 400 面长列表从 85 fps 拖到 45–50 fps；预算 0 + `.uh-glass--flat`（同时去 `box-shadow` / `transition` / `::before`）才回到 86.6 fps。所以弱端降级档（`cssBlurBudgetWeak`）为 0；真 GPU 与多玻璃 non-scroll 场景并不慢，保留 12。
 41. **`.uh-glass--flat` 要 `!important`**：`.uh-glass` 的核心层规则与 `ui-glass.css` 的 `[data-material="glass"]` 规则特异性更高（0,3,0 级别），flat 态不加重写会被压掉、模糊还在。新增玻璃组件时 flat 规则用 `.uh-glass--flat` 的 `!important` 版本来兜，不要只写低特异性选择器。
 42. **预算顺序抖动与 `#/verify`**：模糊面按登记顺序取前 N 个，滚动时进入视口的新面会挤掉旧面，存在确定性切换（§15.5 已知代价）。另外 baseline（有 webgl2）在 headless SwiftShader 下 long 仍是 4.2 fps（预算 12 保留，属软件光栅现象），不属于验收红线，别当回归。
+43. **headful `--gpu` 窗口被遮挡 → 压测卡死（Phase I 修）**：Chrome 遮挡检测把 `document.visibilityState` 置 `hidden` → rAF 停摆 → bench Promise 不 resolve。已加 `--disable-features=CalculateNativeWinOcclusion` + 每轮 `Page.bringToFront` 等可见 + `window.__benchRun` 超时（超时轮记 `report.timeouts`）。再遇到长时间不出数，先查 `visibilityState`。
+44. **headless SwiftShader 同配置跨时段 ±20–40%**：同一配置（预算 12 + simple）页面 `stats` 完全一致下 fps 可 5.1 → 6.0；跨会话相位对比不可靠，结论只在同会话 5 轮配对比较（§17.4）。单轮数值不进结论表。
+45. **Phase G 的「弱端预算 0」依据已被 Phase I 取代**：0 是在 headless SwiftShader 下调出来的；真 GPU 参照（mem4/hw2/DPR2/CPU 4×）下预算 1 五轮达标（p95 14.0 / 掉帧 ≤0.78%）→ `cssBlurBudgetWeak = 1`。§15.3 / 坑 40 留作历史，不再作为阈值依据。
+46. **`--budget` 只是 bench 页运行时改写**：`(GLASS_LIMITS as any).cssBlurBudget = cssBlurBudgetWeak = b`，不改源码；结论落地前必须真的改 `glass.ts` + `registry`（`check-registry` 会正则比对 `glass.ts: GLASS_LIMITS` 与 `registry limits`）。**Phase I 的临时产物（`scripts/.i-*.json`、`.i-*.mjs`、`.i-*.cjs`、`.i-*.log`、`apps/docs/bench-perf*`、`apps/docs/dist-bench-perf`、`%TEMP%\uihub-perf-*`）已清。**
 
 ---
 
 ## 6. 下一步建议（给接手的人）
 
 1. **先跑一遍验证**（`pnpm install && pnpm check && pnpm typecheck && pnpm build`，再 `pnpm dev` 开 http://localhost:5175）确认现状。
-2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）、Phase D（§1.9，压测 + 清点）、Phase E（§1.10，真 GPU 压测 + restore 复验）、Phase F（§1.11，弱端模拟档 + 边界声明）、Phase G（§1.12，CSS 玻璃表面数量预算）、Phase H（§1.13，混显独显对照）**全部完成**，61/61 beta，线上为 Phase G 版本（线上 69 路由 0 失败）。剩余：`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做；真手机实测另开卡；Phase 3 迁移。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
+2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）、Phase D（§1.9，压测 + 清点）、Phase E（§1.10，真 GPU 压测 + restore 复验）、Phase F（§1.11，弱端模拟档 + 边界声明）、Phase G（§1.12，CSS 玻璃表面数量预算）、Phase H（§1.13，混显独显对照）、Phase I（§1.14，数据质量加固 + 阈值重定 + 接入指南）**全部完成**，61/61 beta，线上为 Phase I 版本（线上 69 路由 0 失败）。剩余：`docs/design/12-liquid-glass.md` 记有名录的 DateReel / sweepPage / Badge 折射不做；真手机实测另开卡；Phase 3 迁移。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
 3. **`_inventory-mtc.json` 仍未产出**（B 套 29 个 `Mtc*` 逐组件 props），是 Phase 3 迁移的硬前置。
 4. 做 mtc 替换时严格按 `08-migration-mtc.md` 的 M0→M4，**先切片（sandbox 页群）再铺开**，每步留对照证据；不要一次全量替换。
 5. commit/push 与 `pnpm deploy:pages` 必须等 nb master 拍板。
@@ -362,7 +379,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 
 **文档**
 - `docs/HANDOFF.md`（本文）
-- `docs/design/00-charter.md` · `01-inventory.md` · `02-tokens.md` · `03-theme.md` · `04-layers.md` · `05-api-conventions.md` · `06-registry-docs.md` · `07-naming-dialogue.md` · `08-migration-mtc.md` · `09-governance.md` · `10-style-references.md` · `11-motion.md` · `12-liquid-glass.md` · `_web-brief.md`
+- `docs/design/00-charter.md` · `01-inventory.md` · `02-tokens.md` · `03-theme.md` · `04-layers.md` · `05-api-conventions.md` · `06-registry-docs.md` · `07-naming-dialogue.md` · `08-migration-mtc.md` · `09-governance.md` · `10-style-references.md` · `11-motion.md` · `12-liquid-glass.md` · `13-glass-adoption.md`（接入指南：装包/引令牌/开 glass 变体/性能/降级/无障碍/MIT） · `_web-brief.md`
 
 **tokens**
 - `packages/tokens/tokens.json` · `packages/tokens/build.mjs` · `packages/tokens/package.json` · `packages/tokens/dist/{tokens.css,themes.css,manifest.json}`（生成物）
@@ -385,6 +402,7 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - `.agents/memory/reports/REQ-20270102-03-phase-f-weak-device.md`（Phase F 确认卡，§1.11 依据）
 - `.agents/memory/reports/REQ-20270102-04-phase-g-blur-budget.md`（Phase G 确认卡，§1.12 依据）
 - `.agents/memory/reports/REQ-20270102-05-phase-h-highperf-gpu.md`（Phase H 确认卡，§1.13 依据）
+- `.agents/memory/reports/REQ-20270102-06-phase-i-data-quality.md`（Phase I 确认卡，§1.14 依据）
 
 **注册表**
 - `registry/components.json`（61 条，全 beta；含 `materialContract.glass` Phase A/B/C + `phaseG` 预算契约与 `limits.cssBlurBudget`/`cssBlurBudgetWeak`）
@@ -414,3 +432,4 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - nb master 对 Phase D 确认卡（REQ-20270102-01 v2）回「继续」→ CDP 模拟低端机 + 200 项长列表压测（400 玻璃面只起 2 个 canvas；低端档全 css）+ 61 组件玻璃清单（15 玻璃 / 46 不纳入 / 0 漏 demo / 0 错配）；无红线超限 → 无代码修改，报告与清单进 `12-liquid-glass.md` 附录 A/B；按确认卡口径纯文档不 deploy。
 - nb master 对「停还是开 Phase E」回「整」→ Phase E 确认卡（REQ-20270102-02 v1）CONFIRMED：`perf-glass.mjs` 加 `--gpu` 非 headless 真 GPU（Intel UHD · 144Hz）测得 gpu-css long 91–97 fps / p95 14ms / 掉帧 0%、multi 125–144 fps；修正 bench 漏引 tokens.css 与 restore 扩展获取顺序两个探针 bug 后，真 GPU 与 headless 的 `loseContext → restoreContext` 均恢复正常（`webglcontextrestored` → webgl 2 / css 17 / canvas 重建）；headless 修正后长列表 3–4 fps 说明 SwiftShader 不可用于 CSS 模糊评估；无 core 缺陷、无代码修改 → 纯文档/脚本不 deploy（gh-pages 仍 `2fa18cc`）。
 - nb master 对三张观察项回「全开」→ 三张 CONFIRMED，按 H→F→G 执行：Phase H（`--force_high_performance_gpu` 生效到 GTX 1660 Ti，B 组 p95 8.1ms / 掉帧 0%，默认选卡不算问题，`3c51e95`）→ Phase F（弱端模拟三档 + 边界声明，`fbfd877`）→ Phase G（CSS 玻璃表面数量预算 `glass-budget.ts` + `.uh-glass--flat` + 弱端预算 0，lowend long 400 面从 4.1 fps 提到 86.6 fps / p95 20.8ms / 掉帧 1.57%，真 GPU 无回归；`aa6b1e5`，`pnpm deploy:pages` → gh-pages `f419080`，线上 69 路由 0 失败）。
+- 2027-01-02 Phase I（REQ-20270102-06 v1 CONFIRMED，§1.14）：5 轮统计加固（真 GPU mem4 参照下 `cssBlurBudgetWeak` 0 → 1，预算 1 五轮 p95 14.0ms / 掉帧 ≤0.78%；2×2 归因 headless 样式 ≈55% / 预算 ≈45%、真 GPU 样式无影响；漂移 +24% 定为代码变化 ×1.94 + SwiftShader 跨会话 ±20–40% 波动）；新增接入指南 `13-glass-adoption.md`；修复 headful 遮挡卡死（`CalculateNativeWinOcclusion` + bringToFront + 超时）。

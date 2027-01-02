@@ -12,6 +12,12 @@
 //                            可配 --gpu 做真 GPU 对照；给了 --tiers 就不再跑默认 baseline/lowend/gpu 档
 //   --only <names>          只跑指定档（逗号分隔；baseline / lowend / contextLost / gpu-css / gpu-webgl / gpu-restore），
 //                            调参迭代用；正式报告请跑全量
+//   --rounds <n>            Phase I：每档每场景顺序跑 n 轮（默认 1），每场景出 median/min/max/std（rounds + summaries），
+//                            frames/stats 取 p95 最接近中位的那轮做代表
+//   --budget <n>            Phase I：bench 页面运行时改 GLASS_LIMITS.cssBlurBudget 与 cssBlurBudgetWeak（同值），不改源码
+//   --flat-style simple|blur  Phase I：.uh-glass--flat 的样式口径。simple=当前简化版（去 blur+阴影+过渡+高光）；
+//                            blur=只去 blur（bench 注入样式恢复阴影/过渡/高光，等价 Phase G 之前的旧 flat）
+//   --scenarios long,multi  只跑指定场景（默认两个都跑）；GPU 预算扫描用 long 省时
 //
 // 口径提醒：CDP 模拟不是真机；本机 GTX 1660 Ti / Intel UHD 也不等于弱端真机。
 // 安全：--gpu 只起自己的 Chrome 实例（独立 --user-data-dir、随机端口），跑完关闭并清 profile，不碰用户正在用的浏览器窗口。
@@ -61,6 +67,33 @@ const tierNames = tiersArg
 for (const t of tierNames) {
   if (!TIERS[t]) throw new Error(`未知弱端档 "${t}"，可选：${Object.keys(TIERS).join(" / ")}`);
 }
+// Phase I：轮次 / 预算 / flat 样式口径 / 场景子集
+const argVal = (name, def) => {
+  const i = argv.indexOf(name);
+  if (i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--")) return argv[i + 1];
+  const eq = argv.find((a) => a.startsWith(name + "="));
+  return eq ? eq.slice(name.length + 1) : def;
+};
+const roundsRaw = Number(argVal("--rounds", "1"));
+const rounds = Number.isFinite(roundsRaw) && roundsRaw >= 1 ? Math.min(50, Math.floor(roundsRaw)) : 1;
+const budgetRaw = argVal("--budget", "");
+const budgetOverride = budgetRaw === "" ? null : Number(budgetRaw);
+if (budgetOverride !== null && (!Number.isFinite(budgetOverride) || budgetOverride < 0)) {
+  throw new Error(`--budget 需要非负数字，收到 "${budgetRaw}"`);
+}
+const flatStyle = argVal("--flat-style", "simple");
+if (!["simple", "blur"].includes(flatStyle)) throw new Error(`--flat-style 只支持 simple|blur，收到 "${flatStyle}"`);
+const scenarios = argVal("--scenarios", "long,multi")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+for (const s of scenarios) if (!["long", "multi"].includes(s)) throw new Error(`未知场景 "${s}"，可选 long / multi`);
+const benchQuery = [
+  budgetOverride !== null ? `budget=${budgetOverride}` : "",
+  flatStyle !== "simple" ? `flat=${flatStyle}` : "",
+]
+  .filter(Boolean)
+  .join("&");
 const OUT = "dist-bench-perf";
 const outDir = resolve(docs, OUT);
 const files = {
@@ -92,7 +125,7 @@ export default defineConfig({
 `;
 
 const TSX = `import React from "react";
-import { getGlassRenderer, isGlassContextLost } from "@ui-hub/core";
+import { GLASS_LIMITS, getGlassRenderer, isGlassContextLost } from "@ui-hub/core";
 import { createRoot } from "react-dom/client";
 import "@ui-hub/tokens/tokens.css";
 import "@ui-hub/tokens/themes.css";
@@ -142,6 +175,21 @@ window.__benchWebgl2 = !!origGetContext.call(document.createElement("canvas"), "
 const params = new URLSearchParams(location.search);
 const scenario = params.get("s") || "long";
 document.documentElement.setAttribute("data-uh-theme", params.get("t") || "lumen");
+// Phase I：运行时预算覆盖（bench 专用，不改源码；GLASS_LIMITS 未 freeze，可写）
+if (params.has("budget")) {
+  const b = Number(params.get("budget"));
+  if (Number.isFinite(b)) {
+    (GLASS_LIMITS as any).cssBlurBudget = b;
+    (GLASS_LIMITS as any).cssBlurBudgetWeak = b;
+  }
+}
+// Phase I：flat 样式口径。flat=blur 时注入样式，把 flat 恢复成"只去 blur"（等价 Phase G 之前的旧 flat）
+if (params.get("flat") === "blur") {
+  const st = document.createElement("style");
+  st.id = "bench-flat-blur";
+  st.textContent = '.uh-glass--flat, .uh-glass--flat[data-material="glass"] { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--uh-fg) calc(var(--uh-glass-highlight) * 55%), transparent), var(--uh-shadow-card) !important; transition: border-color var(--uh-motion-fast) var(--uh-motion-ease), box-shadow var(--uh-motion-fast) var(--uh-motion-ease), background-color var(--uh-motion-fast) var(--uh-motion-ease) !important; } .uh-glass--flat::before { display: block !important; }';
+  document.head.appendChild(st);
+}
 
 function LongList() {
   return (
@@ -272,6 +320,9 @@ try {
         "--disable-backgrounding-occluded-windows",
         "--disable-renderer-backgrounding",
         "--disable-background-timer-throttling",
+        // 关键：headful 窗口被别的窗口遮住时，Chrome 的原生遮挡判定会把页面标成 hidden，
+        // rAF 直接停摆 → bench 的 RUN Promise 永远不 resolve（实测卡死 20+ 分钟）。关掉该判定。
+        "--disable-features=CalculateNativeWinOcclusion",
         `--remote-debugging-port=${port}`,
         `--user-data-dir=${profile}`,
         ...extraFlags,
@@ -574,19 +625,125 @@ try {
     generatedAt: new Date().toISOString(),
     mode: gpuMode ? "real GPU (non-headless Chrome, CDP-driven)" : "CDP emulation (headless Chrome + SwiftShader)",
     extraFlags: [...extraFlags],
+    rounds,
+    budgetOverride,
+    flatStyle,
+    scenarios,
     profiles: {},
   };
-  const runProfile = async (name) => {
-    const entry = {};
-    for (const s of ["long", "multi"]) {
-      await goto(`s=${s}&p=${name}`);
-      const stats = await evalJs(STATS);
-      // 把 rAF 统计的 Promise 挂到 window 上再 await，避免 CDP 偶发 "Promise was collected"
-      await evalJs(`window.__benchRun = ${RUN(s === "long" ? 4000 : 2500)}; 0`);
-      const frames = await evalJs("window.__benchRun");
-      entry[s] = { stats, frames };
+  const withTimeout = (p, ms) =>
+    new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => {
+        if (done) return;
+        done = true;
+        rej(new Error(`timed out after ${ms}ms`));
+      }, ms);
+      p.then(
+        (v) => {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          res(v);
+        },
+        (e) => {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          rej(e);
+        },
+      );
+    });
+  const medianOf = (arr) => {
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  const summarizeNums = (vals) => {
+    if (!vals.length) return null;
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const variance = vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length;
+    return {
+      median: +medianOf(vals).toFixed(2),
+      mean: +mean.toFixed(2),
+      min: +Math.min(...vals).toFixed(2),
+      max: +Math.max(...vals).toFixed(2),
+      std: +Math.sqrt(variance).toFixed(2),
+      n: vals.length,
+    };
+  };
+  const summarizeRuns = (sRuns) => {
+    const out = {};
+    for (const k of ["fps", "p50", "p95", "max", "droppedPct", "stallsOver50", "frames"]) {
+      const vals = sRuns.map((r) => r.frames[k]).filter((v) => typeof v === "number");
+      const sm = summarizeNums(vals);
+      if (sm) out[k] = sm;
     }
-    report.profiles[name] = entry;
+    return out;
+  };
+  const runProfile = async (name) => {
+    const runs = [];
+    const timeouts = [];
+    for (let r = 0; r < rounds; r++) {
+      const entry = {};
+      for (const s of scenarios) {
+        await goto(`s=${s}&p=${name}${benchQuery ? "&" + benchQuery : ""}`);
+        // 窗口被遮挡 → document.hidden → rAF 停摆 → RUN 永不 resolve。headful 里别的东西会盖上来（实测 7 次里 2 次），
+        // 所以先把窗口提到最前再测；提了还 hidden 就报错，不记假数字。
+        if (gpuMode) {
+          let vis = await evalJs("document.visibilityState");
+          for (let i = 0; vis !== "visible" && i < 5; i++) {
+            try {
+              await send("Page.bringToFront");
+            } catch {}
+            await sleep(400 + i * 400);
+            vis = await evalJs("document.visibilityState");
+          }
+          if (vis !== "visible") throw new Error(`bench page hidden (visibilityState=${vis}) at ${name}/${s} round ${r + 1} — window occluded even after bringToFront`);
+        }
+        const stats = await evalJs(STATS);
+        // 把 rAF 统计的 Promise 挂到 window 上再 await，避免 CDP 偶发 "Promise was collected"
+        await evalJs(`window.__benchRun = ${RUN(s === "long" ? 4000 : 2500)}; 0`);
+        let frames = null;
+        try {
+          frames = await withTimeout(evalJs("window.__benchRun"), Math.max(60000, s === "long" ? 60000 : 30000));
+        } catch (e) {
+          timeouts.push({ profile: name, scenario: s, round: r + 1, error: String(e.message || e) });
+          frames = null;
+        }
+        entry[s] = { stats, frames };
+      }
+      runs.push(entry);
+    }
+    const agg = {};
+    for (const s of scenarios) {
+      const all = runs.filter((e) => e[s]).map((e) => e[s]);
+      const sRuns = all.filter((r) => r.frames); // 超时轮不参与统计，只记在 timeouts
+      const summaries = summarizeRuns(sRuns);
+      // 代表轮 = p95 最接近 p95 中位数的那轮（单轮数字只作代表，结论看 summaries）
+      let pick = sRuns[0] || null;
+      const medP95 = summaries.p95?.median;
+      if (sRuns.length > 1 && typeof medP95 === "number") {
+        let best = Infinity;
+        for (const rr of sRuns) {
+          const d = Math.abs(rr.frames.p95 - medP95);
+          if (d < best) {
+            best = d;
+            pick = rr;
+          }
+        }
+      }
+      agg[s] = {
+        stats: pick ? pick.stats : (all[0]?.stats ?? null),
+        frames: pick ? pick.frames : null,
+        roundCount: sRuns.length,
+        timeoutCount: all.length - sRuns.length,
+        summaries,
+        runs: sRuns,
+      };
+    }
+    if (timeouts.length) report.timeouts = [...(report.timeouts || []), ...timeouts];
+    report.profiles[name] = agg;
   };
 
   // Phase F：弱端模拟档（CDP 模拟，不是真机）。换档时先撤掉上一档的 addScriptToEvaluateOnNewDocument。

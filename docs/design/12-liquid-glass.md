@@ -491,4 +491,81 @@ Phase E 更正后的数据表明：在没有 WebGL2 或走 CSS 降级的机器�
 - 仅一次观测，未做多轮统计检验；其他机器若默认档 p95 显著高于独显，需按同配方复测再定。
 - 无产品代码改动 → 按口径**不 deploy**。
 
+---
+
+## 17. 附录 G：Phase I —— 数据质量加固（5 轮统计 · 2×2 归因 · 漂移 · 阈值重定，2027-01-02）
+
+> 确认卡 `REQ-20270102-06 v1` CONFIRMED（`.agents/memory/reports/REQ-20270102-06-phase-i-data-quality.md`）。**本轮改了 `GLASS_LIMITS.cssBlurBudgetWeak`（0 → 1）→ 有产品代码改动，必须 `pnpm deploy:pages` 并线上验收。**
+
+### 17.1 口径与配方
+
+- 每工况 **5 轮**，报告给 median / min / max / std，单轮不进结论表（`perf-glass.mjs --rounds <n>`；`--budget <n>` 在 bench 页面运行时把 `GLASS_LIMITS.cssBlurBudget` 与 `cssBlurBudgetWeak` 同值改写，不改源码；`--flat-style simple|blur` 切 `.uh-glass--flat` 的样式：simple = 现行 CSS，blur = 注入 `<style id="bench-flat-blur">` 恢复 `box-shadow` / `transition` / `::before` 的 `!important` 规则 → 只去 blur；`--scenarios long`）。
+- 真 GPU 参照：`node scripts/perf-glass.mjs --gpu --tiers mem4 --scenarios long --rounds 5 --budget <n>`——非 headless Chrome 121、独立 `--user-data-dir`、**不加 `--disable-gpu`**、不碰用户 Edge；`--tiers mem4` = deviceMemory 4 / hardwareConcurrency 2 / DPR 2 / CPU 4×；GPU = `ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)`。
+- 判据（沿用 §6 红线）：p95 ≤ **33.4ms**、掉帧率（帧间隔 >33.4ms）≤ **10%**、5 轮一致。
+- 真 GPU 卡死修复（本轮发现）：headful Chrome 窗口被别的窗口遮住时 `document.visibilityState = "hidden"`，rAF 停摆 → bench Promise 永不 resolve。已给 `--gpu` 实例加 `--disable-features=CalculateNativeWinOcclusion`，每轮 goto 后等可见（最多 5 次 `Page.bringToFront`），并给 `window.__benchRun` 加超时（long 60s / 其他 30s，`withTimeout`）→ 超时轮记进 `report.timeouts`、不进统计，不再卡死整批。
+
+### 17.2 真 GPU 参照 5 轮统计（mem4 / hw2 / DPR2 / CPU 4×，long 400 面，flat=simple）
+
+| 预算 | 模糊面（登记/可见） | fps 中位 [min,max] ±std | p95ms 中位 [min,max] ±std | 掉帧% 中位 [min,max] ±std | 判定 |
+|---:|---|---|---|---|---|
+| 12 | 12 / 12（flat 388） | 44.0 [21.2,50.6] ±10.42 | 34.7 [27.8,55.6] ±9.43 | 5.88 [1.97,34.46] ±11.75 | ✗ p95 中位过线 |
+| 4 | 4 / 4（flat 396） | 65.7 [55.1,71.1] ±5.46 | 21.0 [20.8,27.8] ±3.38 | 1.59 [0.70,2.71] ±0.69 | ✔ |
+| 2 | 2 / 2（flat 398） | 60.6 [45.0,79.2] ±11.93 | 27.8 [20.9,41.7] ±6.79 | 3.33 [0,10.00] ±3.31 | △ 单轮 p95 41.7 过线 |
+| **1** | 1 / 1（flat 399，`blurredRects: button 44x28`） | **107.7 [96.4,117.9] ±7.44** | **14.0 [13.9,14.0] ±0.04** | **0.00 [0,0.78] ±0.00** | **✔ 5/5 全达标** |
+| 0 | 0 / 0（flat 400） | 131.2 [97.9,142.4] ±15.11 | 13.8 [7.0,13.9] ±3.36 | 0.19 [0,0.51] ±0.20 | ✔ |
+
+- 预算 1 的五轮原始值（fps / p95 / 掉帧%）：107.7 / 14.0 / 0.46 · 112.7 / 14.0 / 0 · 117.9 / 13.9 / 0 · 96.4 / 14.0 / 0.78 · 103.2 / 14.0 / 0。
+- 只去 blur 对照（预算 1 + flat=blur）：fps 109.5 [83.5,113.5]，p95 14.0 [13.9,20.9]，掉帧 0 [0,0.6] → 同样达标；预算 0 + flat=blur：fps 142.6 [118.6,144.1]，p95 7.0 [7.0,14.0]，掉帧 0 [0,1.26]。
+- 预算 12 那一行就是「Phase F mem4」的旧单轮（96.4 fps / p95 20.8）在 5 轮口径下的样子：轮间方差大（fps 21.2–50.6），单轮不足以定结论——这就是本轮把每工况加固到 5 轮的原因。
+
+### 17.3 2×2 归因（预算 {1,0} × 样式 {只去 blur, flat 简化版}）
+
+**headless（mem4，SwiftShader，DPR2，long 400 面，5 轮中位）**
+
+| 预算 | 样式 | fps | p95 ms | 掉帧% |
+|---:|---|---|---|---|
+| 1 | 只去 blur（blur） | 7.8 [7.4,8.9] ±0.59 | 257.0 [229.1,284.7] ±20.81 | 77.78 [77.42,81.25] |
+| 1 | flat 简化版（simple） | 60.6 [58.1,62.5] ±1.69 | 27.9 [27.8,34.7] ±2.74 | 4.24 [3.20,6.84] |
+| 0 | 只去 blur（blur） | 47.1 [38.3,50.5] ±4.19 | 62.5 [55.6,76.5] ±7.11 | 23.81 [23.08,26.62] |
+| 0 | flat 简化版（simple） | 112.6 [97.0,115.3] ±6.88 | 14.0 [13.9,20.9] ±3.37 | 0 [0,1.03] |
+
+**真 GPU（gpu-mem4，long 400 面，5 轮中位）**
+
+| 预算 | 样式 | fps | p95 ms | 掉帧% |
+|---:|---|---|---|---|
+| 1 | 只去 blur（blur） | 109.5 [83.5,113.5] | 14.0 [13.9,20.9] | 0 [0,0.6] |
+| 1 | flat 简化版（simple） | 107.7 [96.4,117.9] | 14.0 [13.9,14.0] | 0 [0,0.78] |
+| 0 | 只去 blur（blur） | 142.6 [118.6,144.1] | 7.0 [7.0,14.0] | 0 [0,1.26] |
+| 0 | flat 简化版（simple） | 131.2 [97.9,142.4] | 13.8 [7.0,13.9] | 0.19 [0,0.51] |
+
+- **headless 上预算与样式强交互，缺一项都到不了好看的数字**：只动样式（预算 1，blur→simple）fps ×7.8（7.8→60.6）；只动预算（simple，1→0）×1.86（60.6→112.6）；1/blur → 0/simple 总提升 ×14.4。按对数（二倍频）分解：先样式路径 样式 77% / 预算 23%，先预算路径 预算 67% / 样式 33%，两条路径平均 **样式 ≈55% / 预算 ≈45%**。Phase G 的 86.6 fps / 预算 12 的 4.1 fps 都是这两个因子叠出来的，不是单独哪一个。
+- **真 GPU 上样式不是变量**：预算 1 下 109.5 vs 107.7、预算 0 下 142.6 vs 131.2，都落在轮间波动内且全部达标；预算 1→0 约 +22~30% fps、p95 都在 14ms 附近。所以「86.6 fps 里预算 vs 样式各占多少」只在软件光栅环境有意义，真 GPU 上只剩预算在起作用。
+
+### 17.4 漂移：Phase E 3.4 fps → Phase G 4.2 fps（+24%）
+
+| 配置 | 来源 | fps 中位 [min,max] |
+|---|---|---|
+| Phase E 配置（无预算，等价预算 400 + flat=blur；baseline DPR1） | §13 记录 | 3.4 |
+| 同上 | 本次 18:0x，5 轮 | 3.1 [3.0,3.4] |
+| Phase G 配置（预算 12 + simple；baseline） | §15.4 记录 | 4.2 |
+| 同上 | 本次 17:0x，5 轮 | 5.1 [4.9,5.3] |
+| 同上 | 本次 18:0x，5 轮 | 6.0 [5.2,6.1] |
+
+- 同会话配对（18:0x，同一台机、同一 headless SwiftShader）：Phase E 配置 **3.1** → Phase G 配置 **6.0** = ×1.94，即 Phase G 的代码变化（预算 12 + `.uh-glass--flat` 简化）单独就值 **+94%**，比记录到的 24% 大得多。
+- 同配置跨时段：预算 12 + simple 两次运行的页面 `stats` 17 个字段完全一致（同配置同页面状态），fps 5.1 → 6.0（+18%，间隔约 1.5h）；相对 §15.4 记录的 4.2 高 43%。→ 本机 headless SwiftShader（宿主同时跑若干无关 node 进程）同配置跨时段波动量级 **±20–40%**。
+- 结论：+24% **不能**归给单一原因。可复现部分是代码变化（同会话 +94%）；会话间的读数差落在 SwiftShader 软件光栅的跨会话波动带（±20–40%）内。**疑因** = 代码变化 + 宿主 CPU 负载/降频造成的 SwiftShader 读数漂移；**跨会话可接受波动** = ±20–40%（仅 headless SwiftShader）；处理方式 = 本卡所有结论只在同会话内做配对比较（5 轮中位），不跨会话比绝对值。
+- 复现法：同会话连续跑 `node scripts/perf-glass.mjs --scenarios long --rounds 5 --budget 400 --flat-style blur`（Phase E 配置）与 `node scripts/perf-glass.mjs --scenarios long --rounds 5 --budget 12`（Phase G 配置）。
+
+### 17.5 阈值重定：`cssBlurBudgetWeak` 0 → 1
+
+- 依据：§17.2 真 GPU 参照（mem4/hw2/DPR2/CPU 4×）下预算 1 **五轮全达标**（p95 13.9–14.0 ≤ 33.4；掉帧 0–0.78% ≤ 10%；fps 96.4–117.9 稳定）→ 按卡 §2#4 改成 1。
+- 改动：`packages/core/src/glass.ts` `GLASS_LIMITS.cssBlurBudgetWeak: 1`；`registry/components.json` `materialContract.glass.limits.cssBlurBudgetWeak: 1`、`phaseG.budgetWeak: 1`（`check-registry` 校验两者与 glass.ts 一致）；`packages/ui/src/components/glass-material.ts` 注释同步。公开 API / core 导出 / 渲染路径零改动；回滚 = revert 该 commit。
+- 影响：弱端回退环境（命中 `WEAK_FALLBACK_REASONS` 的 CSS 玻璃面）视口内保留 **1** 个模糊面（登记顺序第一），其余照旧 flat。真 GPU 弱端档即 §17.2 的预算 1 工况。Phase G 的「弱端 = 0」依据（§15.3 的 headless SwiftShader 调参）已被本节的真 GPU 参照取代。
+
+### 17.6 门槛与交付
+
+- 复现：`node scripts/perf-glass.mjs --gpu --tiers mem4 --scenarios long --rounds 5 --budget 1`；2×2 其余格按 §17.3 表头换 `--budget` / `--flat-style` 与 `--gpu`。
+- 门槛：`pnpm check` 四项 OK · `pnpm typecheck` 0 error · `pnpm build` 过 · `pnpm check:docs` 69 路由 0 failed；**有阈值改动 → `pnpm deploy:pages` → 线上 `node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` 0 failed**。
+- 面向接入方的装包/引令牌/开玻璃变体说明另见 `docs/design/13-glass-adoption.md`。
+
 

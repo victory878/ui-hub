@@ -61,3 +61,7 @@ Phase E §13.6 缺陷登记第 2 条：弱端长列表下 400 个玻璃面全上
 ## 9 · 拍板记录
 
 - 2027-01-02 12:06 · nb master 「全开」→ CONFIRMED。
+- 2027-01-02 13:17 · 需求确认席复核发现偏差：卡里「不许靠全站关掉 blur 交差：可视区内的玻璃面得保住」原本只对强机约束；大lead 把 `cssBlurBudgetWeak` 定成 0，弱端（no-webgl2 / low-device-memory / low-hardware-concurrency / save-data / webglcontextlost）一个模糊面都不留。已回问 nb master 二选一。
+- 2027-01-02 16:48 · nb master 追认通过：弱端预算按 0 收（`cssBlurBudgetWeak = 0`），并要求补数据质量（见 REQ-20270102-06）。
+
+

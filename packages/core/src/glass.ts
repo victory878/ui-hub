@@ -15,8 +15,9 @@ export const GLASS_LIMITS = {
   minHardwareConcurrency: 4,
   /** Phase G：同一时刻允许 backdrop-filter 生效的可见 CSS 玻璃面数量上限（超出者加 .uh-glass--flat） */
   cssBlurBudget: 12,
-  /** Phase G：弱端回退环境（能力检测已判 css）的 blur 预算；bench 实测此类环境 1 个 blur 面即把滚动 p95 拉过线 → 0 */
-  cssBlurBudgetWeak: 0,
+  /** Phase I（§17）：真 GPU 参照下（mem4/hw2/DPR2/CPU 4×）预算 1 五轮全达标（p95 ≤14ms、掉帧 ≤0.78%）→ 1；
+   *  Phase G 时的 0 只依据 headless SwiftShader 软件光栅，已作废 */
+  cssBlurBudgetWeak: 1,
 } as const;
 
 export type GlassFallbackReason =

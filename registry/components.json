@@ -25,7 +25,7 @@
         "minDeviceMemory": 4,
         "minHardwareConcurrency": 4,
         "cssBlurBudget": 12,
-        "cssBlurBudgetWeak": 0
+        "cssBlurBudgetWeak": 1
       },
       "fallback": [
         "css-backdrop-filter",
@@ -129,7 +129,7 @@
         "budgetKey": "cssBlurBudget",
         "budget": 12,
         "budgetWeakKey": "cssBlurBudgetWeak",
-        "budgetWeak": 0,
+        "budgetWeak": 1,
         "budgetFn": "effectiveGlassBlurBudget",
         "flatClass": "uh-glass--flat",
         "scheduler": "packages/core/src/glass-budget.ts",

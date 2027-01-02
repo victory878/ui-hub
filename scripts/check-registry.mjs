@@ -110,7 +110,7 @@ else {
   const capsFile = core.capabilities ? path.join(root, core.capabilities) : null;
   if (capsFile && fs.existsSync(capsFile)) {
     const src = fs.readFileSync(capsFile, "utf8");
-    for (const k of ["maxConcurrent", "maxSide", "maxViewportRatio", "dprCap", "minDeviceMemory", "minHardwareConcurrency"]) {
+    for (const k of ["maxConcurrent", "maxSide", "maxViewportRatio", "dprCap", "minDeviceMemory", "minHardwareConcurrency", "cssBlurBudget", "cssBlurBudgetWeak"]) {
       const m = new RegExp(`${k}:\\s*([\\d.]+)`).exec(src);
       if (!m) { fail(`glass.ts GLASS_LIMITS 缺 ${k}`); continue; }
       if (Number(m[1]) !== lim[k]) fail(`glass.ts GLASS_LIMITS.${k}=${m[1]} 与 registry limits.${k}=${lim[k]} 不一致`);
@@ -160,6 +160,39 @@ else {
   const inputSel = (comps.find((x) => x.id === "input") || {}).source || "";
   if (!buttonSel.includes("Button.tsx")) fail("ButtonGroup 应登记在 packages/ui/src/components/Button.tsx");
   if (!inputSel.includes("Input.tsx")) fail("Search 应登记在 packages/ui/src/components/Input.tsx");
+  // Phase G：CSS 玻璃面数量预算（cssBlurBudget + .uh-glass--flat + scheduler）
+  const pg = mc.glass.phaseG || {};
+  for (const k of ["budgetKey", "flatClass", "scheduler", "css", "hook"]) {
+    if (!pg[k]) fail(`materialContract.glass.phaseG 缺 ${k}`);
+  }
+  if (pg.budgetKey !== "cssBlurBudget") fail("materialContract.glass.phaseG.budgetKey 应为 cssBlurBudget");
+  if (lim.cssBlurBudget === undefined) fail("materialContract.glass.limits 缺 cssBlurBudget");
+  else if (pg.budget !== lim.cssBlurBudget) fail(`phaseG.budget=${pg.budget} 与 limits.cssBlurBudget=${lim.cssBlurBudget} 不一致`);
+  if (pg.budgetWeakKey !== "cssBlurBudgetWeak") fail("materialContract.glass.phaseG.budgetWeakKey 应为 cssBlurBudgetWeak");
+  if (lim.cssBlurBudgetWeak === undefined) fail("materialContract.glass.limits 缺 cssBlurBudgetWeak");
+  else if (pg.budgetWeak !== lim.cssBlurBudgetWeak) fail(`phaseG.budgetWeak=${pg.budgetWeak} 与 limits.cssBlurBudgetWeak=${lim.cssBlurBudgetWeak} 不一致`);
+  if (pg.budgetFn && capsFile && fs.existsSync(capsFile)) {
+    if (!fs.readFileSync(capsFile, "utf8").includes(pg.budgetFn)) fail(`glass.ts 缺 ${pg.budgetFn}`);
+    const hookSrc = pg.hook && fs.existsSync(path.join(root, pg.hook)) ? fs.readFileSync(path.join(root, pg.hook), "utf8") : "";
+    if (!hookSrc.includes(pg.budgetFn)) fail(`${pg.hook} 未调用 ${pg.budgetFn}`);
+  }
+  for (const k of ["scheduler", "css", "hook"]) {
+    if (pg[k] && !fs.existsSync(path.join(root, pg[k]))) fail(`materialContract.glass.phaseG.${k} 文件不存在: ${pg[k]}`);
+  }
+  if (pg.scheduler && fs.existsSync(path.join(root, pg.scheduler))) {
+    const src = fs.readFileSync(path.join(root, pg.scheduler), "utf8");
+    if (!src.includes("cssBlurBudget")) fail("glass-budget.ts 未引用 GLASS_LIMITS.cssBlurBudget");
+    if (!src.includes("IntersectionObserver")) fail("glass-budget.ts 未使用 IntersectionObserver");
+  }
+  const glassCssFile = pg.css ? path.join(root, pg.css) : null;
+  if (glassCssFile && fs.existsSync(glassCssFile)) {
+    const src = fs.readFileSync(glassCssFile, "utf8");
+    if (pg.flatClass && !src.includes(`.${pg.flatClass}`)) fail(`glass.css 缺 .${pg.flatClass} 规则`);
+  }
+  if (pg.hook && fs.existsSync(path.join(root, pg.hook))) {
+    const src = fs.readFileSync(path.join(root, pg.hook), "utf8");
+    if (!src.includes("registerGlassBlurSurface")) fail("glass-material.ts 未接入 registerGlassBlurSurface");
+  }
 }
 
 const beta = comps.filter((c) => c.status === "beta").length;

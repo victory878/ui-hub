@@ -10,6 +10,8 @@
 //   --chrome-flag <flag>（可重复）  给 --gpu 实例追加 Chrome flag（默认不变；Phase H 例：--force_high_performance_gpu）
 //   --tiers mem1,mem2,mem4   Phase F：逐档跑弱端模拟（CDP 模拟 deviceMemory / hardwareConcurrency / DPR / CPU 节流），
 //                            可配 --gpu 做真 GPU 对照；给了 --tiers 就不再跑默认 baseline/lowend/gpu 档
+//   --only <names>          只跑指定档（逗号分隔；baseline / lowend / contextLost / gpu-css / gpu-webgl / gpu-restore），
+//                            调参迭代用；正式报告请跑全量
 //
 // 口径提醒：CDP 模拟不是真机；本机 GTX 1660 Ti / Intel UHD 也不等于弱端真机。
 // 安全：--gpu 只起自己的 Chrome 实例（独立 --user-data-dir、随机端口），跑完关闭并清 profile，不碰用户正在用的浏览器窗口。
@@ -38,6 +40,11 @@ for (let i = 0; i < argv.length; i++) {
     extraFlags.push(a.slice("--chrome-flag=".length));
   }
 }
+const onlyIdx = argv.indexOf("--only");
+const onlyNames = new Set(
+  onlyIdx >= 0 && argv[onlyIdx + 1] ? argv[onlyIdx + 1].split(",").map((s) => s.trim()).filter(Boolean) : []
+);
+const want = (name) => onlyNames.size === 0 || onlyNames.has(name);
 const outIdx2 = argv.findIndex((a) => a.startsWith("--tiers"));
 const tiersArg =
   outIdx2 >= 0 ? (argv[outIdx2].includes("=") ? argv[outIdx2].split("=")[1] : argv[outIdx2 + 1] || "") : "";
@@ -383,10 +390,26 @@ try {
       materials[mat] = (materials[mat] || 0) + 1;
     }
     const canvases = document.querySelectorAll("canvas.uh-glass__canvas").length;
-    const visible = glass.filter((el) => {
+    const visibleEls = glass.filter((el) => {
       const r = el.getBoundingClientRect();
       return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-    }).length;
+    });
+    const visible = visibleEls.length;
+    const hasBlur = (el) => {
+      const cs = getComputedStyle(el);
+      const v = (cs.getPropertyValue("backdrop-filter") || cs.getPropertyValue("-webkit-backdrop-filter") || "").trim();
+      return !!v && v !== "none";
+    };
+    const flatCount = glass.filter((el) => el.classList.contains("uh-glass--flat")).length;
+    const activeBlur = glass.filter(hasBlur).length;
+    const visibleActiveBlur = visibleEls.filter(hasBlur).length;
+    const blurredRects = visibleEls
+      .filter(hasBlur)
+      .slice(0, 6)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return (el.getAttribute("data-slot") || el.tagName.toLowerCase()) + " " + Math.round(r.width) + "x" + Math.round(r.height);
+      });
     const blur = (() => {
       const el = document.querySelector(".uh-glass");
       if (!el) return "none";
@@ -397,6 +420,10 @@ try {
     return {
       glassTotal: glass.length,
       glassInViewport: visible,
+      flatCount,
+      activeBlur,
+      visibleActiveBlur,
+      blurredRects,
       canvases,
       modes,
       materials,
@@ -592,27 +619,35 @@ Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => $
     if (gpuMode) report.gpu = await evalJs(GPU_INFO);
     await runTiers(gpuMode ? "gpu-" : "");
   } else if (gpuMode) {
+    if (onlyNames.size) report.only = [...onlyNames];
     report.gpu = await evalJs(GPU_INFO);
     await enableBaseline();
     // gpu-css：用 prefers-reduced-motion: reduce 让 decideGlass 走纯 CSS 毛玻璃（backdrop-filter），测光栅成本
-    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-    await runProfile("gpu-css");
-    await send("Emulation.setEmulatedMedia", { features: [] });
-    await runProfile("gpu-webgl");
-    report.restoreCheck = await runRestoreScenario("gpu-restore");
+    if (want("gpu-css")) {
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      await runProfile("gpu-css");
+      await send("Emulation.setEmulatedMedia", { features: [] });
+    }
+    if (want("gpu-webgl")) await runProfile("gpu-webgl");
+    if (want("gpu-restore")) report.restoreCheck = await runRestoreScenario("gpu-restore");
   } else {
+    if (onlyNames.size) report.only = [...onlyNames];
     // ① 基线：DPR 1、无 CPU 节流、真实 navigator
-    await enableBaseline();
-    await runProfile("baseline");
+    if (want("baseline")) {
+      await enableBaseline();
+      await runProfile("baseline");
+    }
     // ② 低端机模拟：DPR 3、CPU 4×、deviceMemory 4、hardwareConcurrency 2
-    await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => 4, configurable: true });
+    if (want("lowend")) {
+      await send("Page.addScriptToEvaluateOnNewDocument", {
+        source: `Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => 4, configurable: true });
 Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => 2, configurable: true });`,
-    });
-    await enableLowEnd();
-    await runProfile("lowend");
+      });
+      await enableLowEnd();
+      await runProfile("lowend");
+    }
     // ③ webglcontextlost（基线，multi）
-    report.contextLost = await runRestoreScenario("ctxlost");
+    if (want("contextLost")) report.contextLost = await runRestoreScenario("ctxlost");
   }
 
   if (exceptions.length) {

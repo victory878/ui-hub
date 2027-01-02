@@ -68,6 +68,20 @@
   opacity: 1;
 }
 
+/* Phase G：超出 CSS 玻璃面数量预算（或当前不可见）的表面退化为 tint 半透明，不再吃 backdrop-filter。
+ * 用 !important 压过组件层（ui-glass.css）更高特异性的 backdrop-filter 声明；计算值即 none。 */
+.uh-glass--flat,
+.uh-glass--flat[data-material="glass"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.uh-glass--flat::before {
+  display: none !important;
+}
+
 /* 焦点环独立于玻璃高光，不被折射吃掉（玻璃元素自身与内部可聚焦子元素都覆盖） */
 .uh-glass:focus-visible,
 .uh-glass :focus-visible {

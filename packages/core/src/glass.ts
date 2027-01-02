@@ -13,6 +13,10 @@ export const GLASS_LIMITS = {
   dprCap: 1.5,
   minDeviceMemory: 4,
   minHardwareConcurrency: 4,
+  /** Phase G：同一时刻允许 backdrop-filter 生效的可见 CSS 玻璃面数量上限（超出者加 .uh-glass--flat） */
+  cssBlurBudget: 12,
+  /** Phase G：弱端回退环境（能力检测已判 css）的 blur 预算；bench 实测此类环境 1 个 blur 面即把滚动 p95 拉过线 → 0 */
+  cssBlurBudgetWeak: 0,
 } as const;
 
 export type GlassFallbackReason =
@@ -130,6 +134,25 @@ export function decideGlass(env: GlassCapabilities | GlassEnvironment): GlassDec
   if (env.saveData) reasons.push("save-data");
   if ("contextLost" in env && env.contextLost) reasons.push("webglcontextlost");
   return { mode: reasons.length ? "css" : "webgl", reasons };
+}
+
+/** 弱端回退原因（能力检测层面就把玻璃逼进 CSS 的环境）：这类环境下 blur 预算取 GLASS_LIMITS.cssBlurBudgetWeak。 */
+const WEAK_FALLBACK_REASONS: readonly GlassFallbackReason[] = [
+  "no-webgl2",
+  "low-device-memory",
+  "low-hardware-concurrency",
+  "save-data",
+  "webglcontextlost",
+];
+
+/**
+ * Phase G：按 decideGlass 的原因给出「同一时刻允许 backdrop-filter 生效的可见玻璃面数」。
+ * 弱端回退环境 → cssBlurBudgetWeak；其余（含 reduced-motion 强机）→ cssBlurBudget。
+ */
+export function effectiveGlassBlurBudget(reasons: readonly GlassFallbackReason[] = []): number {
+  return reasons.some((r) => WEAK_FALLBACK_REASONS.includes(r))
+    ? GLASS_LIMITS.cssBlurBudgetWeak
+    : GLASS_LIMITS.cssBlurBudget;
 }
 
 /** 玻璃 canvas 的 DPR 上限：min(devicePixelRatio, 1.5) */

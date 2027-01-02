@@ -14,6 +14,7 @@ export {
   probeWebgl2,
   readGlassCapabilities,
   decideGlass,
+  effectiveGlassBlurBudget,
   glassDpr,
   isGlassSurfaceWithinBudget,
   clampGlassParam,
@@ -35,6 +36,10 @@ export type {
   GlassTokenValues,
   GlassEnvironmentState,
 } from "./glass";
+
+// 液态玻璃：CSS 玻璃面数量预算（Phase G，可见性与确定性排序）
+export { GLASS_FLAT_CLASS, registerGlassBlurSurface, readGlassBlurSnapshot } from "./glass-budget";
+export type { GlassBlurSnapshot } from "./glass-budget";
 
 // 液态玻璃：WebGL2 单 context 渲染器 + 上下文池（同屏 ≤ 2 折射层）
 export { GlassRenderer, getGlassRenderer, peekGlassRenderer, disposeGlassRenderer } from "./glass-renderer";

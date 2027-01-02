@@ -1,7 +1,9 @@
 import * as React from "react";
 import {
+  effectiveGlassBlurBudget,
   getGlassRenderer,
   readGlassTokens,
+  registerGlassBlurSurface,
   useGlassEnvironment,
   type GlassMode,
   type GlassSurfaceHandle,
@@ -106,6 +108,9 @@ export function useGlassMaterial<T extends HTMLElement = HTMLElement>(
 
   const decisionKey = `${env.decision.mode}|${env.decision.reasons.join(",")}`;
 
+  /* Phase G：弱端回退环境（能力检测判 css）预算收紧为 cssBlurBudgetWeak(0)，其余 cssBlurBudget(12) */
+  const blurBudget = effectiveGlassBlurBudget(env.decision.reasons);
+
   React.useEffect(() => {
     if (!enabled) {
       setMode("css");
@@ -171,6 +176,12 @@ export function useGlassMaterial<T extends HTMLElement = HTMLElement>(
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, surface, decisionKey, node, radius, themeTick, sizeTick]);
+
+  /* Phase G：CSS 模式的玻璃面登记进全站数量预算，超预算由 core 加 .uh-glass--flat（组件不感知预算） */
+  React.useEffect(() => {
+    if (!isGlass || !node || mode !== "css") return;
+    return registerGlassBlurSurface(node, blurBudget);
+  }, [isGlass, node, mode, blurBudget]);
 
   return {
     ref,

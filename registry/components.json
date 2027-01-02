@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "updatedAt": "2027-01-02",
   "scheme": "id=目录名=demo路由段；zh 为唯一首选中文名；zhAliases 仅进搜索",
   "materialContract": {
@@ -23,7 +23,9 @@
         "maxViewportRatio": 0.25,
         "dprCap": 1.5,
         "minDeviceMemory": 4,
-        "minHardwareConcurrency": 4
+        "minHardwareConcurrency": 4,
+        "cssBlurBudget": 12,
+        "cssBlurBudgetWeak": 0
       },
       "fallback": [
         "css-backdrop-filter",
@@ -121,6 +123,19 @@
           "dropdown-menu"
         ],
         "css": "packages/ui/src/ui-glass.css"
+      },
+      "phaseG": {
+        "status": "done",
+        "budgetKey": "cssBlurBudget",
+        "budget": 12,
+        "budgetWeakKey": "cssBlurBudgetWeak",
+        "budgetWeak": 0,
+        "budgetFn": "effectiveGlassBlurBudget",
+        "flatClass": "uh-glass--flat",
+        "scheduler": "packages/core/src/glass-budget.ts",
+        "css": "packages/core/src/glass.css",
+        "hook": "packages/ui/src/components/glass-material.ts",
+        "scope": "viewport-visible CSS glass surfaces; registration order; IntersectionObserver"
       }
     }
   },

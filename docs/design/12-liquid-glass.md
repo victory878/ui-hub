@@ -359,6 +359,87 @@ curl http://127.0.0.1:9222/json/version
 
 ---
 
+## 15. 附录 E：Phase G —— CSS 玻璃表面数量预算（2027-01-02）
+
+> 确认卡 `REQ-20270102-04 v1`（nb master「全开」→ CONFIRMED）。**本轮有产品代码改动 → 必须 `pnpm deploy:pages` 并线上验收。**
+
+### 15.1 问题
+
+Phase E 更正后的数据表明：在没有 WebGL2 或走 CSS 降级的机器上，视口内所有 `material="glass"` 表面都挂 `backdrop-filter`，一张 200 行、共 400 个玻璃面的长列表滚动时每帧要重算几十层模糊，headless lowend 档只有 **3.4 fps**（p50 347 ms、掉帧 85.7%）。多玻璃页（不滚动）反而不慢（Phase E multi 112–144 fps），代价集中在「滚动 + backdrop-filter」。
+
+### 15.2 策略（做什么、不做什么）
+
+| 项 | 决定 |
+|---|---|
+| 作用域 | **视口内可见的 CSS 玻璃面**（`data-glass-mode` 为 `css` 的 `.uh-glass`）；WebGL 渲染的 2 个 canvas 不参与 |
+| 预算 | 新增 `GLASS_LIMITS.cssBlurBudget = 12`、`GLASS_LIMITS.cssBlurBudgetWeak = 0`；`effectiveGlassBlurBudget(reasons)` 在降级原因含 `no-webgl2` / `low-device-memory` / `low-hardware-concurrency` / `save-data` / `webglcontextlost` 任一时返回 0，否则 12 |
+| 选谁模糊 | 可见面按**登记顺序**（DOM 挂载顺序）取前 N 个；同一滚动位置结果稳定，不随帧抖动 |
+| 其余面 | 加 `.uh-glass--flat`：去掉 `backdrop-filter`、`box-shadow`、`transition` 与 `::before` 高光（保留 tint、边框、圆角——**不是隐藏组件，也不是全站关 blur**） |
+| 判定时机 | `IntersectionObserver`（root = 视口，threshold 0）回调里直接裁决，**不在 React render 里数 DOM**；登记/取消登记走 rAF 合并 |
+| 预算指标 | 阈值只进 `GLASS_LIMITS` 与 `registry.materialContract.glass.limits`/`phaseG`（`check-registry` 校验一致） |
+| 公开 API | 零改动；不改 WebGL ≤2 canvas 上限；回滚 = 单个 commit revert |
+
+落地文件：`packages/core/src/glass-budget.ts`（`registerGlassBlurSurface(el, budget)`、`readGlassBlurSnapshot()`、`GLASS_FLAT_CLASS`）、`packages/core/src/glass.ts`（两条预算 + `effectiveGlassBlurBudget`）、`packages/core/src/glass.css`（`.uh-glass--flat`）、`packages/ui/src/components/glass-material.ts`（CSS 模式登记，传 `effectiveGlassBlurBudget(reasons)`）、`registry/components.json`、`scripts/check-registry.mjs`、`scripts/perf-glass.mjs`（STATS 增 `flatCount/activeBlur/visibleActiveBlur/blurredRects`，新增 `--only`）。
+
+### 15.3 调参记录（headless SwiftShader，`--only lowend`，long 400 面）
+
+| 预算 | 加 `.uh-glass--flat` 的样式 | fps | p50 | p95 | 掉帧率 |
+|---|---|---|---|---|---|
+| 12（= Phase D 现状） | 旧（只去 blur） | 4.1 | 243.1 | 465.2 | 88.24% |
+| 4 | 简化后 | 13.9 | 71.5 | 97.3 | 92.86% |
+| 2 | 简化后 | 36.2 | 27.7 | 55.5 | 39.04% |
+| 1 | 简化后 | 44.5–49.2 | 20.8 | 41.6–55.5 | 13.64–23.6% |
+| **0（弱端默认）** | 简化后 | **85.6–86.6** | **13.8–13.9** | **20.8–20.9** | **1.57–1.75%** |
+
+- 「简化」= `.uh-glass--flat` 同时去掉 `box-shadow` 与 `transition`、隐藏 `::before`。
+- headless SwiftShader 下**只要还有 1 个可见模糊面**（`blurredRects: button 44×28`），滚动时就多约 14 ms/帧，所以该环境里只有预算 0 能达标；而这属于「无 WebGL2 的软件光栅极端环境」，正是弱端降级档 → `cssBlurBudgetWeak = 0`。
+- 反过来，multi 页 12 个模糊面**不滚动**时仍是 129–144 fps，所以强机/真 GPU 保留预算 12，不做一刀切。
+
+### 15.4 最终实测
+
+**headless（SwiftShader，修正后基准）**
+
+| 档 | 场景 | glass 面 | canvas | 模糊面 | fps | p50 | p95 | 掉帧率 | 判据 |
+|---|---|---|---|---|---|---|---|---|---|
+| lowend（模拟 `low-hardware-concurrency`） | long 400 面 | 400 | 0 | **0**（flat 400） | **86.6** | 13.8 | **20.8** | **1.57%** | p95 ≤ 33.4、掉帧 ≤ 10% ✔ |
+| lowend | multi | 19 | 0 | 0（flat 19） | 144.2 | 6.9 | 7.0 | 0.29% | — |
+| baseline（有 webgl2，不算弱端） | long 400 面 | 400 | 2（webgl 2 / css 398） | 12 | 4.2 | 215.2 | 395.8 | ≈94% | 未纳入红线（见 15.5） |
+| baseline | multi | 19 | 2 | 12 | 124.6 | 6.9 | 7.0 | 0% | — |
+| contextLost | before → 掉上下文 → 恢复 | — | 2 → 0 → 2 | 12 → 0 → 12 | — | — | — | — | 掉上下文时全部 flat，恢复后回到 12 |
+
+**真 GPU（Intel UHD Graphics D3D11，`--gpu`）**
+
+| 档 | 场景 | 首轮（fps / p95 / 掉帧） | 复跑 | 判据 |
+|---|---|---|---|---|
+| gpu-css | long | 140.4 / 7.1 / 0% | 129.8 / 13.9 / 0%；131.7 / 13.9 / 0% | p95 ≤ 14.0 ✔（最差 13.9） |
+| gpu-css | multi | 144.2 / 7.0 / 0% | 76.7 / 7.0 / 0.52%；144.2 / 7.0 / 0% | 掉帧 ≤ 1% ✔（最差 0.52%） |
+| gpu-webgl | long | 118.1 / 13.9 / 0% | 68.4 / 20.9 / 0.73% | 观察项（机器噪声，阈值只针对 gpu-css） |
+| gpu-webgl | multi | 144.1 / 7.0 / 0% | 144.1 / 7.0 / 0% | — |
+
+**`#/verify` 与无障碍（headless 探针，`--only lowend`/默认环境）**
+
+- `#/verify`：38 个玻璃面，canvas **2**（≤2 ✔），视口内模糊 12 / 视口外模糊 0 / flat 24。
+- 确定性：同一滚动位置两次快照 `det0 = true`、`det600 = true`，模糊集合完全一致。
+- `prefers-reduced-motion`：38 个全 CSS，canvas 0，模糊 12、flat 26（预算照常生效）。
+- `prefers-reduced-transparency`：`anyBlur = false`，canvas 0。
+- `forced-colors`：`anyBlur = false`，canvas 2（CSS 模糊走无障碍替代，WebGL canvas 仍在）。
+- 探针 `exceptions: []`。
+
+### 15.5 边界与已知限制
+
+- **baseline（有 WebGL2）在 headless SwiftShader 下 long 仍只有 4.2 fps**：它不算弱端（capability 全绿），预算 12 保留；400 面里 2 个走 WebGL、其余 398 是 CSS 面，视口内 12 个仍有 blur。这是 Phase D/E 就存在的软件光栅现象，不在本卡验收红线内；真 GPU 上 gpu-css / gpu-webgl 均 90–144 fps。
+- `effectiveGlassBlurBudget` 依据的是组件已判定的降级原因（`env.decision.reasons`），不新增设备探测；`deviceMemory`/`hardwareConcurrency` 在桌面 Chrome 上通常足够，Safari/Firefox 缺 `deviceMemory` 时按 `null` 处理，不会误降级。
+- `#/verify` 里 38 个面只取登记顺序前 12 个可见面加 blur：滚动到后面的面时，先前的面会转为 flat，存在「滚动瞬间最后一层 blur 切换」的确定性抖动，属于按登记顺序取舍的已知代价；视觉上仅表现为个别面从模糊变实色。
+- 未测：真手机 / 真弱端（仍为 Phase F 的边界声明）；Safari / Firefox 实测。
+
+### 15.6 门槛与交付
+
+- `pnpm check` 四项 OK · `pnpm typecheck` 0 error · `pnpm build` 通过 · `pnpm check:docs` 本地 69 路由 0 failed。
+- 有产品代码改动 → `pnpm deploy:pages` → 线上 `node scripts/check-docs.mjs https://victory878.github.io/ui-hub/` 须 ≥ 69 路由 0 failed。
+- 复现：`node scripts/perf-glass.mjs --only lowend`（headless）、`node scripts/perf-glass.mjs --gpu --only gpu-css,gpu-webgl`（真 GPU）。
+
+---
+
 ## 16. 附录 F：Phase H —— 混合显卡独显对照（`--force_high_performance_gpu`，2027-01-02）
 
 > 确认卡 `REQ-20270102-05 v1`（nb master「全开」→ CONFIRMED）。**纯测量卡**：不改产品代码 / core / tokens，不 deploy。

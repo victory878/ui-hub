@@ -8,6 +8,8 @@
 //                                           #          gpu-webgl（默认决策）· gpu-css（prefers-reduced-motion 强制 CSS 降级）· restore 复验
 //   --out <file> 写 JSON 报告；--keep 保留 bench 源文件与构建产物
 //   --chrome-flag <flag>（可重复）  给 --gpu 实例追加 Chrome flag（默认不变；Phase H 例：--force_high_performance_gpu）
+//   --tiers mem1,mem2,mem4   Phase F：逐档跑弱端模拟（CDP 模拟 deviceMemory / hardwareConcurrency / DPR / CPU 节流），
+//                            可配 --gpu 做真 GPU 对照；给了 --tiers 就不再跑默认 baseline/lowend/gpu 档
 //
 // 口径提醒：CDP 模拟不是真机；本机 GTX 1660 Ti / Intel UHD 也不等于弱端真机。
 // 安全：--gpu 只起自己的 Chrome 实例（独立 --user-data-dir、随机端口），跑完关闭并清 profile，不碰用户正在用的浏览器窗口。
@@ -35,6 +37,22 @@ for (let i = 0; i < argv.length; i++) {
   } else if (a.startsWith("--chrome-flag=")) {
     extraFlags.push(a.slice("--chrome-flag=".length));
   }
+}
+const outIdx2 = argv.findIndex((a) => a.startsWith("--tiers"));
+const tiersArg =
+  outIdx2 >= 0 ? (argv[outIdx2].includes("=") ? argv[outIdx2].split("=")[1] : argv[outIdx2 + 1] || "") : "";
+// 弱端模拟档（Phase F 确认卡 REQ-20270102-03 v1 §2）：deviceMemory / hardwareConcurrency / DPR / CPU 节流
+const TIERS = {
+  mem1: { deviceMemory: 1, hardwareConcurrency: 2, dpr: 2, cpuRate: 6 },
+  mem2: { deviceMemory: 2, hardwareConcurrency: 2, dpr: 2, cpuRate: 4 },
+  mem4: { deviceMemory: 4, hardwareConcurrency: 2, dpr: 2, cpuRate: 4 },
+};
+const tierNames = tiersArg
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+for (const t of tierNames) {
+  if (!TIERS[t]) throw new Error(`未知弱端档 "${t}"，可选：${Object.keys(TIERS).join(" / ")}`);
 }
 const OUT = "dist-bench-perf";
 const outDir = resolve(docs, OUT);
@@ -544,7 +562,36 @@ try {
     report.profiles[name] = entry;
   };
 
-  if (gpuMode) {
+  // Phase F：弱端模拟档（CDP 模拟，不是真机）。换档时先撤掉上一档的 addScriptToEvaluateOnNewDocument。
+  let tierScriptId = null;
+  const applyTier = async (name) => {
+    const t = TIERS[name];
+    if (tierScriptId) {
+      try {
+        await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: tierScriptId });
+      } catch {}
+      tierScriptId = null;
+    }
+    const res = await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => ${t.deviceMemory}, configurable: true });
+Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => ${t.hardwareConcurrency}, configurable: true });`,
+    });
+    tierScriptId = res.identifier ?? null;
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: t.dpr, mobile: false });
+    await send("Emulation.setCPUThrottlingRate", { rate: t.cpuRate });
+  };
+  const runTiers = async (prefix) => {
+    report.tiers = [...tierNames];
+    for (const name of tierNames) {
+      await applyTier(name);
+      await runProfile(`${prefix}${name}`);
+    }
+  };
+
+  if (tierNames.length) {
+    if (gpuMode) report.gpu = await evalJs(GPU_INFO);
+    await runTiers(gpuMode ? "gpu-" : "");
+  } else if (gpuMode) {
     report.gpu = await evalJs(GPU_INFO);
     await enableBaseline();
     // gpu-css：用 prefers-reduced-motion: reduce 让 decideGlass 走纯 CSS 毛玻璃（backdrop-filter），测光栅成本

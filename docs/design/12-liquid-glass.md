@@ -266,6 +266,99 @@
 
 ---
 
+## 14. 附录 D：Phase F —— 弱端模拟档实测 + 已测/未测边界声明（2027-01-02）
+
+> 确认卡 `REQ-20270102-03 v1`（nb master「全开」→ CONFIRMED）。**先说清楚：本节全部是 CDP 模拟档，不是真手机实测。**
+
+### 14.1 为什么只有模拟档
+
+- 环境事实（已核）：本机无 `adb`、无 Android SDK `platform-tools`、无可枚举真手机，因此不具备真机测试条件。
+- 按卡（§2 / §4 / §5）：默认走 CDP 模拟三档 + 边界声明，**不许把模拟写成「低端手机实测」**；真机接入模板见 §14.6（留白，不执行）。
+
+### 14.2 档位定义与复现命令
+
+| 档位 | `deviceMemory` | `hardwareConcurrency` | DPR | CPU 节流 |
+|---|---:|---:|---:|---:|
+| `mem1` | 1 | 2 | 2 | 6× |
+| `mem2` | 2 | 2 | 2 | 4× |
+| `mem4` | 4 | 2 | 2 | 4× |
+
+- 窗口 1280×800；`long` = 200 项长列表（每项 1 玻璃 Card + 1 玻璃 Button，共 400 玻璃面，rAF 滚动 48px/帧）；`multi` = 同屏 19 玻璃面；每档 long / multi 各跑一次；掉帧 = 帧间隔 >33.4ms（与 Phase D/E 同口径）。
+- 复现（只扩 `scripts/perf-glass.mjs`，不新增散脚本）：
+  - headless（SwiftShader，软件光栅）：`node scripts/perf-glass.mjs --tiers mem1,mem2,mem4 --out scripts/.perf-f-headless.json`
+  - 真 GPU 对照（headful，Intel UHD，独立 profile）：`node scripts/perf-glass.mjs --gpu --tiers mem1,mem2,mem4 --out scripts/.perf-f-gpu.json`
+- 脚本 `--tiers` 机制：每档先 `Page.removeScriptToEvaluateOnNewDocument` 撤上一档，再用 `addScriptToEvaluateOnNewDocument` 覆盖 `Navigator.prototype.deviceMemory / hardwareConcurrency`，配 `Emulation.setDeviceMetricsOverride`（DPR）与 `Emulation.setCPUThrottlingRate`；给了 `--tiers` 就不跑默认的 baseline / lowend / gpu / restore 档。页内实测读数（`stats.deviceMemory / hardwareConcurrency / dpr`）确认模拟生效：三档分别读到 1/2/4、hw 2、dpr 2。
+
+### 14.3 头测结果：headless + SwiftShader（软件光栅）
+
+| 档位 | 场景 | 玻璃面 | canvas | 模式 | fps | p50 | p95 | max | 掉帧率 |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|
+| mem1 | long | 400 | 0 | css 400 | 3.3 | 354.2 | 395.8 | 395.8 | 85.71% |
+| mem1 | multi | 19 | 0 | css 19 | 85.8 | 6.9 | 7.0 | 340.3 | 1.40% |
+| mem2 | long | 400 | 0 | css 400 | 3.3 | 347.2 | 368.1 | 368.1 | 85.71% |
+| mem2 | multi | 19 | 0 | css 19 | 102.0 | 6.9 | 7.0 | 333.3 | 0.78% |
+| mem4 | long | 400 | 0 | css 400 | 3.5 | 326.5 | 347.1 | 347.1 | 86.67% |
+| mem4 | multi | 19 | 0 | css 19 | 112.7 | 6.9 | 7.0 | 284.7 | 0.71% |
+
+- 三档全部 `css`、canvas 0：`hardwareConcurrency=2 < GLASS_LIMITS.minHardwareConcurrency(4)` → `decideGlass` 在 WebGL 能力之前就落入 CSS 回退（符合 Phase D 起的既有规则）。
+- SwiftShader 下 long（400 层 CSS `backdrop-filter`）约 **3.3–3.5 fps / p50 326–354ms / 掉帧 85.7–86.7%**，与 Phase E 修正后 headless（3.4 / 3.5 fps）一致；软件光栅的绝对帧率**不作结论**，仅作横向比较。multi（19 面）85.8–112.7 fps，偶发一次 280–340ms 尖刺（冷启动/软件光栅噪声）。
+
+### 14.4 真 GPU 对照：Intel UHD（headful，同一套 CDP 模拟）
+
+GPU：`ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)`，窗口 1280×800，DPR 2（模拟），`blurOnFirst = blur(12px) saturate(1.4)`。
+
+| 档位 | 场景 | 玻璃面 | canvas | 模式 | fps | p50 | p95 | max | 掉帧率 | >50ms |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| gpu-mem1 | long | 400 | 0 | css 400 | 92.7 | 7.0 | 34.8 | 48.6 | 6.47% | 0 |
+| gpu-mem1 | multi | 19 | 0 | css 19 | 144.1 | 6.9 | 7.0 | 10.7 | 0% | 0 |
+| gpu-mem2 | long | 400 | 0 | css 400 | 106.6 | 7.0 | 20.8 | 34.8 | 0.70% | 0 |
+| gpu-mem2 | multi | 19 | 0 | css 19 | 138.1 | 6.9 | 7.0 | 90.2 | 0.29% | 1 |
+| gpu-mem4 | long | 400 | 0 | css 400 | 96.4 | 7.0 | 20.8 | 62.5 | 2.07% | 1 |
+| gpu-mem4 | multi | 19 | 0 | css 19 | 144.1 | 6.9 | 7.0 | 7.3 | 0% | 0 |
+
+- 真 GPU（核显）+ 模拟弱端三档：long 92.7–106.6 fps、p95 20.8–34.8ms、掉帧率 0.70–6.47%；multi 138–144 fps、掉帧 0–0.29%。`mem1` 档 long 的 p95 34.8ms / 掉帧 6.47% 是三档里最差的（DPR 2 下 backdrop-filter 面积翻倍 + CPU 6× 节流 + 400 面），但未达「不可用」；是否要「表面数量预算」治理见 Phase G（§15 附录 E）。
+- 三档 canvas 仍为 0（同上：`hw=2` 直接走 CSS）；即弱端档下**没有 WebGL 预算问题**，成本全在 CSS `backdrop-filter`。
+
+### 14.5 已测 / 未测边界声明（结论不能外推到哪）
+
+**已测**：
+- CDP 模拟三档（mem1 / mem2 / mem4）× headless SwiftShader 与 Intel UHD 真 GPU × long / multi，各一次，1280×800，DPR 2，CPU 节流 6× / 4×。
+- 模拟口径确认：页内读到 `deviceMemory` 1/2/4、`hardwareConcurrency` 2、DPR 2。
+
+**未测（一个字都不能补）**：
+- **真手机 / 平板**：Android 真机、iOS 均**完全未测**（无设备、无 adb、无 Android SDK）；本节任何一个数字都**不得**写成「低端手机实测」。
+- **独立低端机 / 其他 GPU**：只在本机 Intel UHD 上跑了 true GPU 对照；AMD、移动端 Mali / Adreno / Apple GPU、其他驱动均未测。
+- **Safari / Firefox 浏览器内核**：仅 Chrome 121（ANGLE/D3D11 路径、SwiftShader 路径）。
+- **真实设备的内存 / 核数 / 存储压力**：CDP 只覆盖了 JS 读到的 `deviceMemory` / `hardwareConcurrency` 值，并不真的分配少内存、少核；**没有**模拟内存压力、GC、热降频、电池模式。
+- **触屏 / 手势滚动 / 移动网络**：没测；全部是 rAF 程序化滚动。
+- **屏幕形态**：只在 1280×800、DPR 2 下测；手机竖屏（如 390×844 @DPR 3）没测。
+- **降级实际模式**：三档 `hw=2` 全落 CSS，**没有测到「真机 webgl + CSS 混合」的弱端场景**（除非真机 hw≥4 且 deviceMemory 低）。
+- **长时间运行 / 内存泄漏 / 滚动越久越卡**：没测（只跑 4s / 2.5s 窗口）。
+
+**结论可说什么**：在本机 Chrome + Intel UHD 上，用 CDP 模拟弱端「deviceMemory≤4 + 2 核 + DPR2 + CPU 节流」时，CSS 玻璃长列表（400 面）仍能维持 ~93–107 fps、p95 20.8–34.8ms；headless SwiftShader 的 3.3 fps 只说明「软件光栅 + 400 层 blur 不可用」，不能代表任何手机。
+**结论不可说什么**：「低端手机跑 CSS 玻璃 = X fps」「iPhone / 某安卓机型怎么样」「弱端内存不足时会怎样」。
+
+### 14.6 待机留白：真机接入模板（不执行）
+
+真机到位后（需 USB 调试），按下列模板接（**本轮没有 adb、未执行**）：
+
+```powershell
+# 1) 设备与 Chrome DevTools socket
+adb devices -l
+adb -s <SERIAL> shell "cat /proc/net/unix | grep -E 'chrome_devtools_remote|webview_devtools_remote'"
+# 2) 端口转发（把设备的 devtools socket 映射到本机 9222）
+adb -s <SERIAL> forward tcp:9222 localabstract:chrome_devtools_remote
+# 3) 验证
+curl http://127.0.0.1:9222/json/version
+# 4) 桌面 chrome://inspect 也能看到该设备
+# 5) 后续接入 perf-glass.mjs 时，需新增一个「连远程 CDP」入口指向 http://127.0.0.1:9222（本轮未实现）
+```
+
+- 留白原因：本机无 adb / SDK / 真机；按卡不安装系统组件、不向 nb master 要设备。
+- 接入后要补的口径：真机 GPU 名（`UNMASKED_RENDERER_WEBGL`）、真实 DPR、屏幕分辨率、是否 touch 滚动、热节流状态；并另写一节，不得把本节模拟数据当基线。
+
+---
+
 ## 16. 附录 F：Phase H —— 混合显卡独显对照（`--force_high_performance_gpu`，2027-01-02）
 
 > 确认卡 `REQ-20270102-05 v1`（nb master「全开」→ CONFIRMED）。**纯测量卡**：不改产品代码 / core / tokens，不 deploy。

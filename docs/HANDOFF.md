@@ -186,6 +186,16 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 - **缺陷登记**：无核心缺陷（无需另开修复卡）。观察项（另开卡）：弱端/软件渲染下 400 面长列表 CSS `backdrop-filter` 很重（headless SwiftShader 3–4 fps；Intel UHD 91–97 fps），建议文档提示业务侧分页/虚拟化，或后续评估「CSS 模糊层数预算」（属 core 行为变更）；本卡未改。
 - **结果落盘**：`docs/design/12-liquid-glass.md` 附录 C（§13）；`PROJECT_PLAN.md` 更新日志；本文件 §1.10。**无代码/API/令牌改动 → 不 deploy**。
 
+### 1.11 液态玻璃 Phase F（弱端模拟档 + 已测/未测边界声明，2027-01-02）
+
+- **范围（确认卡 REQ-20270102-03 v1，nb master「全开」）**：本机无 adb / Android SDK / 真手机，走 CDP 模拟三档 + 边界声明，**不把模拟写成「低端手机实测」**；只扩 `scripts/perf-glass.mjs` 的档位参数，不新增散脚本；纯测量，无产品代码改动 → 不 deploy。
+- **脚本**：`scripts/perf-glass.mjs` 新增 `--tiers mem1,mem2,mem4`（亦可 `--tiers=`）：档位 `mem1`=deviceMemory 1 / hw 2 / DPR 2 / CPU 6×、`mem2`=2/2/2/4×、`mem4`=4/2/2/4×。每档先 `Page.removeScriptToEvaluateOnNewDocument` 撤上一档，再叠加 `deviceMemory`/`hardwareConcurrency` 覆盖 + `Emulation.setDeviceMetricsOverride`(DPR) + `setCPUThrottlingRate`，跑 long + multi；给了 `--tiers` 就跳过默认 baseline / lowend / gpu / restore 档。
+- **复现**：`node scripts/perf-glass.mjs --tiers mem1,mem2,mem4 --out scripts/.perf-f-headless.json`；`node scripts/perf-glass.mjs --gpu --tiers mem1,mem2,mem4 --out scripts/.perf-f-gpu.json`。
+- **headless（SwiftShader）三档**：long 3.3 / 3.3 / 3.5 fps，p50 354.2 / 347.2 / 326.5，p95 395.8 / 368.1 / 347.1，掉帧 85.71% / 85.71% / 86.67%；multi 85.8 / 102.0 / 112.7 fps，p95 7.0，掉帧 1.40% / 0.78% / 0.71%；全部 css、canvas 0（hw=2 < 4 → `decideGlass` 直接 CSS）。
+- **真 GPU（Intel UHD）三档**：mem1 long 92.7 fps / p50 7.0 / p95 34.8 / max 48.6 / 掉帧 6.47%；mem2 long 106.6 / 7.0 / 20.8 / 34.8 / 0.70%；mem4 long 96.4 / 7.0 / 20.8 / 62.5 / 2.07%；multi 三档 144.1 / 138.1 / 144.1 fps、p95 7.0、掉帧 0% / 0.29% / 0%；`blurOnFirst = blur(12px) saturate(1.4)`；全部 css、canvas 0。
+- **结论/边界**：模拟数据只能说明「本机 Chrome + Intel UHD 模拟弱端参数下，CSS 玻璃 400 面 long 92.7–106.6 fps / p95 20.8–34.8ms」；**真机（Android/iOS）、其他 GPU、Safari/Firefox、真实内存/核数压力、触屏滚动、竖屏、长时间运行全未测**；headless 3.3 fps 仅说明软件光栅 + 400 层 blur 不可用，不代表任何手机。真机接入模板（adb forward / chrome://inspect）写在附录 D §14.6，不执行。
+- **结果落盘**：`docs/design/12-liquid-glass.md` §14 附录 D；`PROJECT_PLAN.md` 更新日志。
+
 ### 1.13 液态玻璃 Phase H（混显独显对照，2027-01-02）
 
 - **范围（确认卡 REQ-20270102-05 v1，nb master「全开」）**：纯测量卡——`scripts/perf-glass.mjs --gpu` 追加 `--chrome-flag` 透传，A 组默认（Intel UHD）vs B 组 `--force_high_performance_gpu` 并排；不改产品代码 / core / tokens，不 deploy。
@@ -300,13 +310,15 @@ pnpm build        # tokens 生成 + vite build 通过：110 modules，css 24.77k
 33. **混显机器 Chrome 默认走核显**（Phase H）：本机 Intel UHD + GTX 1660 Ti，Chrome 121 默认选 `ANGLE (Intel, Intel(R) UHD Graphics) D3D11`；`--force_high_performance_gpu` 确实能切到 `ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti) D3D11`，不用改系统设置。**判定是否换卡只看 `UNMASKED_RENDERER_WEBGL`**，别凭 flag 猜。`perf-glass.mjs` 用 `--chrome-flag=--force_high_performance_gpu` 透传。
 34. **跨显卡的 fps 不能直接横比**（Phase H）：A 组（Intel UHD）p50 6.9–7.0ms（≈144Hz 节奏），B 组（GTX 1660 Ti）p50 8.0ms（≈125Hz 节奏），B 的 fps 124–125 是刷新节奏不是上限；比较看 p95 / 掉帧率。A 组 p95 最差 14.0ms、掉帧率最高 0.52% → 未触发「差 >7ms / ≥2×」判据，默认选卡不算问题。
 35. **`--chrome-flag` 只给 `--gpu` 实例**（Phase H）：`scripts/perf-glass.mjs` 的 `--chrome-flag <flag>` 可重复/支持 `=` 写法，追加在 `--user-data-dir` 之后、`about:blank` 之前；报告顶层 `extraFlags` 记录实际传入值。默认（无该参数）与之前完全一致。
+36. **CDP 模拟的 `deviceMemory` / `hardwareConcurrency` 只是 JS 读数**（Phase F）：靠 `Page.addScriptToEvaluateOnNewDocument` 覆盖 `Navigator.prototype`，不真的改内存/核数；换档要先 `removeScriptToEvaluateOnNewDocument`，否则上一档的 getter 会残留。三档（hw=2）都会先被 `decideGlass` 的 `hardwareConcurrency<4` 拦到 CSS，测不到「webgl + CSS 混合」的弱端路径。
+37. **模拟档 ≠ 真机**（Phase F）：`12-liquid-glass.md` 附录 D 的数字全部是 CDP 模拟（headless SwiftShader 与 Intel UHD 真 GPU），不得写成或外推到「低端手机实测」；真机接入模板在附录 D §14.6（adb forward + chrome://inspect），本轮未执行。
 
 ---
 
 ## 6. 下一步建议（给接手的人）
 
 1. **先跑一遍验证**（`pnpm install && pnpm check && pnpm typecheck && pnpm build`，再 `pnpm dev` 开 http://localhost:5175）确认现状。
-2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）、Phase D（§1.9，压测 + 清点）、Phase E（§1.10，真 GPU 压测 + restore 复验）、Phase H（§1.13，混显独显对照）已完成，61/61 beta，线上为 Phase C 版本（`pnpm deploy:pages` 后验收 69 路由 0 失败；Phase D/E/H 为纯文档/脚本未部署）。剩余：Phase F（弱端模拟档 + 边界声明，§14 附录 D）、Phase G（CSS 玻璃表面数量预算，§15 附录 E，改 core → 要 deploy）与 Phase 3 迁移。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
+2. **液态玻璃按 `12-liquid-glass.md` §9 继续**：Phase A（§1.5 + §1.6）、Phase B（§1.7）、Phase C（§1.8）、Phase D（§1.9，压测 + 清点）、Phase E（§1.10，真 GPU 压测 + restore 复验）、Phase F（§1.11，弱端模拟档 + 边界声明）、Phase H（§1.13，混显独显对照）已完成，61/61 beta，线上为 Phase C 版本（`pnpm deploy:pages` 后验收 69 路由 0 失败；Phase D/E/F/H 为纯文档/脚本未部署）。剩余：Phase G（CSS 玻璃表面数量预算，§15 附录 E，改 core → 要 deploy）与 Phase 3 迁移。`NOTICE` 与 `third_party/liquid-glass/LICENSE` 已在库。
 3. **`_inventory-mtc.json` 仍未产出**（B 套 29 个 `Mtc*` 逐组件 props），是 Phase 3 迁移的硬前置。
 4. 做 mtc 替换时严格按 `08-migration-mtc.md` 的 M0→M4，**先切片（sandbox 页群）再铺开**，每步留对照证据；不要一次全量替换。
 5. commit/push 与 `pnpm deploy:pages` 必须等 nb master 拍板。
